@@ -59,3 +59,28 @@ export function searchGame(game: Game, query: string, progress: ProgressMap, isR
   for (const entry of game.goals ?? []) consider(null, entry);
   return [...byName, ...byLabel].slice(0, SEARCH_LIMIT);
 }
+
+export type EntryRun = { group: string | undefined; entries: Entry[]; hidden: boolean };
+
+/**
+ * Splits a section's entries into runs of the same `Entry.group`, keeping data
+ * order. A grouped run whose entries are all hidden is `hidden` (its name can
+ * be the spoiler: a secret region), and neighbouring hidden runs merge into
+ * one, so the page doesn't show how many secret groups there are.
+ */
+export function entryRuns(entries: readonly Entry[], isHidden: (entry: Entry) => boolean): EntryRun[] {
+  const runs: EntryRun[] = [];
+  for (const entry of entries) {
+    const last = runs.at(-1);
+    if (last && last.group === entry.group) last.entries.push(entry);
+    else runs.push({ group: entry.group, entries: [entry], hidden: false });
+  }
+  const merged: EntryRun[] = [];
+  for (const run of runs) {
+    run.hidden = run.group !== undefined && run.entries.every(isHidden);
+    const last = merged.at(-1);
+    if (run.hidden && last?.hidden) last.entries.push(...run.entries);
+    else merged.push(run);
+  }
+  return merged;
+}

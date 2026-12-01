@@ -31,9 +31,8 @@ export const TOKEN_NAMES = [
 export type TokenName = (typeof TOKEN_NAMES)[number];
 export type ThemeTokens = Record<TokenName, string>;
 
-// Font variables come from next/font in app/layout.tsx. Fonts for themes not
-// used yet (Inter, Space Grotesk, EB Garamond, Cinzel, Rajdhani) are loaded
-// when their first game arrives in phase 0.4; until then they fall back.
+// Font variables come from next/font in app/layout.tsx. Rajdhani (square)
+// isn't loaded yet; it arrives with FF7 Remake and falls back until then.
 const SANS = "system-ui, sans-serif";
 
 export const THEMES: Record<ThemeName, ThemeTokens> = {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { toProgressMap } from "@/lib/games/progress";
-import type { Game } from "@/lib/games/schema";
-import { isEntryHidden, isSpoiler, searchGame } from "@/lib/games/visibility";
+import type { Entry, Game } from "@/lib/games/schema";
+import { entryRuns, isEntryHidden, isSpoiler, searchGame } from "@/lib/games/visibility";
 import { clone, fixtureGame } from "@/tests/unit/fixtures/games";
 
 const game = fixtureGame as Game;
@@ -75,5 +75,32 @@ describe("searchGame", () => {
       trackables: [{ id: `fq-many-${i}-exit`, kind: "check" as const, label: "Exit", icon: "exit" }],
     }));
     expect(searchGame(big, "many", map({}), none)).toHaveLength(12);
+  });
+});
+
+describe("entryRuns", () => {
+  const e = (id: string, group?: string): Entry => ({ id, name: id, kind: "boss", group, trackables: [{ id: `${id}-t`, kind: "check", label: "Defeated", icon: "boss" }] });
+  const hiddenIds = new Set(["c", "d", "e"]);
+  const isHidden = (entry: Entry) => hiddenIds.has(entry.id);
+  const shape = (entries: Entry[]) => entryRuns(entries, isHidden).map((r) => ({ group: r.group, ids: r.entries.map((x) => x.id), hidden: r.hidden }));
+
+  it("splits entries into runs of the same group, in order", () => {
+    expect(shape([e("a", "Field"), e("b", "Field"), e("f", "Castle")])).toEqual([
+      { group: "Field", ids: ["a", "b"], hidden: false },
+      { group: "Castle", ids: ["f"], hidden: false },
+    ]);
+  });
+
+  it("hides a group only when every entry in it is hidden, and merges hidden neighbours", () => {
+    expect(shape([e("a", "Field"), e("c", "Cave"), e("d", "Cave"), e("e", "Lake"), e("b", "Tower"), e("f", "Tower")])).toEqual([
+      { group: "Field", ids: ["a"], hidden: false },
+      { group: "Cave", ids: ["c", "d", "e"], hidden: true },
+      { group: "Tower", ids: ["b", "f"], hidden: false },
+    ]);
+    expect(shape([e("c", "Cave"), e("a", "Cave")])[0]!.hidden).toBe(false);
+  });
+
+  it("never hides ungrouped entries as a group", () => {
+    expect(shape([e("c"), e("d")])).toEqual([{ group: undefined, ids: ["c", "d"], hidden: false }]);
   });
 });

@@ -83,6 +83,10 @@ test("a player's ticks save, survive a reload, and can be undone", async ({ page
   await coin.click();
   await expect(coin).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByText("2 of 358 done. 356 to go.")).toBeVisible();
+  // Wait for the save to land before reloading (a reload cancels saves in flight).
+  await expect
+    .poll(async () => (await admin.from("progress").select("item_id").eq("user_id", user.id).order("item_id")).data?.map((r) => r.item_id))
+    .toEqual(["smw-donut-plains-1-secret-exit", "smw-yoshis-island-1-exit"]);
   await page.reload();
   await expect(coin).toHaveAttribute("aria-pressed", "false");
   await expect(exit).toHaveAttribute("aria-pressed", "true");

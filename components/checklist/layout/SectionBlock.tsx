@@ -1,14 +1,16 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, EyeOff } from "lucide-react";
 
 import { useChecklist } from "@/components/checklist/ChecklistProvider";
+import { useChecklistUi } from "@/components/checklist/ChecklistUiProvider";
 import { EntryCard } from "@/components/checklist/layout/EntryCard";
 import { GalleryGroup, Tile } from "@/components/checklist/layout/GalleryGroup";
 import { RowItem, singleCheck } from "@/components/checklist/layout/RowItem";
 import { CheckChip } from "@/components/checklist/layout/Trackables";
 import { entriesProgress, groupProgress, isComplete, sectionProgress } from "@/lib/games/progress";
 import type { Check as CheckTrackable, Entry, EntryGroup, Section } from "@/lib/games/schema";
+import { entryRuns, isEntryHidden } from "@/lib/games/visibility";
 
 /**
  * One section: header (label, title, complete badge, bar, score), its
@@ -17,20 +19,9 @@ import type { Check as CheckTrackable, Entry, EntryGroup, Section } from "@/lib/
  * other entry, like a Stellar Blade camp meter, is a card in the same grid) or `gallery` (square tiles; an entry
  * without a check falls back to a full-width card).
  * Consecutive entries sharing an `Entry.group` sit under a small sub-heading.
+ * A group whose entries are all hidden spoilers shows "Hidden" with no name or
+ * score, merged with any hidden neighbours (`entryRuns`).
  */
-
-type EntryRun = { group: string | undefined; entries: Entry[] };
-
-/** Splits entries into runs of the same `group`, keeping data order. */
-export function groupRuns(entries: Entry[]): EntryRun[] {
-  const runs: EntryRun[] = [];
-  for (const entry of entries) {
-    const last = runs.at(-1);
-    if (last && last.group === entry.group) last.entries.push(entry);
-    else runs.push({ group: entry.group, entries: [entry] });
-  }
-  return runs;
-}
 
 function Entries({ entries, section }: { entries: Entry[]; section: Section }) {
   if (section.layout === "gallery") {
@@ -69,27 +60,37 @@ function Entries({ entries, section }: { entries: Entry[]; section: Section }) {
 
 function EntryRuns({ entries, section }: { entries: Entry[]; section: Section }) {
   const { progress } = useChecklist();
-  const runs = groupRuns(entries);
+  const { isRevealed } = useChecklistUi();
+  const runs = entryRuns(entries, (e) => isEntryHidden(section, e, progress, isRevealed));
   if (runs.length === 1 && !runs[0]!.group) return <Entries entries={entries} section={section} />;
   return (
     <div className="flex flex-col gap-5">
-      {runs.map((run, i) => {
-        const p = entriesProgress(run.entries, progress);
-        return (
-          <div key={`${run.group ?? ""}-${i}`} className="flex flex-col gap-2.5">
-            {run.group && (
-              <h3 className="m-0 flex items-baseline justify-between gap-3 text-xs font-bold tracking-wider text-(--muted) uppercase">
-                <span>{run.group}</span>
-                <span className="text-sm tracking-normal text-(--text) tabular-nums normal-case">
-                  {p.done} / {p.total}
-                </span>
-              </h3>
-            )}
-            <Entries entries={run.entries} section={section} />
-          </div>
-        );
-      })}
+      {runs.map((run) => (
+        <div key={run.entries[0]!.id} className="flex flex-col gap-2.5">
+          {run.hidden ? (
+            <h3 className="m-0 inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-(--muted) uppercase">
+              <EyeOff aria-hidden="true" className="size-3.5" /> Hidden
+            </h3>
+          ) : (
+            run.group && <GroupHeading name={run.group} entries={run.entries} />
+          )}
+          <Entries entries={run.entries} section={section} />
+        </div>
+      ))}
     </div>
+  );
+}
+
+function GroupHeading({ name, entries }: { name: string; entries: Entry[] }) {
+  const { progress } = useChecklist();
+  const p = entriesProgress(entries, progress);
+  return (
+    <h3 className="m-0 flex items-baseline justify-between gap-3 text-xs font-bold tracking-wider text-(--muted) uppercase">
+      <span>{name}</span>
+      <span className="text-sm tracking-normal text-(--text) tabular-nums normal-case">
+        {p.done} / {p.total}
+      </span>
+    </h3>
   );
 }
 

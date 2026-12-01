@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter, Nunito, Pixelify_Sans, Press_Start_2P, Space_Grotesk } from "next/font/google";
+import { Cinzel, EB_Garamond, Geist, Geist_Mono, Inter, Nunito, Pixelify_Sans, Press_Start_2P, Space_Grotesk } from "next/font/google";
 
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
@@ -25,6 +25,9 @@ const pressStart = Press_Start_2P({ variable: "--font-press-start", subsets: ["l
 const pixelify = Pixelify_Sans({ variable: "--font-pixelify", subsets: ["latin"], weight: ["500", "600", "700"], preload: false });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], preload: false });
 const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"], weight: ["500", "700"], preload: false });
+// Variable fonts: every weight the shared layouts use (up to 900) from one file.
+const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], preload: false });
+const ebGaramond = EB_Garamond({ variable: "--font-eb-garamond", subsets: ["latin"], preload: false });
 
 export const metadata: Metadata = {
   title: "Polymaths",
@@ -33,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${nunito.variable} ${pressStart.variable} ${pixelify.variable} ${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${nunito.variable} ${pressStart.variable} ${pixelify.variable} ${inter.variable} ${spaceGrotesk.variable} ${cinzel.variable} ${ebGaramond.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <SiteHeader />
         {children}
