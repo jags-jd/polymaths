@@ -31,9 +31,8 @@ export const TOKEN_NAMES = [
 export type TokenName = (typeof TOKEN_NAMES)[number];
 export type ThemeTokens = Record<TokenName, string>;
 
-// Font variables come from next/font in app/layout.tsx. Fonts for themes not
-// used yet (Inter, Space Grotesk, EB Garamond, Cinzel, Rajdhani) are loaded
-// when their first game arrives in phase 0.4; until then they fall back.
+// Font variables come from next/font in app/layout.tsx. Rajdhani (square)
+// isn't loaded yet; it arrives with FF7 Remake and falls back until then.
 const SANS = "system-ui, sans-serif";
 
 export const THEMES: Record<ThemeName, ThemeTokens> = {
@@ -149,8 +148,9 @@ export const SKIN_TOKENS: Record<SkinName, Record<string, string>> = {
     "smw-off": "#8C7A4A",
     "smw-star": "#FFD21A",
     "font-pixel": "var(--font-press-start, monospace)",
-    // One pixel font for everything on the page (Jan, 2026-11-15).
-    "font-body": "var(--font-press-start, monospace)",
+    // Press Start 2P for titles and numbers, Pixelify Sans for everything else
+    // (Jan, 2026-12-02). Locked by tests/unit/lib/themes/smw-fonts.test.ts.
+    "font-body": `var(--font-pixelify, var(--font-nunito, ${SANS}))`,
   },
 };
 

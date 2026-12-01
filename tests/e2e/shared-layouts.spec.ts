@@ -46,18 +46,20 @@ test("meters: tap the number you reached; tap it again to go down one", async ({
   await button(page, "Rail-Yard Run: Hidden Smiley Flowers 3 of 5").click();
   await button(page, "Rail-Yard Run: Cleared").click();
   await expect(page.getByText("3 of 958 done. 955 to go.")).toBeVisible();
-
-  await page.reload();
-  await expect(button(page, "Rail-Yard Run: Red Coins 11 of 20")).toHaveAttribute("aria-pressed", "true");
-  await expect(button(page, "Rail-Yard Run: Red Coins 12 of 20")).toHaveAttribute("aria-pressed", "false");
-  await expect(button(page, "Rail-Yard Run: Hearts at the goal 20 of 20")).toHaveAttribute("aria-pressed", "true");
-  await expect(button(page, "Rail-Yard Run: Hidden Smiley Flowers 3 of 5")).toHaveAttribute("aria-pressed", "true");
+  // Wait for the saves to land before reloading (a reload cancels saves in flight).
   await expect.poll(() => rows(user.id)).toEqual([
     { item_id: "ycw-rail-yard-run-cleared", value: 1 },
     { item_id: "ycw-rail-yard-run-flowers#3", value: 1 },
     { item_id: "ycw-rail-yard-run-hearts", value: 20 },
     { item_id: "ycw-rail-yard-run-red-coins", value: 11 },
   ]);
+
+  await page.reload();
+  await expect(button(page, "Rail-Yard Run: Red Coins 11 of 20")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "Rail-Yard Run: Red Coins 12 of 20")).toHaveAttribute("aria-pressed", "false");
+  await expect(button(page, "Rail-Yard Run: Hearts at the goal 20 of 20")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "Rail-Yard Run: Hidden Smiley Flowers 3 of 5")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "Rail-Yard Run: Cleared")).toHaveAttribute("aria-pressed", "true");
   await noHorizontalScroll(page);
 });
 

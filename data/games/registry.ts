@@ -1,3 +1,5 @@
+import eldenRingArt from "@/data/games/elden-ring/art";
+import eldenRing from "@/data/games/elden-ring/index";
 import stellarBladeArt from "@/data/games/stellar-blade/art";
 import stellarBlade from "@/data/games/stellar-blade/index";
 import superMarioWorldArt from "@/data/games/super-mario-world/art";
@@ -16,6 +18,7 @@ export const registry: readonly RegisteredGame[] = [
   { game: superMarioWorld, art: superMarioWorldArt },
   { game: yoshisCraftedWorld, art: yoshisCraftedWorldArt },
   { game: stellarBlade, art: stellarBladeArt },
+  { game: eldenRing, art: eldenRingArt },
 ];
 
 export const games: readonly Game[] = registry.map((entry) => entry.game);
