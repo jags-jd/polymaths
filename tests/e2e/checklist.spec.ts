@@ -34,6 +34,20 @@ test("visitors see the whole checklist and are asked to sign in when they tap", 
   await noHorizontalScroll(page);
 });
 
+// SMW's fonts are fixed (Jan, 2026-12-02): Press Start 2P for titles and
+// numbers, Pixelify Sans for the rest. Ask Jan before changing this test.
+test("Super Mario World draws titles in Press Start 2P and text in Pixelify Sans", async ({ page }) => {
+  await page.goto(PAGE);
+  const family = (locator: import("@playwright/test").Locator) => locator.evaluate((el) => getComputedStyle(el).fontFamily);
+  await expect.poll(() => page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px "Pixelify Sans"')))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check('16px "Press Start 2P"'))).toBe(true);
+
+  expect(await family(page.getByRole("heading", { level: 1, name: "Super Mario World" }))).toMatch(/^"Press Start 2P"/);
+  expect(await family(page.getByRole("heading", { level: 2, name: "Yoshi's Island" }))).toMatch(/^"Press Start 2P"/);
+  expect(await family(page.getByText("Yoshi's Island 1", { exact: true }))).toMatch(/^"Pixelify Sans"/);
+  expect(await family(page.getByText("0 of 358 done. 358 to go."))).toMatch(/^"Pixelify Sans"/);
+});
+
 test("a player's ticks save, survive a reload, and can be undone", async ({ page, context }) => {
   const user = await createOnboardedUser("Tick Tester");
   await signInAs(context, user);

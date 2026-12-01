@@ -305,7 +305,8 @@ _Update this section after every meaningful session._
 **Decisions made after phase 0.3 review (with Jan, 2026-11-15):**
 
 - **Whole-game goals tick themselves** — an `auto` condition on the goal's `check`, worked out from progress and never saved. See `docs/decisions/2026-11-15-automatic-goals.md`.
-- **SMW skin:** Press Start 2P for all text, no `>>>` chevrons or ▷ arrows, icons at one pixel scale (2× desktop, 1.5× phone). Pixelify Sans removed.
+- **SMW skin:** no `>>>` chevrons or ▷ arrows, icons at one pixel scale (2× desktop, 1.5× phone).
+- **SMW fonts are fixed (Jan, 2026-12-02):** Press Start 2P for titles and numbers (`--font-pixel`), Pixelify Sans 500–700 for everything else (`--font-body`). This replaces the 2026-11-15 "Press Start 2P for everything" call. Locked by `tests/unit/lib/themes/smw-fonts.test.ts` and an E2E in `tests/e2e/checklist.spec.ts`: adding games, themes or fonts must never change them.
 - **SMW panels** run edge to edge: gold only behind the title bar (2026-11-17).
 - **Site header: minimal** — 48px bar, checkmark mark + wordmark, avatar or Sign in pill, 1040px wide, themed by `--header-*` (2026-11-17).
 
@@ -345,7 +346,7 @@ _Add to this list as we discover them._
 - **The Supabase secret key (formerly "service-role") bypasses RLS.** Use the user-scoped server client for anything a user triggers.
 - **Discord OAuth may not return an email** if the user hasn't verified one. Never depend on email; key everything on the Supabase user ID.
 - **Pixel icons must render crisply:** `shape-rendering="crispEdges"`, integer viewBox, no CSS smoothing. See `docs/themes.md`.
-- **Pixel fonts (Press Start 2P) are wide.** Size them small (10–12px for names and body text). Super Mario World uses it for everything on the page (Jan's call, 2026-11-15). It has one weight: don't add `font-bold` (the browser fakes it).
+- **Pixel fonts (Press Start 2P) are wide.** Size them small (10–12px). Super Mario World uses it only for titles and numbers; its names and text are Pixelify Sans (Jan, 2026-12-02). Press Start 2P has one weight: don't add `font-bold` (the browser fakes it).
 - **Node ≥ 22.22.2 required.** jsdom 31 (and its undici) crash on older Node 22 with `Cannot read properties of undefined (reading 'bind')`. Vitest runs in the `node` environment by default; component tests opt in with `// @vitest-environment jsdom`.
 - **`LayoutProps` / `PageProps` are generated types.** `pnpm typecheck` runs `next typegen` first; plain `tsc` fails without it.
 - **Supabase CLI v3 targets the local db by default.** Hosted projects need `--remote=<ref>`; there is no `--local` flag.
