@@ -149,8 +149,9 @@ export const SKIN_TOKENS: Record<SkinName, Record<string, string>> = {
     "smw-off": "#8C7A4A",
     "smw-star": "#FFD21A",
     "font-pixel": "var(--font-press-start, monospace)",
-    // One pixel font for everything on the page (Jan, 2026-11-15).
-    "font-body": "var(--font-press-start, monospace)",
+    // Press Start 2P for titles and numbers, Pixelify Sans for everything else
+    // (Jan, 2026-12-02). Locked by tests/unit/lib/themes/smw-fonts.test.ts.
+    "font-body": `var(--font-pixelify, var(--font-nunito, ${SANS}))`,
   },
 };
 

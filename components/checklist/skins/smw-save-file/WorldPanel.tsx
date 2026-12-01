@@ -18,12 +18,12 @@ export function WorldPanel({ section }: { section: Section }) {
   return (
     <FramedPanel id={section.id} labelledBy={titleId}>
       <div className="flex items-center gap-x-3 px-3.5 py-2.5 sm:px-5 sm:py-3">
-        <h2 id={titleId} className="m-0 min-w-0 flex-1 text-[clamp(14px,2.4vw,20px)] leading-[1.4] uppercase [text-shadow:2px_2px_0_#FFFFFF]">
+        <h2 id={titleId} className="font-(family-name:--font-pixel) m-0 min-w-0 flex-1 text-[clamp(14px,2.4vw,20px)] leading-[1.4] uppercase [text-shadow:2px_2px_0_#FFFFFF]">
           {section.title}
         </h2>
         {/* Space is always reserved, so nothing moves when it appears. Just the star on phones. */}
         <span
-          className="inline-flex shrink-0 items-center gap-1.5 text-[10px] uppercase sm:rounded-md sm:border-2 sm:border-(--smw-brown) sm:bg-(--smw-inner) sm:px-2 sm:py-1"
+          className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-bold uppercase sm:rounded-md sm:border-2 sm:border-(--smw-brown) sm:bg-(--smw-inner) sm:px-2 sm:py-1"
           style={{ visibility: complete ? "visible" : "hidden" }}
           aria-hidden={!complete}
         >

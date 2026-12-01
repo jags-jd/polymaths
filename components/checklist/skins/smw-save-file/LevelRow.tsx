@@ -22,7 +22,7 @@ type Check = Extract<Trackable, { kind: "check" }>;
 const ICON = "h-auto w-[calc(16*var(--smw-px))]";
 const COIN_ICON = "h-auto w-[calc(12*var(--smw-px))]";
 const BUTTON = "flex h-(--smw-row) shrink-0 items-center justify-center";
-const NAME = "text-[10px] leading-[1.6] uppercase sm:text-xs";
+const NAME = "text-[15px] leading-[1.25] font-bold uppercase sm:text-[17px]";
 
 function icon(key: string): SmwIconPair {
   if (!isSmwIconKey(key)) throw new Error(`Super Mario World has no "${key}" icon`);

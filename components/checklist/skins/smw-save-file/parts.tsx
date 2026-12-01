@@ -46,10 +46,10 @@ export function Star({ size = 14, outline = false, stroke = "var(--smw-brown)" }
   );
 }
 
-/** Number like `19/46`. */
+/** Pixel-font (Press Start 2P) number like `19/46`. */
 export function Score({ done, total, className }: { done: number; total: number; className?: string }) {
   return (
-    <span className={cn("whitespace-nowrap tabular-nums", className)}>
+    <span className={cn("font-(family-name:--font-pixel) whitespace-nowrap tabular-nums", className)}>
       {done}/{total}
     </span>
   );
