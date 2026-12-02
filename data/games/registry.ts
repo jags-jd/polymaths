@@ -1,5 +1,7 @@
 import eldenRingArt from "@/data/games/elden-ring/art";
 import eldenRing from "@/data/games/elden-ring/index";
+import finalFantasyViiRemakeIntergradeArt from "@/data/games/final-fantasy-vii-remake-intergrade/art";
+import finalFantasyViiRemakeIntergrade from "@/data/games/final-fantasy-vii-remake-intergrade/index";
 import stellarBladeArt from "@/data/games/stellar-blade/art";
 import stellarBlade from "@/data/games/stellar-blade/index";
 import superMarioWorldArt from "@/data/games/super-mario-world/art";
@@ -19,6 +21,7 @@ export const registry: readonly RegisteredGame[] = [
   { game: yoshisCraftedWorld, art: yoshisCraftedWorldArt },
   { game: stellarBlade, art: stellarBladeArt },
   { game: eldenRing, art: eldenRingArt },
+  { game: finalFantasyViiRemakeIntergrade, art: finalFantasyViiRemakeIntergradeArt },
 ];
 
 export const games: readonly Game[] = registry.map((entry) => entry.game);
