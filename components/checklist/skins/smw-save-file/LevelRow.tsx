@@ -1,19 +1,24 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 
 import { useChecklist } from "@/components/checklist/ChecklistProvider";
+import { useChecklistUi } from "@/components/checklist/ChecklistUiProvider";
 import { PixelIcon } from "@/components/icons/pixel/PixelIcon";
 import { isSmwIconKey, SMW_ICONS, type SmwIconPair } from "@/components/icons/super-mario-world/pixel-maps";
 import { FOCUS } from "@/components/checklist/skins/smw-save-file/parts";
-import { entryProgress, isComplete, isPipDone } from "@/lib/games/progress";
-import type { Entry, Pips, Trackable } from "@/lib/games/schema";
+import { isPipDone } from "@/lib/games/progress";
+import type { Entry, Pips, Section, Trackable } from "@/lib/games/schema";
+import { isEntryHidden } from "@/lib/games/visibility";
 import { cn } from "@/lib/utils";
 
 /**
  * One level: name, then exits (every check but the moon), Dragon Coins
  * (pips), and the 3-Up Moon, each in an aligned column. --smw-px, --smw-btn,
  * --smw-coin, --smw-row and --smw-gap are set on the skin root (SaveFile).
+ * Spoilers follow the shared rule (lib/games/visibility.ts): a spoiler level's
+ * name stays blurred until tapped, revealed by the switch, or completed. The
+ * row's id is the entry id, so a search result can jump to it.
  */
 
 type Check = Extract<Trackable, { kind: "check" }>;
@@ -32,19 +37,19 @@ function icon(key: string): SmwIconPair {
 type Props = {
   entry: Entry;
   stripe: "a" | "b";
-  spoiler: boolean;
+  section: Section;
   /** Width of the coin column in coins: the world's largest set (at least 5). */
   coinSlots: number;
 };
 
-export function LevelRow({ entry, stripe, spoiler, coinSlots }: Props) {
+export function LevelRow({ entry, stripe, section, coinSlots }: Props) {
   const { progress, toggleCheck, togglePip } = useChecklist();
-  const [revealed, setRevealed] = useState(false);
+  const { isRevealed, reveal, highlighted } = useChecklistUi();
   const live = entry.trackables.filter((t) => !t.retired);
   const exits = live.filter((t): t is Check => t.kind === "check" && t.icon !== "moon");
   const coins = live.filter((t): t is Pips => t.kind === "pips");
   const moons = live.filter((t): t is Check => t.kind === "check" && t.icon === "moon");
-  const hidden = spoiler && !revealed && !isComplete(entryProgress(entry, progress));
+  const hidden = isEntryHidden(section, entry, progress, isRevealed);
 
   const checkButton = (t: Check) => {
     const done = (progress.get(t.id) ?? 0) >= 1;
@@ -65,14 +70,16 @@ export function LevelRow({ entry, stripe, spoiler, coinSlots }: Props) {
 
   return (
     <div
+      id={entry.id}
       className={cn(
-        "mt-1 flex min-h-(--smw-row) flex-wrap items-center gap-x-4 rounded-lg px-2.5 sm:px-3.5",
+        "mt-1 flex min-h-(--smw-row) scroll-mt-24 flex-wrap items-center gap-x-4 rounded-lg px-2.5 transition-shadow sm:px-3.5",
         stripe === "a" ? "bg-(--smw-row-a)" : "bg-(--smw-row-b)",
+        highlighted === entry.id && "ring-4 ring-(--smw-blue)",
       )}
     >
       <div className="flex min-w-0 flex-[0_1_330px] items-center py-2 sm:py-0">
         {hidden ? (
-          <button type="button" onClick={() => setRevealed(true)} className={cn(FOCUS, "text-left")} aria-label="Hidden spoiler. Reveal level name">
+          <button type="button" onClick={() => reveal(entry.id)} className={cn(FOCUS, "text-left")} aria-label="Hidden spoiler. Reveal level name">
             <span aria-hidden="true" className={cn(NAME, "block blur-[5px] select-none")}>
               {entry.name}
             </span>

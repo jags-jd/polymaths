@@ -1,16 +1,37 @@
 "use client";
 
+import { useId, type CSSProperties } from "react";
+
 import { useChecklist } from "@/components/checklist/ChecklistProvider";
+import { useChecklistUi } from "@/components/checklist/ChecklistUiProvider";
+import { SearchBox } from "@/components/checklist/layout/SearchBox";
 import { FOCUS, FramedPanel, InnerBox, Score, Star } from "@/components/checklist/skins/smw-save-file/parts";
+import { Switch } from "@/components/ui/switch";
 import { gameProgress, gameStats, isComplete, sectionProgress, statValue } from "@/lib/games/progress";
+import { hasSpoilers } from "@/lib/games/visibility";
 import { cn } from "@/lib/utils";
 
-/** Title, overall progress bar, stat list, and the world tabs below it. */
+/**
+ * The shared SearchBox in save-file colours: its tokens are overridden here
+ * rather than forking the component (white field, brown frame, blue focus).
+ */
+const SEARCH_TOKENS = {
+  "--surface": "#FFFFFF",
+  "--surface-2": "var(--smw-row-a)",
+  "--border": "var(--smw-brown)",
+  "--accent": "var(--smw-blue)",
+  "--muted": "var(--smw-off)",
+  "--radius-control": "8px",
+} as CSSProperties;
+
+/** Title, overall progress bar, stat list, search (+ reveal switch when the game has spoilers), and the world tabs below it. */
 export function SummaryPanel() {
   const { game, progress } = useChecklist();
   const p = gameProgress(game, progress);
   const stats = gameStats(game, progress);
   const tabStat = game.stats.find((s) => !s.match.section);
+  const { revealAll, setRevealAll } = useChecklistUi();
+  const switchId = useId();
 
   return (
     <div className="flex flex-col gap-4 pt-6 pb-5">
@@ -53,6 +74,17 @@ export function SummaryPanel() {
               </div>
             ))}
           </dl>
+          <div className="flex basis-full flex-col gap-3 text-[15px] sm:text-base" style={SEARCH_TOKENS}>
+            <SearchBox />
+            {hasSpoilers(game) && (
+              <div className="flex items-center gap-3">
+                <Switch id={switchId} checked={revealAll} onCheckedChange={setRevealAll} className="data-checked:bg-(--smw-blue)" />
+                <label htmlFor={switchId} className="font-bold uppercase">
+                  Reveal all spoilers
+                </label>
+              </div>
+            )}
+          </div>
         </InnerBox>
       </FramedPanel>
 

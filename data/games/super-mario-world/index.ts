@@ -676,6 +676,8 @@ const game = {
       title: "Special Zone",
       label: "Bonus",
       layout: "rows",
+      // The post-game secret world: course names stay blurred until revealed or done (Jan, 2026-12-02).
+      spoiler: true,
       entries: [
         {
           id: "smw-gnarly",

@@ -39,7 +39,7 @@ export function WorldPanel({ section }: { section: Section }) {
               key={entry.id}
               entry={entry}
               stripe={i % 2 === 0 ? "a" : "b"}
-              spoiler={Boolean(section.spoiler || entry.spoiler)}
+              section={section}
               coinSlots={coinSlots}
             />
           ))}

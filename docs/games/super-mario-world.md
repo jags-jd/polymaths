@@ -92,5 +92,5 @@ Walkthrough counts are the coins a page *describes*; a walkthrough can skip one,
 4. **Bowser's doors** count toward neither the 96 exits (Thonky, ludo, MW Back Door) — MW's Front Door page says both doors count as one exit. Tracked as two checks outside the 96.
 5. **Top Secret Area and Yoshi's House** aren't exits and have no Dragon Coins; left out.
 6. **Colored Yoshis** (Star World) aren't tracked. Add as checks?
-7. **Spoilers:** nothing is marked as a spoiler (the mockup blurs nothing). Should the Special Zone be?
+7. **Spoilers:** decided (Jan, 2026-12-02): the **Special Zone** section is a spoiler, so its eight course names stay blurred until revealed or completed. Nothing else is.
 8. **Sunken Ghost Ship's world:** in Valley of Bowser (Thonky; needed for the 11 exits). MW notes a Shogakukan guide puts it in Chocolate Island.

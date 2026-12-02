@@ -78,6 +78,11 @@ describe("Super Mario World data", () => {
     ]);
   });
 
+  it("blurs only the Special Zone (Jan, 2026-12-02)", () => {
+    expect(game.sections.filter((s) => "spoiler" in s && s.spoiler).map((s) => s.id)).toEqual(["smw-special-zone"]);
+    expect(game.sections.flatMap((s) => s.entries).filter((e) => "spoiler" in e && e.spoiler)).toEqual([]);
+  });
+
   it("section totals add up to the game total", () => {
     const sections = game.sections.reduce((sum, s) => sum + sectionProgress(s, EMPTY_PROGRESS).total, 0);
     expect(sections + game.goals.length).toBe(gameProgress(game, EMPTY_PROGRESS).total);

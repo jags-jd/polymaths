@@ -134,6 +134,7 @@ Inspired by a save-file / course-list screen.
 - **Summary panel:** striped red progress bar and a two-column score list (one column on phones).
 - The "World complete" badge **reserves its space** so nothing moves when it appears (just the star on phones). A tab gets a star when its world is complete.
 - **Whole game:** goals tick themselves (`auto`, see `data-model.md`), so they are flat cards, not buttons, each showing its progress ("52/96 exits").
+- **Search and spoilers (phase 0.4):** the skin sits inside the shared `ChecklistUiProvider`. The summary panel has the shared `SearchBox`, restyled by overriding its tokens locally (white field, brown frame, blue focus; `SEARCH_TOKENS` in `SummaryPanel.tsx`), and the "Reveal all spoilers" switch when the game has spoilers. A level row's `id` is its entry id, so a result scrolls to it and rings it in blue. Spoiler rows (the Special Zone) blur the name; tapping reveals that row, and the switch reveals all (`pm-reveal-super-mario-world`).
 
 ---
 
