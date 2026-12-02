@@ -35,8 +35,8 @@ export const TOKEN_NAMES = [
 export type TokenName = (typeof TOKEN_NAMES)[number];
 export type ThemeTokens = Record<TokenName, string>;
 
-// Font variables come from next/font in app/layout.tsx. Rajdhani (square)
-// isn't loaded yet; it arrives with FF7 Remake and falls back until then.
+// Font variables come from next/font in app/layout.tsx (Rajdhani for square
+// since FF7 Remake Intergrade, 600 and 700 only).
 const SANS = "system-ui, sans-serif";
 
 export const THEMES: Record<ThemeName, ThemeTokens> = {

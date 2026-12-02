@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cinzel, EB_Garamond, Geist, Geist_Mono, Inter, Nunito, Pixelify_Sans, Press_Start_2P, Space_Grotesk } from "next/font/google";
+import { Cinzel, EB_Garamond, Geist, Geist_Mono, Inter, Nunito, Pixelify_Sans, Press_Start_2P, Rajdhani, Space_Grotesk } from "next/font/google";
 
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
@@ -28,6 +28,8 @@ const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: 
 // Variable fonts: every weight the shared layouts use (up to 900) from one file.
 const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], preload: false });
 const ebGaramond = EB_Garamond({ variable: "--font-eb-garamond", subsets: ["latin"], preload: false });
+// Square Enix display font (FF7 Remake Intergrade). Not variable: the weights the shared layouts use.
+const rajdhani = Rajdhani({ variable: "--font-rajdhani", subsets: ["latin"], weight: ["600", "700"], preload: false });
 
 export const metadata: Metadata = {
   title: "Polymaths",
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${nunito.variable} ${pressStart.variable} ${pixelify.variable} ${inter.variable} ${spaceGrotesk.variable} ${cinzel.variable} ${ebGaramond.variable} h-full antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${nunito.variable} ${pressStart.variable} ${pixelify.variable} ${inter.variable} ${spaceGrotesk.variable} ${cinzel.variable} ${ebGaramond.variable} ${rajdhani.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <SiteHeader />
         {children}
