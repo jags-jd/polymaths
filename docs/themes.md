@@ -21,7 +21,9 @@ Themes are CSS variables defined as TypeScript constants in `lib/themes/tokens.t
 
 **Site header** (`components/layout/SiteHeader.tsx`, same on every page): a minimal 48px bar, the checkmark mark + "Polymaths" wordmark (`--font-display`, else the site heading font) on the left, and the avatar (ringed, initials in the header colors) or a "Sign in" pill on the right. Content is 1040px wide to line up with a game page. Colors come from `--header-bg` / `--header-text` / `--header-stripe` (Jan chose "minimal", 2026-11-17).
 
-`--bg`, `--surface`, `--surface-2`, `--border`, `--text`, `--muted`, `--accent`, `--on-accent` (text on accent), `--done-bg`, `--done-border`, `--header-bg`, `--header-text`, `--header-stripe`, `--radius-card`, `--radius-control`, `--font-body`, `--font-display`, `--display-case` (`none` or `uppercase`), `--shadow-card`.
+`--bg`, `--surface`, `--surface-2`, `--border`, `--text`, `--muted`, `--accent`, `--on-accent` (text on accent), `--done-bg`, `--done-border`, `--header-bg`, `--header-text`, `--header-stripe`, `--radius-card`, `--radius-control`, `--radius-box` (tick boxes; `--radius-control` is a pill in some themes), `--name-weight` (entry names on rows and tiles), `--font-body`, `--font-display`, `--display-case` (`none` or `uppercase`), `--shadow-card`.
+
+**Per-game extras** in `GAME_TOKENS` (not every theme needs them): `--placeholder-tint` (how much of a stable per-entry hue a gallery placeholder takes; off unless set) and `ring-ornament` (`brackets`: a HUD frame around the summary ring). `TICK_WORDS` (same file) gives a game its tick word.
 
 Contrast: `--text` on `--bg`/`--surface`, `--muted` on `--surface`, and `--on-accent` on `--accent` must all be at least 4.5:1. A unit test checks every theme.
 
@@ -29,7 +31,7 @@ Contrast: `--text` on `--bg`/`--surface`, `--muted` on `--surface`, and `--on-ac
 
 ## The themes
 
-### `default` — used by Stellar Blade (and any game without a better fit)
+### `default` — any game without a better fit
 
 | Token | Value |
 | ----- | ----- |
@@ -41,6 +43,8 @@ Contrast: `--text` on `--bg`/`--surface`, `--muted` on `--surface`, and `--on-ac
 | header | dark bar, accent logo |
 
 Signature: progress ring, category chips, gallery cards with "Image" slots for bosses and suits.
+
+**Stellar Blade** (own palette in `GAME_TOKENS`, Jan 2026-12-02): coral on plum-black. bg / surface / border `#110D12` / `#1A1519` / `#3A2E36`, text / muted `#F3ECEF` / `#B6A8B0`, accent / on-accent `#FF8A80` / `#1A0F10`, done `#2E1A1C`. Keeps Inter + Space Grotesk. HUD corner brackets around the progress ring; Nano Suit placeholders tinted per suit (16%).
 
 ### `nintendo` — Nintendo games
 
@@ -67,8 +71,9 @@ Signature: progress ring, category chips, gallery cards with "Image" slots for b
 | text / muted | `#E8E1CF` / `#A99F89` |
 | accent / on-accent | `#C9A25A` / `#0B0A08` |
 | fonts | EB Garamond 17px (body), Cinzel 700 uppercase (display) |
-| shape | square corners (2–3px), thin bronze borders, no shadows |
+| shape | square corners (2–3px, tick boxes and spoiler labels too), thin bronze borders, no shadows; entry names weight 500 |
 | extras | small gold ornament line (two rules, a diamond, two dots) under the game title |
+| tick word | **Felled**, in Cinzel, gold, across the tile for a moment |
 
 ### `square` — Square Enix games (FF7 Remake Intergrade)
 
@@ -96,15 +101,18 @@ Icons: vinyl disc (music discs), red materia orb (summons), sword (weapons), dre
 
 ### Shared layouts (`components/checklist/layout/`, phase 0.4)
 
-Every game without a skin renders `<ChecklistPage>`: `SummaryCard` (progress ring, "Game checklist", title, "X of Y done", stat tiles, in-game search, a "Reveal all spoilers" switch when the game has spoilers), `SectionNav` (jump-to-section links with %; one swipeable line on phones), one `SectionBlock` per section, then `GoalsSection`.
+Every game without a skin renders `<ChecklistPage>`: `SummaryCard` (progress ring, "Game checklist", title, "X of Y done", stat tiles, in-game search, a "Hide done" switch, and "Reveal all spoilers" when the game has spoilers), `SectionNav`, one `SectionBlock` per section, then `GoalsSection`.
 
+- **Section nav** (`SectionNav`): jump links with each section's %, one swipeable line at every width, sticking to the top of the screen (60px). The overall % leads the line and stays pinned on its left; the section you're reading has the accent border and `aria-current="location"`, and the line scrolls to keep it in view.
+- **Hide done** (`localStorage` `pm-hide-done-<slug>`, per game, off by default): finished entries drop out of sections; a finished group shrinks to its heading ("✓ Limgrave 20 / 20"); a section with nothing left says "All N done". Extras groups aren't filtered.
+- **Tick feedback** (`TickFeedback.tsx`): ticking a row or tile on (never on load, never on untick) pops its box, and a game with a tick word flashes it across the tile for about a second (`pm-tick-word` in `globals.css`; decorative, `aria-hidden`). Both are `motion-safe:` only.
 - **`cards`** (Yoshi's Crafted World): `EntryCard` shows kind, name, "x / y found" and a % pill, then the trackables in data order. Consecutive checks share a chip row (`CheckChip`, filled with the accent when done); pips are icon buttons (`PipRow`); meters are `max` steps you tap like a health bar (`MeterRow`). Pips and meter steps share a 10-column grid (28–32px targets, 22px icons), so a 20-step meter is two rows of 10 and flowers line up with coins. An entry with trackables marked `side: "back"` is a **two-sided card** (`CardSides`, shadcn `tabs`); the rest go on the front. The tabs show each side's count and a tick when that side is done; both faces stay rendered in one grid cell, so the card is as tall as its taller side and never resizes; turning rotates them 180° in 3D (`motion-safe:` only) and the face turned away becomes `invisible` and `inert` half-way through, so only one side is ever seen, and a search hit on the back turns the card over. Entries with only one kind (bosses) stay one-sided. A `group` ("Craft requests", "Flip Side") sits in a tinted sub-panel (`--surface-2`; `--surface` at 70% on a finished card). Ticking is a transition, never a load animation: a filled icon grows from 90% to full size, chips and icons shrink slightly while pressed (all `motion-safe:`), and a card at 100% fades to the done colours with a soft glow.
-- **`rows`** (Stellar Blade): `RowItem` is one button per entry whose only trackable is a check: tick box, name, note; three columns on desktop, two on tablets, one on phones, tiles in a row stretch to the same height. Any other entry (a camp meter) is an `EntryCard` in the same grid; a card with a single meter drops the "x / y found" line, since the meter shows its own count.
-- **`gallery` sections** (bosses, Nano Suits): the same tiles as gallery extras (`Tile`), 120px wide on phones and 150px from `sm`.
-- **Entry groups:** consecutive section entries with the same `Entry.group` sit under a small uppercase sub-heading with their score, in every section layout (not inside extras groups). `data:validate` rejects a group that appears in two places in one section. A group whose entries are all hidden spoilers shows "Hidden" with no name or score (a region name can be the spoiler, e.g. Elden Ring's Haligtree), and neighbouring hidden groups merge under one heading (`entryRuns` in `lib/games/visibility.ts`); the name comes back once any entry is revealed or done.
+- **`rows`** (Stellar Blade): `RowItem` is one button per entry whose only trackable is a check: tick box, name, note; three columns on desktop, two on tablets, one on phones, tiles in a row stretch to the same height. A finished row steps back (muted name, quiet border) so what's left stands out; its filled box is the one bright mark. The note is the button's description (`aria-describedby`), so repeat entries (Elden Ring's many Night's Cavalry) are told apart by screen readers. Any other entry (a camp meter) is an `EntryCard` in the same grid; a card with a single meter drops the "x / y found" line, since the meter shows its own count.
+- **`gallery` sections** (bosses, Nano Suits): the same tiles as gallery extras (`Tile`) on one grid (`GALLERY_GRID`): 104px wide on phones (three across) and 128px from `sm`. Undone tiles show an empty ring where the tick badge goes.
+- **Entry groups:** consecutive section entries with the same `Entry.group` sit under a small uppercase sub-heading with a thin bar and their score (accent with a tick once finished), sticking just below the section nav, in every section layout (not inside extras groups). `data:validate` rejects a group that appears in two places in one section. A group whose entries are all hidden spoilers shows "Hidden" with no name or score (a region name can be the spoiler, e.g. Elden Ring's Haligtree), and neighbouring hidden groups merge under one heading (`entryRuns` in `lib/games/visibility.ts`); the name comes back once any entry is revealed or done.
 - **Notes** show under the name on row tiles and gallery tiles (clamped to three lines on tiles).
 - **Extras:** `gallery` groups are square tiles (`GalleryGroup`: placeholder initials until art exists, a tick badge when owned); `chips` groups are a chip per entry.
-- **Spoilers:** a hidden entry is a single "Spoiler · tap to reveal" button (cards) or an eye tile (gallery); nothing in it is named, not even in aria-labels. One rule in `lib/games/visibility.ts`; reveal state and the per-game switch (`localStorage` key `pm-reveal-<slug>`) live in `ChecklistUiProvider`.
+- **Spoilers:** a hidden entry is a single "Spoiler · tap to reveal" button (cards), an eye and a "Spoiler" label where a row's tick box would be (rows; tapping reveals, it never ticks), or an eye tile labelled "Spoiler" (gallery); nothing in it is named, not even in aria-labels. One rule in `lib/games/visibility.ts`; reveal state and the per-game switch (`localStorage` key `pm-reveal-<slug>`) live in `ChecklistUiProvider`.
 - **Search:** `SearchBox` filters entry names and trackable labels (`searchGame`), never hidden spoilers; picking a result scrolls to the entry and highlights it.
 - Icons: `TrackableIcon.tsx` maps icon keys to our own art (Yoshi's flower, red coin, heart) or lucide line icons for chips; unknown keys fall back to a tick.
 

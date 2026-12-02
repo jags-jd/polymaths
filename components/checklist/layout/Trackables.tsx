@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils";
  * Buttons are named "<entry>: <label>" so every one is unique and readable.
  */
 
-export const FOCUS = "outline-none focus-visible:ring-3 focus-visible:ring-(--accent)/50";
+// At least as strong as hover: the full accent, offset from the page.
+export const FOCUS = "outline-none focus-visible:ring-3 focus-visible:ring-(--accent) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg)";
 
 export function CheckChip({ entryName, trackable }: { entryName: string; trackable: Check }) {
   const { progress, toggleCheck } = useChecklist();
@@ -80,7 +81,7 @@ export function PipRow({ entryName, trackable }: { entryName: string; trackable:
               {hasArt(trackable.icon) ? (
                 <ArtIcon icon={trackable.icon} filled={on} className={cn("size-[22px]", stepIcon(on))} />
               ) : (
-                <span className={cn("flex size-6 items-center justify-center rounded-full border-2", stepIcon(on), on ? "border-(--accent) bg-(--accent) text-(--on-accent)" : "border-(--border) text-(--muted)")}>
+                <span className={cn("flex size-6 items-center justify-center rounded-full border-2", stepIcon(on), on ? "border-(--accent) bg-(--accent) text-(--on-accent)" : "border-(--muted)/60 text-(--muted)")}>
                   <ChipIcon icon={trackable.icon} className="size-3.5" />
                 </span>
               )}
@@ -113,7 +114,7 @@ export function MeterRow({ entryName, trackable }: { entryName: string; trackabl
             {hasArt(trackable.icon) ? (
               <ArtIcon icon={trackable.icon} filled={n <= value} className={cn("size-[22px]", stepIcon(n <= value))} />
             ) : (
-              <span className={cn("size-4 rounded-full border-2", stepIcon(n <= value), n <= value ? "border-(--accent) bg-(--accent)" : "border-(--border)")} />
+              <span className={cn("size-4 rounded-full border-2", stepIcon(n <= value), n <= value ? "border-(--accent) bg-(--accent)" : "border-(--muted)/60")} />
             )}
           </button>
         ))}

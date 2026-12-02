@@ -57,7 +57,9 @@ export function ChecklistProvider({ game, rows, mode, children }: Props) {
 
   function save(change: Change, write: () => Promise<TickResult>) {
     if (mode !== "edit") {
+      // One id, so tapping several things shows one prompt, not a stack.
       toast("Sign in to tick things off", {
+        id: "sign-in",
         action: { label: "Sign in", onClick: () => router.push(`/login?next=/games/${game.slug}`) },
       });
       return;
@@ -73,9 +75,9 @@ export function ChecklistProvider({ game, rows, mode, children }: Props) {
       if (result.ok) {
         startTransition(() => setSaved((current) => apply(current, change)));
       } else if (result.reason === "signed-out") {
-        toast.error("You've been signed out. Sign in again to keep ticking.");
+        toast.error("You've been signed out. Sign in again to keep ticking.", { id: "signed-out" });
       } else {
-        toast.error("That didn't save, so we undid it. Please try again.");
+        toast.error("That didn't save, so we undid it. Please try again.", { id: "save-failed" });
       }
     });
   }

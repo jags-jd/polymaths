@@ -17,15 +17,16 @@ export function ChecklistPage() {
   return (
     <ChecklistUiProvider gameSlug={game.slug}>
       <div className="flex-1 bg-(--bg) font-(family-name:--font-body) text-(--text)">
-        <main className="mx-auto flex max-w-[1040px] flex-col gap-10 px-4 pt-8 pb-20 sm:pt-12">
-          <div className="flex flex-col gap-5">
-            <SummaryCard />
-            <SectionNav />
+        {/* The nav is a direct child of <main>, so it stays stuck for the whole page. */}
+        <main className="mx-auto flex max-w-[1040px] flex-col gap-3 px-4 pt-8 pb-20 sm:pt-12">
+          <SummaryCard />
+          <SectionNav />
+          <div className="mt-4 flex flex-col gap-10">
+            {game.sections.map((section) => (
+              <SectionBlock key={section.id} section={section} />
+            ))}
+            <GoalsSection />
           </div>
-          {game.sections.map((section) => (
-            <SectionBlock key={section.id} section={section} />
-          ))}
-          <GoalsSection />
         </main>
       </div>
     </ChecklistUiProvider>

@@ -4,8 +4,9 @@ import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  // Polymaths has no light/dark switch (themes are per game), so the toaster
-  // stays light instead of using next-themes as the shadcn default does.
+  // Polymaths has no light/dark switch (themes are per game), so there's no
+  // next-themes. On a game page the toast takes the game's theme tokens
+  // (dark on Elden Ring, light on Yoshi); elsewhere it falls back to shadcn's.
   return (
     <Sonner
       theme="light"
@@ -29,8 +30,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
+          "--normal-bg": "var(--surface, var(--popover))",
+          "--normal-text": "var(--text, var(--popover-foreground))",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
