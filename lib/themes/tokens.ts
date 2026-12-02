@@ -22,6 +22,10 @@ export const TOKEN_NAMES = [
   "header-stripe",
   "radius-card",
   "radius-control",
+  /** Tick boxes. Separate from radius-control, which is a pill (999px) in some themes. */
+  "radius-box",
+  /** Entry names in rows and tiles. */
+  "name-weight",
   "font-body",
   "font-display",
   "display-case",
@@ -52,6 +56,8 @@ export const THEMES: Record<ThemeName, ThemeTokens> = {
     "header-stripe": "#2A2F3D",
     "radius-card": "16px",
     "radius-control": "999px",
+    "radius-box": "5px",
+    "name-weight": "600",
     "font-body": `var(--font-inter, ${SANS})`,
     "font-display": `var(--font-space-grotesk, ${SANS})`,
     "display-case": "none",
@@ -73,6 +79,8 @@ export const THEMES: Record<ThemeName, ThemeTokens> = {
     "header-stripe": "#E60012",
     "radius-card": "22px",
     "radius-control": "999px",
+    "radius-box": "7px",
+    "name-weight": "700",
     "font-body": `var(--font-nunito, ${SANS})`,
     "font-display": `var(--font-nunito, ${SANS})`,
     "display-case": "none",
@@ -94,6 +102,8 @@ export const THEMES: Record<ThemeName, ThemeTokens> = {
     "header-stripe": "#3A3326",
     "radius-card": "3px",
     "radius-control": "2px",
+    "radius-box": "2px",
+    "name-weight": "500",
     "font-body": "var(--font-eb-garamond, Georgia, serif)",
     "font-display": "var(--font-cinzel, Georgia, serif)",
     "display-case": "uppercase",
@@ -115,6 +125,8 @@ export const THEMES: Record<ThemeName, ThemeTokens> = {
     "header-stripe": "#4FE0B0",
     "radius-card": "8px",
     "radius-control": "6px",
+    "radius-box": "3px",
+    "name-weight": "600",
     "font-body": `var(--font-inter, ${SANS})`,
     "font-display": `var(--font-rajdhani, ${SANS})`,
     "display-case": "uppercase",
@@ -159,6 +171,27 @@ export const SKIN_TOKENS: Record<SkinName, Record<string, string>> = {
  * changes more than the accent (docs/themes.md, "Per-game accents").
  */
 export const GAME_TOKENS: Record<string, Record<string, string>> = {
+  // Stellar Blade's own palette (Jan, 2026-12-02); see docs/themes.md. Extra keys:
+  // placeholder-tint (how much hue each gallery placeholder takes) and
+  // ring-ornament (a HUD frame around the summary ring).
+  "stellar-blade": {
+    // Coral on plum-black (Jan, 2026-12-02).
+    bg: "#110D12",
+    surface: "#1A1519",
+    "surface-2": "#231C22",
+    border: "#3A2E36",
+    text: "#F3ECEF",
+    muted: "#B6A8B0",
+    accent: "#FF8A80",
+    "on-accent": "#1A0F10",
+    "done-bg": "#2E1A1C",
+    "done-border": "#FF8A80",
+    "header-bg": "#110D12",
+    "header-text": "#F3ECEF",
+    "header-stripe": "#3A2E36",
+    "placeholder-tint": "16%",
+    "ring-ornament": "brackets",
+  },
   "yoshis-crafted-world": {
     bg: "#F2F6EC",
     "surface-2": "#F2F6EC",
@@ -173,6 +206,15 @@ export const GAME_TOKENS: Record<string, Record<string, string>> = {
 };
 
 /** The tokens for a game: theme, then the game's accent, its own overrides, then its skin. */
+/**
+ * The word that flashes in a row or tile when it's ticked, for games that have
+ * one (shared layouts only; docs/themes.md, "Tick feedback"). Display font,
+ * accent colour, motion-safe. Games without one get the pop alone.
+ */
+export const TICK_WORDS: Record<string, string> = {
+  "elden-ring": "Felled",
+};
+
 export function gameTokens(game: Pick<Game, "theme" | "accent" | "skin"> & { slug?: string }): Record<string, string> {
   const tokens: Record<string, string> = { ...THEMES[game.theme] };
   if (game.accent) {

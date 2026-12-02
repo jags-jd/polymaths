@@ -77,3 +77,54 @@ test("search finds a boss and jumps to it, but not a hidden one", async ({ page 
   await search.fill("malenia");
   await expect(page.getByText("Nothing matches “malenia”.")).toBeVisible();
 });
+
+// Shared design pass (2026-12-02): tick feedback, Hide done, sticky nav, one sign-in toast.
+
+test("ticking a boss flashes FELLED; Hide done hides it and collapses a finished region", async ({ page, context }) => {
+  const user = await createOnboardedUser("Felled Tester");
+  await signInAs(context, user);
+  await page.goto(PAGE);
+
+  const margit = button(page, "Margit, the Fell Omen: Defeated");
+  await margit.click();
+  await expect(margit.getByText("Felled")).toBeVisible();
+  // The word is decoration: the button's name doesn't change.
+  await expect(margit).toHaveAttribute("aria-pressed", "true");
+  await expect(margit.getByText("Felled")).toHaveCount(0, { timeout: 3000 });
+
+  await button(page, "Godrick the Grafted: Defeated").click();
+  await expect.poll(async () => (await rows(user.id))?.length).toBe(2);
+
+  await page.getByRole("switch", { name: "Hide done" }).click();
+  const bosses = page.locator("#er-bosses");
+  // Stormveil Castle is finished: only its heading is left.
+  await expect(bosses.getByRole("heading", { level: 3, name: /Stormveil Castle/ })).toContainText("2 / 2");
+  await expect(margit).toHaveCount(0);
+  await expect(button(page, "Godrick the Grafted: Defeated")).toHaveCount(0);
+  // Unfinished bosses stay.
+  await expect(button(page, "Tree Sentinel: Defeated")).toBeVisible();
+
+  // The switch is remembered for this game.
+  await page.reload();
+  await expect(page.getByRole("switch", { name: "Hide done" })).toBeChecked();
+  await expect(margit).toHaveCount(0);
+  await noHorizontalScroll(page);
+});
+
+test("the section nav sticks and marks the section you're reading", async ({ page }) => {
+  await page.goto(PAGE);
+  const nav = page.getByRole("navigation", { name: "Sections" });
+  // Jump with the nav itself: the Endings heading lands just below the stuck nav.
+  await nav.getByRole("link", { name: /Endings/ }).click();
+  await expect(page).toHaveURL(/#er-endings$/);
+  await expect.poll(async () => (await nav.boundingBox())?.y).toBe(0);
+  await expect(nav.getByRole("link", { name: /Endings/ })).toHaveAttribute("aria-current", "location");
+});
+
+test("tapping several rows while signed out shows one sign-in prompt, not a stack", async ({ page }) => {
+  await page.goto(PAGE);
+  await button(page, "Margit, the Fell Omen: Defeated").click();
+  await button(page, "Godrick the Grafted: Defeated").click();
+  await button(page, "Tree Sentinel: Defeated").click();
+  await expect(page.getByText("Sign in to tick things off")).toHaveCount(1);
+});

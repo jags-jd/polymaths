@@ -4,13 +4,16 @@ import { createContext, use, useCallback, useMemo, useState, useSyncExternalStor
 
 /**
  * Page-level view state that isn't progress: which spoilers are revealed,
- * the per-game "reveal all spoilers" switch (docs/spec.md: remembered per
- * user; localStorage for v1), and the entry a search result just jumped to.
+ * the per-game "reveal all spoilers" and "hide done" switches (remembered per
+ * game in localStorage for v1), and the entry a search result just jumped to.
  */
 
 type ChecklistUi = {
   revealAll: boolean;
   setRevealAll: (on: boolean) => void;
+  /** Hide finished entries; a finished group collapses to one line. */
+  hideDone: boolean;
+  setHideDone: (on: boolean) => void;
   isRevealed: (entryId: string) => boolean;
   reveal: (entryId: string) => void;
   /** The entry to highlight after a search jump, or null. */
@@ -47,7 +50,7 @@ function readFlag(key: string): boolean {
   try {
     return window.localStorage.getItem(key) === "1";
   } catch {
-    return false; // storage blocked (private mode): spoilers stay hidden
+    return false; // storage blocked (private mode): spoilers stay hidden, done stays shown
   }
 }
 
@@ -61,24 +64,27 @@ function writeFlag(key: string, on: boolean) {
   listeners.forEach((l) => l());
 }
 
-export function ChecklistUiProvider({ gameSlug, children }: { gameSlug: string; children: ReactNode }) {
-  const key = `pm-reveal-${gameSlug}`;
-  // Server and first client render: hidden, so nothing flashes before hydration.
+/** A per-game on/off switch remembered in localStorage. Off on the server and first render, so nothing flashes. */
+function useStoredFlag(key: string): [boolean, (on: boolean) => void] {
   const stored = useSyncExternalStore(subscribe, () => readFlag(key), () => false);
   const [override, setOverride] = useState<boolean | null>(null);
-  const revealAll = override ?? stored;
-
-  const [revealed, setRevealed] = useState<ReadonlySet<string>>(() => new Set());
-  const [highlighted, setHighlighted] = useState<string | null>(null);
-  const [lastJump, setLastJump] = useState<Jump | null>(null);
-
-  const setRevealAll = useCallback(
+  const set = useCallback(
     (on: boolean) => {
       setOverride(on);
       writeFlag(key, on);
     },
     [key],
   );
+  return [override ?? stored, set];
+}
+
+export function ChecklistUiProvider({ gameSlug, children }: { gameSlug: string; children: ReactNode }) {
+  const [revealAll, setRevealAll] = useStoredFlag(`pm-reveal-${gameSlug}`);
+  const [hideDone, setHideDone] = useStoredFlag(`pm-hide-done-${gameSlug}`);
+
+  const [revealed, setRevealed] = useState<ReadonlySet<string>>(() => new Set());
+  const [highlighted, setHighlighted] = useState<string | null>(null);
+  const [lastJump, setLastJump] = useState<Jump | null>(null);
 
   const jumpTo = useCallback((entryId: string, matched: string | null = null) => {
     setHighlighted(entryId);
@@ -91,13 +97,15 @@ export function ChecklistUiProvider({ gameSlug, children }: { gameSlug: string; 
     () => ({
       revealAll,
       setRevealAll,
+      hideDone,
+      setHideDone,
       isRevealed: (id) => revealAll || revealed.has(id),
       reveal: (id) => setRevealed((prev) => new Set(prev).add(id)),
       highlighted,
       lastJump,
       jumpTo,
     }),
-    [revealAll, setRevealAll, revealed, highlighted, lastJump, jumpTo],
+    [revealAll, setRevealAll, hideDone, setHideDone, revealed, highlighted, lastJump, jumpTo],
   );
 
   return <Context value={value}>{children}</Context>;
