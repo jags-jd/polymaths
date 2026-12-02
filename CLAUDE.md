@@ -299,7 +299,7 @@ _Update this section after every meaningful session._
 **Decisions made in phase 0.3 (with Jan, 2026-11-14):**
 
 - `StatDef.match: { section: true }` counts completed sections; stats ignore `goals`; `isComplete` needs `total > 0`.
-- Toasts: shadcn `sonner` (approved). shadcn's version imports `next-themes`; that was removed (not approved, no dark mode) and the toaster is fixed to light.
+- Toasts: shadcn `sonner` (approved). shadcn's version imports `next-themes`; that was removed (not approved, no dark mode). Since 2026-12-02 the toast takes the game page's tokens (`--surface`, `--text`), and each toast has an id so repeats don't stack.
 - SMW: Top Secret Area, Yoshi's House and colored Yoshis left out; Bowser door icon drawn by us.
 
 **Decisions made after phase 0.3 review (with Jan, 2026-11-15):**
@@ -310,9 +310,11 @@ _Update this section after every meaningful session._
 - **SMW panels** run edge to edge: gold only behind the title bar (2026-11-17).
 - **Site header: minimal** — 48px bar, checkmark mark + wordmark, avatar or Sign in pill, 1040px wide, themed by `--header-*` (2026-11-17).
 
-**Next session goal:** after #17 merges, the shared design pass from the 2026-12-02 critiques (`.impeccable/critique/`), one PR for all games: sticky section nav, "Hide done", livelier ticks ("FELLED" on Elden Ring), spoiler-row and screen-reader fixes, themed toast; then Stellar Blade's own colours plus one HUD detail, and its Nano Suits grid. Plan and file list for Jan first (shared layouts). Then FF7 Remake Intergrade (step 5), scope questions first.
+**Next session goal:** FF7 Remake Intergrade (step 5), scope questions first. Optionally re-run `/impeccable critique` on the Elden Ring boss row and the Stellar Blade page to compare with the 2026-12-02 scores (27/40 and 25/40).
 
-**In flight:** Elden Ring (PR #17, `data/elden-ring-initial` → `main`, step 4; reviewed by Jan 2026-12-02): 550 units — 219 boss fights (168 base in 23 regions + 51 DLC incl. 8 Furnace Golems, repeat bosses one check each; names follow the in-game health bar per wiki.gg), 48 questlines, 6 endings, 4 milestones, 30 legendary trophy items, 84 spirit ashes, 156 armor sets, 8 count meters, 1 automatic goal (Legendary Ashen Remains). DLC sections are titled "DLC …" with the label "Shadow of the Erdtree". Cinzel + EB Garamond loaded for `souls`. A group whose entries are all hidden spoilers shows "Hidden" (neighbours merged, no score). Generator was a one-off; the generated `index.ts` is the source of truth.
+**In flight:** shared design pass (`feature/checklist-design-pass` → `main`), from the 2026-12-02 critiques, approved by Jan: sticky section nav (overall % pinned, current section marked), "Hide done" (per game, `pm-hide-done-<slug>`), sticky group headings with bars, tick feedback (pop; "Felled" on Elden Ring via `TICK_WORDS`), quieter finished rows, spoiler rows without a fake tick box, notes as `aria-describedby`, one gallery grid with empty rings, 3:1 unfilled steps, full-accent focus ring, themed non-stacking toasts, tokens `radius-box` and `name-weight`. Stellar Blade: coral on plum-black (`GAME_TOKENS`), HUD brackets around the ring, tinted suit placeholders. See `docs/themes.md`.
+
+**Shipped in #17:** Elden Ring (step 4; reviewed by Jan 2026-12-02): 550 units — 219 boss fights (168 base in 23 regions + 51 DLC incl. 8 Furnace Golems, repeat bosses one check each; names follow the in-game health bar per wiki.gg), 48 questlines, 6 endings, 4 milestones, 30 legendary trophy items, 84 spirit ashes, 156 armor sets, 8 count meters, 1 automatic goal (Legendary Ashen Remains). DLC sections are titled "DLC …" with the label "Shadow of the Erdtree". Cinzel + EB Garamond loaded for `souls`. A group whose entries are all hidden spoilers shows "Hidden" (neighbours merged, no score). Generator was a one-off; the generated `index.ts` is the source of truth.
 
 **Shipped in #15:** Stellar Blade live: 340 units; shared `rows` layout (`RowItem`) and `gallery` sections; `Entry.group` sub-headings; Inter + Space Grotesk for `default`.
 

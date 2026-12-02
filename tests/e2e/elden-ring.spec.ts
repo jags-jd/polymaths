@@ -113,9 +113,10 @@ test("ticking a boss flashes FELLED; Hide done hides it and collapses a finished
 
 test("the section nav sticks and marks the section you're reading", async ({ page }) => {
   await page.goto(PAGE);
-  await page.locator("#er-endings").scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 400);
   const nav = page.getByRole("navigation", { name: "Sections" });
+  // Jump with the nav itself: the Endings heading lands just below the stuck nav.
+  await nav.getByRole("link", { name: /Endings/ }).click();
+  await expect(page).toHaveURL(/#er-endings$/);
   await expect.poll(async () => (await nav.boundingBox())?.y).toBe(0);
   await expect(nav.getByRole("link", { name: /Endings/ })).toHaveAttribute("aria-current", "location");
 });
