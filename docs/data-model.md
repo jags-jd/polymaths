@@ -261,11 +261,13 @@ Rules:
 | Column | Type | Notes |
 | ------ | ---- | ----- |
 | `user_id` | uuid | |
-| `target_id` | text | an entry, section or game ID |
-| `target_type` | text | `'entry' \| 'section' \| 'game'` (a game only at 100%) |
+| `achievement_id` | text | an achievement ID from the game data (see below) |
 | `position` | smallint | 1–12 |
+| `featured` | boolean | in the hero carousel; at most 4 per player (checked in the server action) |
 
-PK `(user_id, target_id)`, unique `(user_id, position)`. A target can only be pinned if it's complete (checked in the server action). If it later stops being complete, the row stays but the profile hides it (Jan, 2026-12-03).
+PK `(user_id, achievement_id)`, unique `(user_id, position)`. An achievement can only be chosen if it's earned (checked in the server action). If it later stops being earned, the row stays but the profile hides it. With no rows, the profile shows the player's best 12 earned achievements, the best one featured. See `docs/decisions/2026-12-03-profile-achievements.md`.
+
+**Achievements in the game data (phase 0.5, shape to be written in the showcase step):** each game gets an `achievements` list, hand-picked, with permanent IDs. Each has a name, a tier (`bronze | silver | gold | platinum`, platinum only for 100%), a "why it counts" line, and one of four conditions: a specific entry complete; a count of matched trackables (the stat/auto-goal filters) at or above a threshold, in ladders where only the highest earned step shows; an area reached (at least one tick in a section); the game finished (a story entry) or at 100%. Achievements are derived from progress and never saved; an achievement pointing at a spoiler is a spoiler.
 
 ### `follows`
 

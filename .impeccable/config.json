@@ -23,6 +23,15 @@
         ],
         "createdAt": "2026-12-03T14:06:04.164Z",
         "reason": "Claude: art placeholder tiles (full-bleed shading overlay, labels inset 8-10px) and the hero cover band are edge-to-edge on purpose"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/design/profile-options.html"
+        ],
+        "createdAt": "2026-12-03T14:14:17.099Z",
+        "reason": "Claude: centred numbers inside round medal faces; the detector measures the square box, the text has ~20px clear to the circle"
       }
     ]
   }

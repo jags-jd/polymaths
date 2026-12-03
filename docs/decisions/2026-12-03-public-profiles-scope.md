@@ -1,7 +1,7 @@
 # Public profiles: scope for phase 0.5
 
 **Date:** 2026-12-03
-**Status:** Accepted (Jan)
+**Status:** Accepted (Jan). The **Showcase** part is superseded by `2026-12-03-profile-achievements.md`.
 **Amends:** `docs/spec.md` (Profile and Settings sections), `docs/data-model.md` (`showcase`, `profiles`)
 
 ## Context
@@ -30,7 +30,7 @@ Phase 0.5 builds the profile header (avatar, display name, IGN, bio), the showca
 - Allowed from settings at most once every 30 days (new column `ign_changed_at`).
 - The old IGN stops working at once (no redirect) and is free for anyone to take.
 
-**Showcase**
+**Showcase** *(superseded by `2026-12-03-profile-achievements.md`: the showcase now shows achievements)*
 - Up to 12 pins. A pin is an **entry, a section, or a whole game at 100%** (`target_type` gains `'game'`). Nothing finer than an entry.
 - A pin that is no longer complete stays saved but is hidden on the profile until it's complete again; settings marks it "no longer complete".
 - Pins are added only from `/settings/profile` (a searchable picker of completed entries, sections and games), not from the checklist pages.

@@ -310,19 +310,20 @@ _Update this section after every meaningful session._
 - **SMW panels** run edge to edge: gold only behind the title bar (2026-11-17).
 - **Site header: minimal** — 48px bar, checkmark mark + wordmark, avatar or Sign in pill, 1040px wide, themed by `--header-*` (2026-11-17).
 
-**Next session goal:** phase 0.5 step 1: the profile mockup in `docs/design/` (desktop + phone, at least two presets) for Jan to approve before any profile code. Optionally re-run `/impeccable critique` on the Elden Ring boss row and the Stellar Blade page to compare with the 2026-12-02 scores (27/40 and 25/40).
+**Next session goal:** merge the step 1 PR (profile mockup, approved by Jan 2026-12-03), then phase 0.5 step 2: profile page + read-only checklist view + seed data, built to `docs/design/profile.html`. Optionally re-run `/impeccable critique` on the Elden Ring boss row and the Stellar Blade page to compare with the 2026-12-02 scores (27/40 and 25/40).
 
-**In flight:** phase 0.5 step 1, profile mockup (`design/profile-mockup`).
+**In flight:** phase 0.5 step 1, profile mockup (`design/profile-mockup`), approved by Jan 2026-12-03; PR open.
 
 **Decisions for phase 0.5 (Jan, 2026-12-03)** — see `docs/decisions/2026-12-03-public-profiles-scope.md`:
 
 - **Scope:** header (avatar, display name, IGN, bio), showcase, per-game progress, read-only checklist view, settings, profile themes. No counts, Follow, Top 8 or activity (all 0.6), not even placeholders. Filter and rate limits stay 0.7. Link previews are title + description only.
 - **Other players' checklists:** `/u/[ign]/games/[slug]`, same layouts and skins, read-only, also for unstarted games (0%). Spoilers follow the **viewer's** progress and reveals, never the owner's.
-- **Showcase:** up to 12 pins of entries, sections or whole games at 100%; a pin that stops being complete is hidden, not deleted; pins are added only from settings; order by drag and drop with `@dnd-kit/core` + `@dnd-kit/sortable` (approved).
+- **Showcase = achievements** (`docs/decisions/2026-12-03-profile-achievements.md`, replaces "pin any entry/section/game"): hand-picked per game in its data (a thing done, a count reached in ladders, a late area reached, game finished / 100%), tiers bronze–platinum (platinum = 100% only), derived from progress, never saved, no dates until 0.6, spoiler if its target is. Up to 12, up to 4 featured. Layout = **trophy case**: a full-width hero carousel (one at a time, in each game's look, never auto-advances, CSS scroll-snap, no package) above a trophy shelf. Settings: "Featured" and "Shelf" drag zones (`@dnd-kit/core` + `@dnd-kit/sortable`, approved). Default: best achievement featured, next 11 on the shelf.
+- **Games section = fill-up boxes:** a box per started game in its colours, filling from the bottom, crown at 100%.
 - **Themes:** all five settings; the 6 presets are the site's looks (default, SMW, Yoshi, Stellar Blade, Elden Ring, FF7R); a failing accent is refused, never adjusted; section order = bio, showcase, games (0.6 appends the rest); live preview in settings. Visual details are decided at mockup review.
 - **Avatar:** Google photo refreshed on every sign-in, initials fallback, "Use initials instead of my photo" option.
 - **IGN changes:** once per 30 days (`ign_changed_at`), no redirect, old IGN free at once.
-- **Steps (one PR each):** (1) mockup → (2) profile page + read-only checklist + seed → (3) settings → (4) showcase → (5) themes.
+- **Steps (one PR each):** (1) mockup → (2) profile page + read-only checklist + seed → (3) settings → (4) achievements + showcase (schema, a hand-picked list per game for Jan to review, carousel, drag zones) → (5) themes.
 
 **Shipped in #19:** FF7 Remake Intergrade (step 5): 340 units, all checks: 18 chapters + 2 INTERmission (Cleared + Hard), 32 bosses (gallery per chapter), 26 side quests, 31 discs, 30 weapons, 10 summons, 9 dresses, 74 manuscripts, 28 colosseum/simulator challenges, 20 Battle Intel, INTERmission activities, 6 automatic goals. Each chapter is several small cards. Trackable IDs leave the chapter out (except clears). Rajdhani loaded for `square`. Jan's review answers (2026-12-02): disc #23 in Ch 14, disputed mini-bosses out, Cloud's Madam M dress white.
 

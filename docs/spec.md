@@ -56,7 +56,7 @@ Public. Shows, in an order the owner chooses:
 
 Followers / following lists: `/u/[ign]/followers`, `/u/[ign]/following`.
 
-*Phase 0.5 (Jan, 2026-12-03; see `docs/decisions/2026-12-03-public-profiles-scope.md`):* header (avatar, display name, IGN, bio), showcase and per-game progress only; counts, Follow, Top 8 and activity come in 0.6. Showcase pins may also be a whole game at 100%; a pin that's no longer complete is hidden, not deleted. Another player's checklist is `/u/[ign]/games/[slug]` (read-only, also for games they haven't started); spoilers stay blurred unless the **viewer** completed or revealed them. Avatar: Google photo (refreshed each sign-in) or initials if the player chooses. Your own profile shows "Edit profile".
+*Phase 0.5 (Jan, 2026-12-03; see `docs/decisions/2026-12-03-public-profiles-scope.md`):* header (avatar, display name, IGN, bio), showcase and per-game progress only; counts, Follow, Top 8 and activity come in 0.6. **The showcase shows achievements, not single items** (`docs/decisions/2026-12-03-profile-achievements.md`): hand-picked per game (a specific thing done, a count reached, a late area reached, the game finished or at 100%), tiered bronze to platinum, worked out from progress. Up to 12, of which up to 4 are featured: a full-width hero carousel in each game's look (never moves by itself), with a trophy shelf below. Games are fill-up boxes in each game's colours. No dates until 0.6. Another player's checklist is `/u/[ign]/games/[slug]` (read-only, also for games they haven't started); spoilers stay blurred unless the **viewer** completed or revealed them. Avatar: Google photo (refreshed each sign-in) or initials if the player chooses. Your own profile shows "Edit profile".
 
 ### Settings — `/settings/profile`
 
@@ -70,7 +70,7 @@ Followers / following lists: `/u/[ign]/followers`, `/u/[ign]/following`.
 - **Showcase:** pick from completed items, drag to reorder (max 12)
 - **Top 8:** search players, add, reorder (max 8)
 
-*Phase 0.5 (Jan, 2026-12-03):* the 6 presets are profile versions of the site's looks (default, SMW, Yoshi, Stellar Blade, Elden Ring, FF7 Remake). An accent that fails contrast is refused with a message, never silently changed. Section order covers bio, showcase and games until 0.6 adds the rest. Showcase and section order reorder by drag and drop (`@dnd-kit`, touch and keyboard); pins are added only here, from a searchable picker. A live preview updates before Save. IGN changes: once per 30 days, no redirect, old IGN free at once. "Use initials instead of my photo" option. Top 8 is phase 0.6.
+*Phase 0.5 (Jan, 2026-12-03):* the 6 presets are profile versions of the site's looks (default, SMW, Yoshi, Stellar Blade, Elden Ring, FF7 Remake). An accent that fails contrast is refused with a message, never silently changed. Section order covers bio, showcase and games until 0.6 adds the rest. Showcase and section order reorder by drag and drop (`@dnd-kit`, touch and keyboard). The showcase has two zones, "Featured (up to 4)" and "Shelf", filled from your earned achievements; until you choose, your best achievement is featured and the next 11 sit on the shelf. A live preview updates before Save. IGN changes: once per 30 days, no redirect, old IGN free at once. "Use initials instead of my photo" option. Top 8 is phase 0.6.
 
 ## Safety
 
