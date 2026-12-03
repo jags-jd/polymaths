@@ -53,7 +53,7 @@ Phase 0.5 builds the profile header (avatar, display name, IGN, bio), the showca
 
 ## Consequences
 - Two new npm dependencies (`@dnd-kit/core`, `@dnd-kit/sortable`).
-- New migrations: `showcase` (with `'game'` targets), `profiles.ign_changed_at`, and a photo preference (in `theme` or its own column; decided in step 3).
+- New migrations: `showcase` (with `'game'` targets), `profiles.ign_changed_at`, and a photo preference. *Step 3 (Jan, 2026-12-03):* the photo preference is its own column, `profiles.use_initials`, not part of `theme`; the 30-day rule is a database trigger; a change in capitals only (kiko → Kiko) counts as a change.
 - Anything that shows another player's progress must apply the viewer's spoiler state, not the owner's.
 - The profile theme schema must tolerate sections it doesn't know yet (0.6).
 

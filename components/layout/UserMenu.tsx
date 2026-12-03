@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, UserRound } from "lucide-react";
+import { LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { HEADER_FOCUS } from "@/components/layout/header-styles";
@@ -47,10 +47,16 @@ export function UserMenu({ ign, displayName, avatarUrl }: Props) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         {ign && (
-          <DropdownMenuItem render={<Link href={`/u/${ign}`} />}>
-            <UserRound />
-            My profile
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuItem render={<Link href={`/u/${ign}`} />}>
+              <UserRound />
+              My profile
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/settings/profile" />}>
+              <Settings />
+              Settings
+            </DropdownMenuItem>
+          </>
         )}
         <DropdownMenuItem onClick={() => signOut()}>
           <LogOut />

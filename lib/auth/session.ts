@@ -18,7 +18,15 @@ export type MyProfile = {
   id: string;
   ign: string;
   displayName: string;
+  bio: string;
+  /** The sign-in photo, kept even when `useInitials` hides it. Show `shownAvatarUrl`. */
   avatarUrl: string | null;
+  /** "Use initials instead of my photo" (settings). */
+  useInitials: boolean;
+  /** The photo to show: null when the player chose initials. */
+  shownAvatarUrl: string | null;
+  /** ISO timestamp of the last IGN change, or null if never changed. */
+  ignChangedAt: string | null;
 };
 
 function stringClaim(value: unknown): string | null {
@@ -54,7 +62,7 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, ign, display_name, avatar_url")
+    .select("id, ign, display_name, bio, avatar_url, use_initials, ign_changed_at")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -64,6 +72,10 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
     id: data.id,
     ign: data.ign,
     displayName: data.display_name,
+    bio: data.bio,
     avatarUrl: data.avatar_url,
+    useInitials: data.use_initials,
+    shownAvatarUrl: data.use_initials ? null : data.avatar_url,
+    ignChangedAt: data.ign_changed_at,
   };
 });

@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+
+import { ProfileSettingsForm } from "@/components/settings/ProfileSettingsForm";
+import { ThemeStyle } from "@/components/themes/ThemeStyle";
+import { getMyProfile, getSessionUser } from "@/lib/auth/session";
+import { formatChangeDate, nextIgnChangeAt } from "@/lib/profiles/ign-change";
+
+export const metadata: Metadata = { title: "Settings · Polymaths", robots: { index: false } };
+
+/**
+ * Profile settings — docs/spec.md ("Settings") and
+ * docs/decisions/2026-12-03-public-profiles-scope.md. Phase 0.5, step 3:
+ * display name, IGN (once per 30 days), bio, and the photo option. The
+ * showcase (step 4) and profile themes with a live preview (step 5) join it.
+ * In the profile's default look, so the preview will sit naturally here.
+ */
+export default function ProfileSettingsPage() {
+  return (
+    <>
+      <ThemeStyle game={{ theme: "default" }} />
+      <div className="flex-1 bg-(--bg) font-(family-name:--font-body) text-(--text)">
+        <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
+          <Settings />
+        </Suspense>
+      </div>
+    </>
+  );
+}
+
+async function Settings() {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/settings/profile");
+  const profile = await getMyProfile();
+  if (!profile) redirect("/onboarding");
+  // Worked out here, not in the browser, so server and client render the same lock.
+  const ignLockedUntil = nextIgnChangeAt(profile.ignChangedAt);
+
+  return (
+    <main className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 pt-6 pb-12 sm:gap-5 sm:pt-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="m-0 font-(family-name:--font-display) text-[28px] leading-[1.2] font-bold">Settings</h1>
+        <Link href={`/u/${profile.ign}`} className="rounded-sm text-sm font-semibold text-(--accent) underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)">
+          View my profile
+        </Link>
+      </div>
+      <ProfileSettingsForm
+        initial={{ displayName: profile.displayName, ign: profile.ign, bio: profile.bio, useInitials: profile.useInitials }}
+        // While initials are on no photo is stored, so preview the sign-in one.
+        photoUrl={profile.avatarUrl ?? user.providerAvatarUrl}
+        ignLockedUntil={ignLockedUntil ? formatChangeDate(ignLockedUntil) : null}
+      />
+    </main>
+  );
+}

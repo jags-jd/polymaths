@@ -6,6 +6,7 @@ import { GameBoxes } from "@/components/profile/GameBoxes";
 import { Panel } from "@/components/profile/Panel";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { ThemeStyle } from "@/components/themes/ThemeStyle";
+import { getSessionUser } from "@/lib/auth/session";
 import { listGames } from "@/lib/games/load";
 import { summarizeGames } from "@/lib/games/my-games";
 import { getProfileByIgn } from "@/lib/profiles/queries";
@@ -50,12 +51,13 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
   const profile = await getProfileByIgn((await params).ign);
   if (!profile) notFound();
 
-  const { started } = summarizeGames(listGames(), await getPlayerProgressRows(profile.id));
+  const [rows, viewer] = await Promise.all([getPlayerProgressRows(profile.id), getSessionUser()]);
+  const { started } = summarizeGames(listGames(), rows);
   const games = profileGameOrder(started);
 
   return (
     <main className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-4 pb-12 sm:gap-5 sm:pt-5">
-      <ProfileHeader profile={profile} totals={profileTotals(started)} />
+      <ProfileHeader profile={profile} totals={profileTotals(started)} isOwner={viewer?.id === profile.id} />
       <Panel id="profile-games" title="Games" count={games.length}>
         {games.length > 0 ? (
           <GameBoxes ign={profile.ign} ownerName={profile.displayName} games={games} />
