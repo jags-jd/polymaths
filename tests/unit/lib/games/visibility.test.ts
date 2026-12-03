@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { toProgressMap } from "@/lib/games/progress";
 import type { Entry, Game } from "@/lib/games/schema";
-import { entryRuns, isEntryHidden, isSpoiler, searchGame } from "@/lib/games/visibility";
+import { entryRuns, hasSpoilers, isEntryHidden, isSpoiler, searchGame } from "@/lib/games/visibility";
 import { clone, fixtureGame } from "@/tests/unit/fixtures/games";
 
 const game = fixtureGame as Game;
@@ -31,6 +31,21 @@ describe("isSpoiler / isEntryHidden", () => {
 
   it("never hides an entry that isn't a spoiler", () => {
     expect(isEntryHidden(meadow, meadow.entries[0]!, map({}), none)).toBe(false);
+  });
+});
+
+describe("hasSpoilers", () => {
+  it("is true when any section, entry or extra is a spoiler", () => {
+    expect(hasSpoilers(game)).toBe(true);
+  });
+
+  it("is false when nothing is marked", () => {
+    const plain = clone(game);
+    for (const s of plain.sections) {
+      delete s.spoiler;
+      for (const e of [...s.entries, ...(s.extras ?? []).flatMap((g) => g.entries)]) delete e.spoiler;
+    }
+    expect(hasSpoilers(plain)).toBe(false);
   });
 });
 

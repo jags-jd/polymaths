@@ -7,8 +7,7 @@ import { useChecklistUi } from "@/components/checklist/ChecklistUiProvider";
 import { SearchBox } from "@/components/checklist/layout/SearchBox";
 import { Switch } from "@/components/ui/switch";
 import { gameProgress, gameStats } from "@/lib/games/progress";
-import type { Game } from "@/lib/games/schema";
-import { isSpoiler } from "@/lib/games/visibility";
+import { hasSpoilers } from "@/lib/games/visibility";
 import { GAME_TOKENS } from "@/lib/themes/tokens";
 
 /** The game's header card — docs/spec.md ("Header card"). */
@@ -66,10 +65,6 @@ function ProgressRing({ percent, ornament }: { percent: number; ornament?: strin
       </div>
     </div>
   );
-}
-
-function hasSpoilers(game: Game): boolean {
-  return game.sections.some((s) => [...s.entries, ...(s.extras ?? []).flatMap((g) => g.entries)].some((e) => isSpoiler(s, e)));
 }
 
 export function SummaryCard() {

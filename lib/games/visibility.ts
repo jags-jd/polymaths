@@ -12,6 +12,11 @@ export function isSpoiler(section: Section | null, entry: Entry): boolean {
   return Boolean(section?.spoiler || entry.spoiler);
 }
 
+/** Whether a game has any spoiler entry (sections, extras), so the "Reveal all spoilers" switch is worth showing. */
+export function hasSpoilers(game: Game): boolean {
+  return game.sections.some((s) => [...s.entries, ...(s.extras ?? []).flatMap((g) => g.entries)].some((e) => isSpoiler(s, e)));
+}
+
 /** Whether an entry's name (and everything in it) must stay blurred. */
 export function isEntryHidden(section: Section | null, entry: Entry, progress: ProgressMap, isRevealed: (entryId: string) => boolean): boolean {
   return isSpoiler(section, entry) && !isRevealed(entry.id) && !isComplete(entryProgress(entry, progress));

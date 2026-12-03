@@ -1,6 +1,7 @@
 "use client";
 
 import { useChecklist } from "@/components/checklist/ChecklistProvider";
+import { ChecklistUiProvider } from "@/components/checklist/ChecklistUiProvider";
 import { GoalsPanel } from "@/components/checklist/skins/smw-save-file/GoalsPanel";
 import { SummaryPanel } from "@/components/checklist/skins/smw-save-file/SummaryPanel";
 import { WorldPanel } from "@/components/checklist/skins/smw-save-file/WorldPanel";
@@ -8,7 +9,8 @@ import { WorldPanel } from "@/components/checklist/skins/smw-save-file/WorldPane
 /**
  * Super Mario World's save-file skin — docs/themes.md ("Custom skins").
  * Replaces the section and entry renderers but uses the shared progress
- * engine and ChecklistProvider. Colors come from SKIN_TOKENS in lib/themes.
+ * engine, ChecklistProvider and ChecklistUiProvider (search, spoiler reveal).
+ * Colors come from SKIN_TOKENS in lib/themes.
  *
  * Sizes: every pixel icon is drawn at the same scale, `--smw-px` screen
  * pixels per art pixel (1.5 on phones, 2 from `sm`), so exits, coins and
@@ -25,6 +27,7 @@ const SIZES = [
 export function SaveFile() {
   const { game } = useChecklist();
   return (
+    <ChecklistUiProvider gameSlug={game.slug}>
     <div
       className={`${SIZES} flex-1 bg-(--smw-page) bg-[radial-gradient(circle_at_10px_10px,var(--smw-dots)_2px,transparent_3px)] bg-size-[28px_28px] pb-16 font-(family-name:--font-body) text-xs leading-[1.6] text-(--smw-ink)`}
     >
@@ -38,5 +41,6 @@ export function SaveFile() {
         </div>
       </main>
     </div>
+    </ChecklistUiProvider>
   );
 }

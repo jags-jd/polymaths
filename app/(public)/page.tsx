@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { GameCard, GameGrid } from "@/components/home/GameCard";
+import { GameSearch, GameSearchEmpty, GameSearchItem, GameSearchSection } from "@/components/home/GameSearch";
 import { buttonVariants } from "@/components/ui/button";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
 import { hasPage, listGames } from "@/lib/games/load";
@@ -11,8 +12,8 @@ import { getMyProgressRows } from "@/lib/progress/queries";
 /**
  * Home — docs/spec.md ("Home"). Visitors get the pitch and every game;
  * players get "My games" (started, most recently played first) and the
- * rest under "All games". Friends' activity arrives in 0.6, game search
- * with the other games in 0.4.
+ * rest under "All games". A search box above filters every section by
+ * title (GameSearch). Friends' activity arrives in 0.6.
  */
 export default function HomePage() {
   return (
@@ -33,6 +34,8 @@ async function HomeForViewer() {
   const [user, profile] = await Promise.all([getSessionUser(), getMyProfile()]);
 
   if (!user || !profile) {
+    const games = listGames().filter(hasPage);
+    const titles = games.map((g) => g.title);
     return (
       <>
         <div>
@@ -40,38 +43,61 @@ async function HomeForViewer() {
             Sign in to start tracking
           </Link>
         </div>
-        <GamesSection title="Games" id="games">
-          {listGames()
-            .filter(hasPage)
-            .map((game) => (
-              <GameCard key={game.slug} game={game} />
-            ))}
-        </GamesSection>
+        <GameSearch titles={titles}>
+          <GameSearchSection titles={titles}>
+            <GamesSection title="Games" id="games">
+              {games.map((game) => (
+                <GameSearchItem key={game.slug} title={game.title}>
+                  <GameCard game={game} />
+                </GameSearchItem>
+              ))}
+            </GamesSection>
+          </GameSearchSection>
+          <GameSearchEmpty titles={titles} />
+        </GameSearch>
       </>
     );
   }
 
   const { started, others } = summarizeGames(listGames(), await getMyProgressRows(user.id));
+  const startedTitles = started.map((s) => s.game.title);
+  const otherTitles = others.map((g) => g.title);
+  const titles = [...startedTitles, ...otherTitles];
 
   return (
-    <>
-      <GamesSection title="My games" id="my-games">
-        {started.length > 0 ? (
-          started.map((s) => <GameCard key={s.game.slug} game={s.game} progress={s.progress} />)
-        ) : (
-          <p className="text-muted-foreground sm:col-span-2 lg:col-span-3">
-            Nothing ticked yet, {profile.displayName}. Pick a game below to start.
-          </p>
-        )}
-      </GamesSection>
-      {others.length > 0 && (
-        <GamesSection title="All games" id="all-games">
-          {others.map((game) => (
-            <GameCard key={game.slug} game={game} />
-          ))}
-        </GamesSection>
+    <GameSearch titles={titles}>
+      {started.length > 0 ? (
+        <GameSearchSection titles={startedTitles}>
+          <GamesSection title="My games" id="my-games">
+            {started.map((s) => (
+              <GameSearchItem key={s.game.slug} title={s.game.title}>
+                <GameCard game={s.game} progress={s.progress} />
+              </GameSearchItem>
+            ))}
+          </GamesSection>
+        </GameSearchSection>
+      ) : (
+        <GameSearchSection titles={titles}>
+          <GamesSection title="My games" id="my-games">
+            <p className="text-muted-foreground sm:col-span-2 lg:col-span-3">
+              Nothing ticked yet, {profile.displayName}. Pick a game below to start.
+            </p>
+          </GamesSection>
+        </GameSearchSection>
       )}
-    </>
+      {others.length > 0 && (
+        <GameSearchSection titles={otherTitles}>
+          <GamesSection title="All games" id="all-games">
+            {others.map((game) => (
+              <GameSearchItem key={game.slug} title={game.title}>
+                <GameCard game={game} />
+              </GameSearchItem>
+            ))}
+          </GamesSection>
+        </GameSearchSection>
+      )}
+      <GameSearchEmpty titles={titles} />
+    </GameSearch>
   );
 }
 

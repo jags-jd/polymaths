@@ -113,15 +113,19 @@ Fandom's FF wiki (HTTP 402), Game8, GameSpot, TrueAchievements and progameguides
 - Chapter of Big Bertha (13), EKG Cannon (16) and Silver Staff (8): PowerPyx only (RPG Site agrees on how, not when).
 - Whole Game "Learn every weapon ability" and "Learn every enemy skill" (trophies Weapons Expert, Master of Mimicry): PowerPyx's trophy list only.
 
+## Decided after review (Jan, 2026-12-02)
+
+- **Disc #23 Descendant of Shinobi** stays in Chapter 14 (PowerPyx, RPG Site, GameWith; GamerGuides says Chapter 8).
+- **Disputed mini-bosses stay out:** The Huntsman (Ch 2), Hoodlums (Ch 3), Enigmatic Spectre (Ch 4). Their manuscripts are tracked. Levrikon, the Projector (INTERmission) and M.O.T.H. Unit (Ch 17) are out too.
+- **Cloud's Madam M dress is white** (RPG Site, GameWith; Fextralife says purple).
+
 ## Open questions
 
-1. **Disc #23 Descendant of Shinobi:** Chapter 14 (PowerPyx, RPG Site, GameWith) or Chapter 8 (GamerGuides, commenters)? Maybe both. In Chapter 14 for now; the ID has no chapter, so moving it is safe.
-2. **Exact spellings:** "Turk's Theme" vs "The Turk's Theme" / "Turks' Theme" (mockup); "Lurking in the Darkness" vs "Lurking in Darkness"; Chapter 7 "A Trap Is Sprung" capitalisation; "Abzu and Abzu Shoats" (also written "Abzu & Shoats"); "The Valkyrie" vs "Valkyrie"; "Nero the Sable" vs "Nero".
-3. **Disputed mini-bosses left out:** The Huntsman (Ch 2), Hoodlums (Ch 3), Enigmatic Spectre (Ch 4): some guides call them bosses, Fextralife lists them as enemies. Also not confirmed: Levrikon and the Projector (INTERmission), M.O.T.H. Unit (Ch 17). Their manuscripts are tracked either way.
-4. **Cloud's dress for Madam M's route:** white (RPG Site, GameWith) or purple (Fextralife)? Labelled white. Tifa's default dress: the option reads "Something mature" or "Something refined".
-5. **Battle Intel chapters:** only report 01 (Chapter 3) has a sourced chapter, so the reports live under Whole Game.
-6. **Divine Gratitude** ("Get a letter from an angel"): all Chapter 14 side quests or only some? Sources disagree; the note says "its side quests".
-7. **Corneo Cup story rounds** and the Chapter 17 "vs. Mayor" story match: single-source, not tracked (Hell House is a boss card).
-8. **Side-quest monsters** (Cerulean Drake, Hedgehog Pie King, Tonberry and others) aren't tracked as bosses; their quests are. Add later if wanted (needs a research pass).
-9. **Bonus summons on PC:** only one source says PC unlocks Chocobo Chick, Cactuar and Carbuncle automatically.
-10. **Moogle Medals:** left out (no fixed total).
+1. **Exact spellings:** "Turk's Theme" vs "The Turk's Theme" / "Turks' Theme" (mockup); "Lurking in the Darkness" vs "Lurking in Darkness"; Chapter 7 "A Trap Is Sprung" capitalisation; "Abzu and Abzu Shoats" (also written "Abzu & Shoats"); "The Valkyrie" vs "Valkyrie"; "Nero the Sable" vs "Nero".
+2. **Tifa's default dress:** the option reads "Something mature" or "Something refined".
+3. **Battle Intel chapters:** only report 01 (Chapter 3) has a sourced chapter, so the reports live under Whole Game.
+4. **Divine Gratitude** ("Get a letter from an angel"): all Chapter 14 side quests or only some? Sources disagree; the note says "its side quests".
+5. **Corneo Cup story rounds** and the Chapter 17 "vs. Mayor" story match: single-source, not tracked (Hell House is a boss card).
+6. **Side-quest monsters** (Cerulean Drake, Hedgehog Pie King, Tonberry and others) aren't tracked as bosses; their quests are. Add later if wanted (needs a research pass).
+7. **Bonus summons on PC:** only one source says PC unlocks Chocobo Chick, Cactuar and Carbuncle automatically.
+8. **Moogle Medals:** left out (no fixed total).
