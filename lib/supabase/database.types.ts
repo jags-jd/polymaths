@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "profiles": {
                   Row: {
-                    "avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"id": string,"ign": string,"theme": NonNullable<Json>,"updated_at": string
+                    "avatar_url": string | null,"bio": string,"created_at": string,"display_name": string,"id": string,"ign": string,"ign_changed_at": string | null,"theme": NonNullable<Json>,"updated_at": string,"use_initials": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name": string,"id": string,"ign": string,"theme"?: NonNullable<Json>,"updated_at"?: string
+                    "avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name": string,"id": string,"ign": string,"ign_changed_at"?: string | null,"theme"?: NonNullable<Json>,"updated_at"?: string,"use_initials"?: boolean
                   }
                   Update: {
-                    "avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"ign"?: string,"theme"?: NonNullable<Json>,"updated_at"?: string
+                    "avatar_url"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"ign"?: string,"ign_changed_at"?: string | null,"theme"?: NonNullable<Json>,"updated_at"?: string,"use_initials"?: boolean
                   }
                   Relationships: [
                     

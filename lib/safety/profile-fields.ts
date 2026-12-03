@@ -12,6 +12,7 @@ export const IGN_MIN = 3;
 export const IGN_MAX = 20;
 export const IGN_PATTERN = /^[A-Za-z0-9_]+$/;
 export const DISPLAY_NAME_MAX = 40;
+export const BIO_MAX = 300;
 
 export const ignSchema = z
   .string()
@@ -38,3 +39,24 @@ export const onboardingSchema = z.object({
 });
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
+
+/** Characters as the database counts them (code points, so an emoji is one). */
+export function bioLength(bio: string): number {
+  return [...bio].length;
+}
+
+export const bioSchema = z
+  .string()
+  // Windows line endings count as one character, like the browser shows them.
+  .transform((bio) => bio.replace(/\r\n?/g, "\n").trim())
+  .refine((bio) => bioLength(bio) <= BIO_MAX, `Your bio can be at most ${BIO_MAX} characters.`);
+
+/** The settings form (phase 0.5, step 3). The 30-day IGN rule is enforced by the database. */
+export const profileSettingsSchema = z.object({
+  displayName: displayNameSchema,
+  ign: ignSchema,
+  bio: bioSchema,
+  useInitials: z.boolean(),
+});
+
+export type ProfileSettingsInput = z.infer<typeof profileSettingsSchema>;

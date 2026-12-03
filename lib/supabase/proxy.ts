@@ -13,7 +13,7 @@ function skipsOnboardingCheck(pathname: string) {
 /**
  * Runs on every matched request:
  * 1. Refreshes the Supabase session cookie.
- * 2. Signed-out users can't open /onboarding (→ /login).
+ * 2. Signed-out users can't open /onboarding or /settings/* (→ /login).
  * 3. Signed-in users skip /login (→ /).
  * 4. Signed-in users without a profile always go to /onboarding (spec).
  *
@@ -51,10 +51,10 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Redirect while keeping any refreshed session cookies and cache headers.
-  const redirectTo = (path: string) => {
+  const redirectTo = (path: string, search = "") => {
     const url = request.nextUrl.clone();
     url.pathname = path;
-    url.search = "";
+    url.search = search;
     const response = NextResponse.redirect(url);
     supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
     Object.entries(authHeaders).forEach(([key, value]) => response.headers.set(key, value));
@@ -63,6 +63,9 @@ export async function updateSession(request: NextRequest) {
 
   if (!userId) {
     if (pathname === "/onboarding") return redirectTo("/login");
+    // Come back to settings after signing in. Page loads only: a server action
+    // (POST) handles a lost session itself.
+    if (request.method === "GET" && pathname.startsWith("/settings/")) return redirectTo("/login", `?next=${encodeURIComponent(pathname)}`);
     return supabaseResponse;
   }
 

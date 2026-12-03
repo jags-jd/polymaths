@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * A player's avatar: their sign-in photo, or initials on the accent while it
- * loads or if it fails (docs/spec.md, "Profile"). The "use initials" setting
- * arrives with settings (phase 0.5, step 3).
+ * loads or if it fails (docs/spec.md, "Profile"). Pass `url={null}` when the
+ * player chose "Use initials instead of my photo" (queries already do).
  */
 export function ProfileAvatar({
   name,

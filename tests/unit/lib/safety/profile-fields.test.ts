@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { displayNameSchema, ignSchema, onboardingSchema } from "@/lib/safety/profile-fields";
+import { BIO_MAX, bioSchema, displayNameSchema, ignSchema, onboardingSchema, profileSettingsSchema } from "@/lib/safety/profile-fields";
 import { isReservedIgn, RESERVED_IGNS } from "@/lib/safety/reserved-igns";
 
 describe("isReservedIgn", () => {
@@ -79,6 +79,38 @@ describe("onboardingSchema", () => {
     expect(onboardingSchema.parse({ displayName: " Kiko ", ign: "kiko_99" })).toEqual({
       displayName: "Kiko",
       ign: "kiko_99",
+    });
+  });
+});
+
+describe("bioSchema", () => {
+  it("trims and turns Windows line endings into single newlines", () => {
+    expect(bioSchema.parse("  Line one\r\nLine two\rLine three  ")).toBe("Line one\nLine two\nLine three");
+  });
+
+  it("allows an empty bio", () => {
+    expect(bioSchema.parse("   ")).toBe("");
+  });
+
+  it("counts characters as the database does (an emoji is one)", () => {
+    expect(bioSchema.safeParse("🎮".repeat(BIO_MAX)).success).toBe(true);
+    expect(bioSchema.safeParse("a".repeat(BIO_MAX + 1)).success).toBe(false);
+  });
+
+  it("keeps markup as plain text", () => {
+    expect(bioSchema.parse("<b>hi</b>")).toBe("<b>hi</b>");
+  });
+});
+
+describe("profileSettingsSchema", () => {
+  it("applies the onboarding rules to name and IGN", () => {
+    const result = profileSettingsSchema.safeParse({ displayName: "  Kiko  ", ign: "admin", bio: "", useInitials: false });
+    expect(result.success).toBe(false);
+    expect(profileSettingsSchema.parse({ displayName: "  Kiko  ", ign: "kiko_plays", bio: "", useInitials: true })).toEqual({
+      displayName: "Kiko",
+      ign: "kiko_plays",
+      bio: "",
+      useInitials: true,
     });
   });
 });

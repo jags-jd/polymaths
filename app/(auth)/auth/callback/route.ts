@@ -22,15 +22,16 @@ export async function GET(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, avatar_url")
+    .select("id, avatar_url, use_initials")
     .eq("id", data.user.id)
     .maybeSingle();
 
   // The provider's photo URL changes when the player changes their photo, so
-  // it's refreshed on every sign-in (docs/decisions/2026-12-03-public-profiles-scope.md).
+  // it's refreshed on every sign-in (docs/decisions/2026-12-03-public-profiles-scope.md),
+  // unless the player chose initials: then no photo is stored at all.
   // Best effort: a failure here must not block signing in.
   const avatarUrl = providerAvatarUrl(data.user.user_metadata);
-  if (profile && avatarUrl && avatarUrl !== profile.avatar_url) {
+  if (profile && !profile.use_initials && avatarUrl && avatarUrl !== profile.avatar_url) {
     await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
   }
 

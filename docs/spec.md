@@ -74,6 +74,8 @@ Followers / following lists: `/u/[ign]/followers`, `/u/[ign]/following`.
 
 *Phase 0.5 (Jan, 2026-12-03):* the 6 presets are profile versions of the site's looks (default, SMW, Yoshi, Stellar Blade, Elden Ring, FF7 Remake). An accent that fails contrast is refused with a message, never silently changed. Section order covers bio, showcase and games until 0.6 adds the rest. Showcase and section order reorder by drag and drop (`@dnd-kit`, touch and keyboard). The showcase has two zones, "Featured (up to 4)" and "Shelf", filled from your earned achievements; until you choose, your best achievement is featured and the next 11 sit on the shelf. A live preview updates before Save. IGN changes: once per 30 days, no redirect, old IGN free at once. "Use initials instead of my photo" option. Top 8 is phase 0.6.
 
+*Shipped in step 3 (2026-12-03):* `/settings/profile` in the profile's default look: a Profile panel (display name; IGN, shown as `/u/…`, read-only with the next allowed date while locked; bio with a character count) and a Photo panel (the switch, with a preview of your avatar), one "Save changes" button and a "Saved." message. A change in capitals only counts as an IGN change (Jan). The database enforces the 30-day rule. Reached from "Settings" in the avatar menu and "Edit profile" on your own profile; signed-out visitors go to `/login` and come back. Code: `app/(account)/settings/profile/`, `components/settings/`, `lib/profiles/ign-change.ts`.
+
 ## Safety
 
 - **Reserved IGNs:** `admin`, `administrator`, `polymaths`, `support`, `help`, `mod`, `moderator`, `staff`, `system`, `root`, `api`, `settings`, `login`, `u`, `games` and similar. List in `lib/safety/reserved-igns.ts`.

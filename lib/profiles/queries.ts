@@ -11,6 +11,7 @@ export type PublicProfile = {
   ign: string;
   displayName: string;
   bio: string;
+  /** The photo to show, or null for initials (none, or the player chose initials). */
   avatarUrl: string | null;
   /** ISO timestamp of onboarding, for "Playing since". */
   createdAt: string;
@@ -27,7 +28,7 @@ export const getProfileByIgn = cache(async (ign: string): Promise<PublicProfile 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, ign, display_name, bio, avatar_url, created_at")
+    .select("id, ign, display_name, bio, avatar_url, use_initials, created_at")
     .eq("ign", ign)
     .maybeSingle();
   if (error) throw new Error(`Could not load profile: ${error.message}`);
@@ -37,7 +38,8 @@ export const getProfileByIgn = cache(async (ign: string): Promise<PublicProfile 
     ign: data.ign,
     displayName: data.display_name,
     bio: data.bio,
-    avatarUrl: data.avatar_url,
+    // "Use initials instead of my photo" always wins (scope decision).
+    avatarUrl: data.use_initials ? null : data.avatar_url,
     createdAt: data.created_at,
   };
 });

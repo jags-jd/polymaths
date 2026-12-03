@@ -54,7 +54,7 @@ async function HeaderAccount() {
     <UserMenu
       ign={profile?.ign ?? null}
       displayName={profile?.displayName ?? user.providerName ?? "Player"}
-      avatarUrl={profile?.avatarUrl ?? user.providerAvatarUrl}
+      avatarUrl={profile ? profile.shownAvatarUrl : user.providerAvatarUrl}
     />
   );
 }

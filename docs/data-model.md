@@ -216,8 +216,9 @@ All tables have RLS on. Default policy pattern: **anyone can read, owners can wr
 | `display_name` | text | 1–40 chars, profanity-filtered |
 | `ign` | citext unique | 3–20 chars, `^[A-Za-z0-9_]+$`, not reserved, profanity-filtered; used in `/u/[ign]` |
 | `bio` | text | 0–300 chars, plain text, profanity-filtered |
-| `avatar_url` | text | from the OAuth provider, refreshed on every sign-in; no uploads in v1 |
-| `ign_changed_at` | timestamptz | null until the first change; IGN changes allowed once per 30 days (phase 0.5) |
+| `avatar_url` | text | from the OAuth provider, refreshed on every sign-in (unless `use_initials`); no uploads in v1 |
+| `ign_changed_at` | timestamptz | null until the first change; set by the `limit_ign_changes` trigger, which refuses a second change within 30 days (SQLSTATE `PM429`); a change in capitals only counts. Players can't write it |
+| `use_initials` | boolean | default false; "Use initials instead of my photo". Turning it on clears `avatar_url` (so the photo isn't public through the API either) and sign-in stops refreshing it; turning it off restores the photo from the session |
 | `theme` | jsonb | profile customization, validated by Zod (see spec) |
 | `created_at`, `updated_at` | timestamptz | |
 
