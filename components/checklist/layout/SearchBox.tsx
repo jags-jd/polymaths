@@ -15,12 +15,12 @@ import { cn } from "@/lib/utils";
  * Hidden spoilers never match (lib/games/visibility.ts).
  */
 export function SearchBox() {
-  const { game, progress } = useChecklist();
+  const { game, spoilerProgress } = useChecklist();
   const { isRevealed, jumpTo } = useChecklistUi();
   const [query, setQuery] = useState("");
   const inputId = useId();
   const listId = useId();
-  const results = useMemo(() => searchGame(game, query, progress, isRevealed), [game, query, progress, isRevealed]);
+  const results = useMemo(() => searchGame(game, query, spoilerProgress, isRevealed), [game, query, spoilerProgress, isRevealed]);
   const searching = query.trim().length >= SEARCH_MIN_LENGTH;
 
   const pick = (r: SearchResult) => {

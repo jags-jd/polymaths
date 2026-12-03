@@ -10,7 +10,7 @@ import { RowItem, singleCheck } from "@/components/checklist/layout/RowItem";
 import { CheckChip } from "@/components/checklist/layout/Trackables";
 import { entriesProgress, entryProgress, groupProgress, isComplete, sectionProgress, type ProgressMap } from "@/lib/games/progress";
 import type { Check as CheckTrackable, Entry, EntryGroup, Section } from "@/lib/games/schema";
-import { entryRuns, isEntryHidden } from "@/lib/games/visibility";
+import { entryRuns } from "@/lib/games/visibility";
 import { cn } from "@/lib/utils";
 
 /**
@@ -69,9 +69,9 @@ const isDone = (entry: Entry, progress: ProgressMap) => isComplete(entryProgress
 
 function EntryRuns({ entries, section }: { entries: Entry[]; section: Section }) {
   const { progress } = useChecklist();
-  const { isRevealed, hideDone } = useChecklistUi();
+  const { isHidden, hideDone } = useChecklistUi();
   const visible = (list: Entry[]) => (hideDone ? list.filter((e) => !isDone(e, progress)) : list);
-  const runs = entryRuns(entries, (e) => isEntryHidden(section, e, progress, isRevealed));
+  const runs = entryRuns(entries, (e) => isHidden(section, e));
 
   if (runs.length === 1 && !runs[0]!.group) {
     const shown = visible(entries);

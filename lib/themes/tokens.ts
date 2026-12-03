@@ -167,6 +167,35 @@ export const SKIN_TOKENS: Record<SkinName, Record<string, string>> = {
 };
 
 /**
+ * A game's fill-up box on public profiles (docs/design/profile.html, "Games"):
+ * `fill` rises from the bottom with progress over the `empty` background.
+ * The title and numbers are white with a shadow, so both stay dark enough
+ * for it. `font` and `uppercase` give the title the game's lettering where
+ * the mockup does (Elden Ring; FF7 Remake by the same rule).
+ */
+export type ProfileBox = { fill: string; empty: string; font?: string; uppercase?: boolean };
+
+export const PROFILE_BOXES: Record<string, ProfileBox> = {
+  "super-mario-world": { fill: "#D3202A", empty: "#2A0E10" },
+  "elden-ring": { fill: "#A8843F", empty: "#15130F", font: "var(--font-cinzel, Georgia, serif)", uppercase: true },
+  "stellar-blade": { fill: "#C4554C", empty: "#1A1519" },
+  "yoshis-crafted-world": { fill: "#1F7F2D", empty: "#0F2312" },
+  // Not in the mockup: mako green on the `square` theme's background.
+  "final-fantasy-vii-remake-intergrade": { fill: "#1E8A6A", empty: "#0B0F13", font: `var(--font-rajdhani, ${SANS})`, uppercase: true },
+};
+
+/** The profile header's band in the default look (docs/design/profile.html). Profile presets (phase 0.5, step 5) add one per preset. */
+export const PROFILE_BAND = "linear-gradient(135deg, #1B3A35, #16202B 60%)";
+
+/** The crown on a game box at 100%. */
+export const PROFILE_CROWN = "#F0C75E";
+
+/** Fallback for a game without an entry: its header colour on the default background. */
+export function profileBox(game: Pick<Game, "slug" | "theme" | "accent" | "skin">): ProfileBox {
+  return PROFILE_BOXES[game.slug] ?? { fill: gameTokens(game).accent, empty: THEMES.default.bg };
+}
+
+/**
  * Per-game overrides on top of the theme and accent, for games whose mockup
  * changes more than the accent (docs/themes.md, "Per-game accents").
  */

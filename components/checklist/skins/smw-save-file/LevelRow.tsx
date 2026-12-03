@@ -9,7 +9,6 @@ import { isSmwIconKey, SMW_ICONS, type SmwIconPair } from "@/components/icons/su
 import { FOCUS } from "@/components/checklist/skins/smw-save-file/parts";
 import { isPipDone } from "@/lib/games/progress";
 import type { Entry, Pips, Section, Trackable } from "@/lib/games/schema";
-import { isEntryHidden } from "@/lib/games/visibility";
 import { cn } from "@/lib/utils";
 
 /**
@@ -44,12 +43,12 @@ type Props = {
 
 export function LevelRow({ entry, stripe, section, coinSlots }: Props) {
   const { progress, toggleCheck, togglePip } = useChecklist();
-  const { isRevealed, reveal, highlighted } = useChecklistUi();
+  const { isHidden, reveal, highlighted } = useChecklistUi();
   const live = entry.trackables.filter((t) => !t.retired);
   const exits = live.filter((t): t is Check => t.kind === "check" && t.icon !== "moon");
   const coins = live.filter((t): t is Pips => t.kind === "pips");
   const moons = live.filter((t): t is Check => t.kind === "check" && t.icon === "moon");
-  const hidden = isEntryHidden(section, entry, progress, isRevealed);
+  const hidden = isHidden(section, entry);
 
   const checkButton = (t: Check) => {
     const done = (progress.get(t.id) ?? 0) >= 1;

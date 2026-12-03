@@ -16,13 +16,16 @@ const DURATION_MS = 1200;
 
 /** `ticked` is true for a moment after `fire()`; call `fire()` only when ticking on. */
 export function useTickFeedback(): { ticked: boolean; fire: () => void } {
+  const { mode } = useChecklist();
   const [ticked, setTicked] = useState(false);
   const timer = useRef<number | null>(null);
   const fire = useCallback(() => {
+    // Another player's list can't be ticked, so nothing celebrates.
+    if (mode === "view") return;
     if (timer.current) window.clearTimeout(timer.current);
     setTicked(true);
     timer.current = window.setTimeout(() => setTicked(false), DURATION_MS);
-  }, []);
+  }, [mode]);
   useEffect(() => () => void (timer.current && window.clearTimeout(timer.current)), []);
   return { ticked, fire };
 }

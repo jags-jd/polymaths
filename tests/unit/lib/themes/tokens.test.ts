@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { contrastRatio, GAME_TOKENS, gameTokens, SKIN_TOKENS, THEMES, tokensToCss } from "@/lib/themes/tokens";
+import { contrastRatio, GAME_TOKENS, gameTokens, PROFILE_BOXES, SKIN_TOKENS, THEMES, tokensToCss } from "@/lib/themes/tokens";
 import { games } from "@/data/games/registry";
 
 describe("contrastRatio", () => {
@@ -85,5 +85,18 @@ describe("gameTokens", () => {
 describe("tokensToCss", () => {
   it("writes custom properties on :root", () => {
     expect(tokensToCss({ bg: "#FFF", "radius-card": "8px" })).toBe(":root{--bg:#FFF;--radius-card:8px;}");
+  });
+});
+
+// Profile game boxes (docs/design/profile.html): white text sits on the empty
+// part (titles) and on the fill (big numbers, with a shadow).
+describe("PROFILE_BOXES", () => {
+  it("has a box for every registered game", () => {
+    expect(Object.keys(PROFILE_BOXES).sort()).toEqual(games.map((g) => g.slug).sort());
+  });
+
+  it.each(Object.entries(PROFILE_BOXES))("%s keeps white text readable", (_slug, box) => {
+    expect(contrastRatio("#FFFFFF", box.empty)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#FFFFFF", box.fill)).toBeGreaterThanOrEqual(3);
   });
 });

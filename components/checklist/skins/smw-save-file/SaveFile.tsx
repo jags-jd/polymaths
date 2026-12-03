@@ -5,6 +5,7 @@ import { ChecklistUiProvider } from "@/components/checklist/ChecklistUiProvider"
 import { GoalsPanel } from "@/components/checklist/skins/smw-save-file/GoalsPanel";
 import { SummaryPanel } from "@/components/checklist/skins/smw-save-file/SummaryPanel";
 import { WorldPanel } from "@/components/checklist/skins/smw-save-file/WorldPanel";
+import type { ReactNode } from "react";
 
 /**
  * Super Mario World's save-file skin — docs/themes.md ("Custom skins").
@@ -24,7 +25,8 @@ const SIZES = [
   "[--smw-gap:10px] sm:[--smw-gap:20px]",
 ].join(" ");
 
-export function SaveFile() {
+/** `top` goes above the summary (the read-only "Viewing …" bar). */
+export function SaveFile({ top }: { top?: ReactNode }) {
   const { game } = useChecklist();
   return (
     <ChecklistUiProvider gameSlug={game.slug}>
@@ -32,6 +34,7 @@ export function SaveFile() {
       className={`${SIZES} flex-1 bg-(--smw-page) bg-[radial-gradient(circle_at_10px_10px,var(--smw-dots)_2px,transparent_3px)] bg-size-[28px_28px] pb-16 font-(family-name:--font-body) text-xs leading-[1.6] text-(--smw-ink)`}
     >
       <main className="mx-auto max-w-[1040px] px-4">
+        {top}
         <SummaryPanel />
         <div className="flex flex-col gap-6">
           {game.sections.map((section) => (

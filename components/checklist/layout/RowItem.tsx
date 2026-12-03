@@ -7,7 +7,6 @@ import { useChecklistUi } from "@/components/checklist/ChecklistUiProvider";
 import { TICK_POP, TickWord, useTickFeedback } from "@/components/checklist/layout/TickFeedback";
 import { FOCUS } from "@/components/checklist/layout/Trackables";
 import type { Check as CheckTrackable, Entry, Section } from "@/lib/games/schema";
-import { isEntryHidden } from "@/lib/games/visibility";
 import { cn } from "@/lib/utils";
 
 /**
@@ -28,10 +27,10 @@ export function singleCheck(entry: Entry): CheckTrackable | null {
 
 export function RowItem({ entry, check, section }: { entry: Entry; check: CheckTrackable; section: Section }) {
   const { progress, toggleCheck } = useChecklist();
-  const { isRevealed, reveal, highlighted } = useChecklistUi();
+  const { isHidden, reveal, highlighted } = useChecklistUi();
   const { ticked, fire } = useTickFeedback();
   const done = (progress.get(check.id) ?? 0) >= 1;
-  const hidden = isEntryHidden(section, entry, progress, isRevealed);
+  const hidden = isHidden(section, entry);
   const tile = cn(
     FOCUS,
     "relative flex min-h-14 w-full scroll-mt-36 items-start gap-3 overflow-hidden rounded-[calc(var(--radius-card)*0.75)] border px-4 py-3 text-left transition-[background-color,border-color] duration-200 motion-safe:active:scale-[0.99]",

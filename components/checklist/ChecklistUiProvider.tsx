@@ -2,6 +2,10 @@
 
 import { createContext, use, useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 
+import { useChecklist } from "@/components/checklist/ChecklistProvider";
+import type { Entry, Section } from "@/lib/games/schema";
+import { isEntryHidden } from "@/lib/games/visibility";
+
 /**
  * Page-level view state that isn't progress: which spoilers are revealed,
  * the per-game "reveal all spoilers" and "hide done" switches (remembered per
@@ -15,6 +19,12 @@ type ChecklistUi = {
   hideDone: boolean;
   setHideDone: (on: boolean) => void;
   isRevealed: (entryId: string) => boolean;
+  /**
+   * Whether a spoiler entry stays blurred: not revealed and not completed by
+   * the **viewer** (never the owner of a read-only list). Use this, not
+   * isEntryHidden, so every view applies the same rule.
+   */
+  isHidden: (section: Section | null, entry: Entry) => boolean;
   reveal: (entryId: string) => void;
   /** The entry to highlight after a search jump, or null. */
   highlighted: string | null;
@@ -79,6 +89,7 @@ function useStoredFlag(key: string): [boolean, (on: boolean) => void] {
 }
 
 export function ChecklistUiProvider({ gameSlug, children }: { gameSlug: string; children: ReactNode }) {
+  const { spoilerProgress } = useChecklist();
   const [revealAll, setRevealAll] = useStoredFlag(`pm-reveal-${gameSlug}`);
   const [hideDone, setHideDone] = useStoredFlag(`pm-hide-done-${gameSlug}`);
 
@@ -93,20 +104,21 @@ export function ChecklistUiProvider({ gameSlug, children }: { gameSlug: string; 
     window.setTimeout(() => setHighlighted((current) => (current === entryId ? null : current)), 2400);
   }, []);
 
-  const value = useMemo<ChecklistUi>(
-    () => ({
+  const value = useMemo<ChecklistUi>(() => {
+    const isRevealed = (id: string) => revealAll || revealed.has(id);
+    return {
       revealAll,
       setRevealAll,
       hideDone,
       setHideDone,
-      isRevealed: (id) => revealAll || revealed.has(id),
+      isRevealed,
+      isHidden: (section, entry) => isEntryHidden(section, entry, spoilerProgress, isRevealed),
       reveal: (id) => setRevealed((prev) => new Set(prev).add(id)),
       highlighted,
       lastJump,
       jumpTo,
-    }),
-    [revealAll, setRevealAll, hideDone, setHideDone, revealed, highlighted, lastJump, jumpTo],
-  );
+    };
+  }, [revealAll, setRevealAll, hideDone, setHideDone, revealed, spoilerProgress, highlighted, lastJump, jumpTo]);
 
   return <Context value={value}>{children}</Context>;
 }

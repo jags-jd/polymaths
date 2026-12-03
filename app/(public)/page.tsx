@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
 import { hasPage, listGames } from "@/lib/games/load";
 import { summarizeGames } from "@/lib/games/my-games";
-import { getMyProgressRows } from "@/lib/progress/queries";
+import { getPlayerProgressRows } from "@/lib/progress/queries";
 
 /**
  * Home — docs/spec.md ("Home"). Visitors get the pitch and every game;
@@ -59,7 +59,7 @@ async function HomeForViewer() {
     );
   }
 
-  const { started, others } = summarizeGames(listGames(), await getMyProgressRows(user.id));
+  const { started, others } = summarizeGames(listGames(), await getPlayerProgressRows(user.id));
   const startedTitles = started.map((s) => s.game.title);
   const otherTitles = others.map((g) => g.title);
   const titles = [...startedTitles, ...otherTitles];

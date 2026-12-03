@@ -8,7 +8,6 @@ import { TICK_POP, TickWord, useTickFeedback } from "@/components/checklist/layo
 import { FOCUS } from "@/components/checklist/layout/Trackables";
 import { entryProgress, groupProgress, isComplete } from "@/lib/games/progress";
 import type { Entry, EntryGroup, Section } from "@/lib/games/schema";
-import { isEntryHidden } from "@/lib/games/visibility";
 import { cn } from "@/lib/utils";
 
 /**
@@ -40,12 +39,12 @@ function initials(name: string): string {
 
 export function Tile({ entry, section }: { entry: Entry; section: Section }) {
   const { progress, toggleCheck } = useChecklist();
-  const { isRevealed, reveal, highlighted } = useChecklistUi();
+  const { isHidden, reveal, highlighted } = useChecklistUi();
   const { ticked, fire } = useTickFeedback();
   const check = entry.trackables.find((t) => t.kind === "check" && !t.retired);
   if (!check || check.kind !== "check") return null;
   const done = isComplete(entryProgress(entry, progress));
-  const hidden = isEntryHidden(section, entry, progress, isRevealed);
+  const hidden = isHidden(section, entry);
   const tile = cn(
     FOCUS,
     "relative flex scroll-mt-36 flex-col overflow-hidden rounded-[calc(var(--radius-card)*0.6)] border-2 text-left transition-colors",
