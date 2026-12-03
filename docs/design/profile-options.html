@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile section options — Polymaths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<!--
+  Phase 0.5, step 1: layout options for the profile's Showcase and Games
+  sections, in the default preset. Achievements are examples only: what counts
+  as brag-worthy is still being decided with Jan.
+-->
+<style>
+:root {
+  --bg:#0F1117; --surface:#181B24; --surface-2:#1F2330; --border:#2A2F3D;
+  --text:#ECEEF4; --muted:#A3A9B8; --accent:#7CE0C3; --on-accent:#0F1117;
+  --radius-card:18px;
+  --font-body:"Inter",system-ui,sans-serif; --font-display:"Space Grotesk","Inter",sans-serif;
+  /* tiers */
+  --bronze:#D29A62; --silver:#C3CCD6; --gold:#F0C75E; --plat:#9FE3F0;
+  /* game colours (their header colours; text-safe versions for small text) */
+  --smw:#D3202A; --er:#C9A25A; --yoshi:#1F9A35; --sb:#FF8A80; --ff7:#4FE0B0;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 var(--font-body); }
+.wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
+header.page { padding:28px 0 8px; }
+header.page h1 { font:700 24px var(--font-display); margin:0 0 6px; }
+header.page p { margin:0; color:var(--muted); max-width:70ch; }
+.option { margin:28px 0 40px; }
+.option-label { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; margin:0 0 10px; }
+.option-label b { font:700 13px var(--font-body); letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+.option-label span { color:var(--muted); font-size:14px; }
+.panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card); padding:18px 20px 20px; }
+.panel-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; }
+.panel-head h2 { margin:0; font:700 20px var(--font-display); }
+.panel-head .count { color:var(--muted); font-size:14px; }
+.divider { border:0; border-top:1px dashed var(--border); margin:48px 0 0; }
+svg.i { width:1em; height:1em; display:block; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* ================= SHOWCASE A: Trophy case ================= */
+.case { display:grid; grid-template-columns:1.25fr 2fr; gap:14px; }
+.feature { position:relative; border-radius:14px; padding:20px; min-height:260px; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden;
+  background:radial-gradient(120% 90% at 85% 10%,rgba(240,199,94,.35),transparent 55%),linear-gradient(160deg,#3B2F17,#15130F 75%); border:1px solid #5A4826; }
+.feature .big-icon { position:absolute; top:18px; right:18px; font-size:84px; color:var(--gold); opacity:.9; }
+.feature .tier { align-self:flex-start; font:800 11px var(--font-body); letter-spacing:.1em; text-transform:uppercase; padding:3px 9px; border-radius:999px; background:var(--gold); color:#1A1405; margin-bottom:10px; }
+.feature h3 { margin:0; font:700 26px/1.15 "Cinzel",serif; letter-spacing:.02em; }
+.feature .sub { color:#D9CDB0; font-size:14px; margin-top:6px; }
+.feature .when { color:#D9CDB0; font-size:13px; margin-top:12px; }
+.shelf { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-content:start; }
+.trophy { position:relative; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); padding:14px; display:flex; flex-direction:column; gap:6px; min-height:122px; }
+.trophy { border-color:color-mix(in srgb,var(--tier) 55%,var(--border)); }
+.trophy .t-icon { font-size:26px; color:var(--tier); }
+.trophy .t-name { font-weight:700; font-size:14px; line-height:1.3; }
+.trophy .t-game { color:var(--muted); font-size:12px; margin-top:auto; }
+
+/* ================= SHOWCASE B: Medal wall ================= */
+.medals { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px 14px; }
+.medal { display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; }
+.disc { position:relative; width:112px; height:112px; border-radius:50%; display:grid; place-items:center; padding:9px;
+  background:conic-gradient(from 200deg,var(--tier),#fff8 18%,var(--tier) 36%,#0006 60%,var(--tier) 85%); box-shadow:0 0 0 1px #0008; }
+.disc .face { width:100%; height:100%; border-radius:50%; display:grid; place-items:center; background:var(--game-deep); box-shadow:inset 0 2px 6px #0007; }
+.disc .d-icon { font-size:40px; color:#fff; filter:drop-shadow(0 1px 1px #0008); }
+.disc .d-num { font:700 26px/1 var(--font-display); color:#fff; letter-spacing:-.01em; }
+.disc .d-num small { display:block; font:600 10px var(--font-body); letter-spacing:.12em; text-transform:uppercase; opacity:.85; margin-top:2px; }
+.medal .m-name { font-weight:700; font-size:14px; line-height:1.3; max-width:18ch; }
+.medal .m-game { color:var(--muted); font-size:12px; margin-top:-4px; }
+.medal .m-tier { font:700 11px var(--font-body); letter-spacing:.1em; text-transform:uppercase; color:var(--tier); }
+
+/* ================= SHOWCASE C: Achievement list ================= */
+.achv { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; list-style:none; margin:0; padding:0; }
+.row { display:grid; grid-template-columns:56px 1fr auto; gap:14px; align-items:center; padding:10px 14px 10px 10px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); }
+.row .r-icon { width:56px; height:56px; border-radius:10px; display:grid; place-items:center; font-size:28px; color:#fff; background:linear-gradient(150deg,var(--game-mid),var(--game-deep)); box-shadow:inset 0 0 0 2px var(--tier); }
+.row .r-name { font-weight:700; font-size:15px; line-height:1.3; }
+.row .r-sub { color:var(--muted); font-size:13px; }
+.row .r-tier { font:700 11px var(--font-body); letter-spacing:.1em; text-transform:uppercase; color:var(--tier); text-align:right; }
+.row .r-tier .r-date { display:block; color:var(--muted); font:500 12px var(--font-body); letter-spacing:0; text-transform:none; margin-top:2px; }
+.row .r-bar { grid-column:2 / 4; height:4px; border-radius:2px; background:var(--border); overflow:hidden; margin-top:-4px; }
+.row .r-bar span { display:block; height:100%; background:var(--tier); }
+
+/* spoiler (all showcase options) */
+.spoil { color:var(--muted); }
+.spoil .t-icon, .spoil .d-icon, .spoil .r-icon { color:var(--muted); }
+.medal.spoil .disc { background:var(--border); }
+.medal.spoil .face { background:var(--surface-2); box-shadow:none; }
+.row.spoil .r-icon { background:var(--bg); box-shadow:inset 0 0 0 1px var(--border); }
+.trophy.spoil { border-color:var(--border); }
+
+/* ================= GAMES A: Compact rows ================= */
+.glist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+.grow { display:grid; grid-template-columns:8px minmax(0,1.6fr) minmax(0,2fr) 64px 120px; gap:16px; align-items:center; padding:14px 4px; border-top:1px solid var(--border); text-decoration:none; color:inherit; }
+.glist li:first-child .grow { border-top:0; }
+.grow:hover .g-title { color:var(--accent); }
+.grow .g-chip { width:8px; height:36px; border-radius:4px; background:var(--g); }
+.grow .g-title { font-weight:700; }
+.grow .g-sub { color:var(--muted); font-size:13px; }
+.grow .g-bar { height:8px; border-radius:4px; background:var(--surface-2); overflow:hidden; }
+.grow .g-bar span { display:block; height:100%; background:var(--g); }
+.grow .g-pct { font:700 20px var(--font-display); text-align:right; font-variant-numeric:tabular-nums; }
+.grow .g-when { color:var(--muted); font-size:13px; text-align:right; }
+
+/* ================= GAMES B: Rings ================= */
+.rings { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.ring-card { display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:18px 12px 16px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border); text-decoration:none; color:inherit; }
+.ring-card:hover { border-color:var(--accent); }
+.ring { --p:0; width:120px; height:120px; border-radius:50%; display:grid; place-items:center; padding:10px; background:conic-gradient(var(--g) calc(var(--p) * 1%),var(--border) 0); }
+.ring .face { width:100%; height:100%; border-radius:50%; display:grid; place-items:center; background:var(--surface-2); }
+.ring b { font:700 26px var(--font-display); font-variant-numeric:tabular-nums; }
+.ring-card .rc-title { font-weight:700; line-height:1.3; }
+.ring-card .rc-sub { color:var(--muted); font-size:13px; margin-top:-6px; }
+.ring-card .rc-done { font:800 11px var(--font-body); letter-spacing:.1em; text-transform:uppercase; color:var(--on-accent); background:var(--accent); padding:2px 8px; border-radius:999px; }
+
+/* ================= GAMES C: Fill-up boxes ================= */
+.boxes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.box { position:relative; aspect-ratio:3 / 4; border-radius:14px; overflow:hidden; text-decoration:none; color:#fff; background:var(--gbg); border:1px solid var(--border); display:flex; flex-direction:column; justify-content:space-between; padding:14px; isolation:isolate; }
+.box .fill { position:absolute; inset:auto 0 0 0; height:calc(var(--p) * 1%); background:linear-gradient(180deg,var(--g),color-mix(in srgb,var(--g) 60%,#000)); z-index:-1; }
+.box .fill::before { content:""; position:absolute; left:0; right:0; top:-1px; height:2px; background:rgba(255,255,255,.65); }
+.box .b-title { font-weight:800; font-size:17px; line-height:1.2; text-shadow:0 1px 2px #0009; }
+.box .b-pct { font:700 44px/1 var(--font-display); text-shadow:0 2px 6px #0008; font-variant-numeric:tabular-nums; }
+.box .b-sub { font-size:13px; opacity:.92; text-shadow:0 1px 2px #0009; margin-top:4px; }
+.box .crown { position:absolute; top:12px; right:12px; font-size:24px; color:var(--gold); filter:drop-shadow(0 1px 2px #000a); }
+
+/* ================= Phones ================= */
+@media (max-width:760px) {
+  .case { grid-template-columns:1fr; }
+  .feature { min-height:200px; }
+  .feature .big-icon { font-size:64px; }
+  .shelf { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .medals { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .achv { grid-template-columns:1fr; }
+  .grow { grid-template-columns:8px 1fr 56px; gap:4px 12px; }
+  .grow .g-chip { grid-row:span 2; }
+  .grow .g-bar { grid-column:2 / 4; }
+  .grow .g-when { display:none; }
+  .rings, .boxes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ring { width:100px; height:100px; }
+  .box .b-pct { font-size:36px; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7zm2 13h14v2H5z"/></symbol>
+    <symbol id="skull" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.9 2 3 5.6 3 10.4c0 2.8 1.3 4.9 3 6.1V20a1 1 0 001 1h2v-2h2v2h2v-2h2v2h2a1 1 0 001-1v-3.5c1.7-1.2 3-3.3 3-6.1C21 5.6 17.1 2 12 2zm-3.5 11a2 2 0 110-4 2 2 0 010 4zm7 0a2 2 0 110-4 2 2 0 010 4z"/></symbol>
+    <symbol id="swords" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 6.5L13 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h2v20H5zM8 3h10l-2.5 4L18 11H8z"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z"/></symbol>
+    <symbol id="flower" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="3.5"/><circle cx="18.5" cy="10.5" r="3.5"/><circle cx="16" cy="18" r="3.5"/><circle cx="8" cy="18" r="3.5"/><circle cx="5.5" cy="10.5" r="3.5"/><circle cx="12" cy="12" r="3" fill="#0006"/></symbol>
+    <symbol id="suit" viewBox="0 0 24 24" fill="currentColor"><path d="M8 2l4 3 4-3 4 3-2 5h-2v12H8V10H6L4 5z"/></symbol>
+    <symbol id="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="page">
+    <h1>Profile: Showcase and Games options</h1>
+    <p>Three layouts for each section, in the default preset. The showcase shows <strong>achievements</strong> (late bosses, counts, worlds reached, games finished) instead of single items. They're examples only; the real list is still being decided.</p>
+  </header>
+
+  <!-- ============ SHOWCASE A ============ -->
+  <section class="option" aria-labelledby="sa">
+    <p class="option-label"><b id="sa">Showcase · A · Trophy case</b><span>One featured achievement you choose, then a shelf of smaller trophies framed in their tier colour.</span></p>
+    <div class="panel">
+      <div class="panel-head"><h2>Showcase</h2><span class="count">8 achievements</span></div>
+      <div class="case">
+        <article class="feature">
+          <svg class="i big-icon" aria-hidden="true"><use href="#skull"/></svg>
+          <span class="tier">Gold</span>
+          <h3>Felled Malenia, Blade of Miquella</h3>
+          <div class="sub">Elden Ring · late-game boss</div>
+          <div class="when">2 December 2026</div>
+        </article>
+        <div class="shelf">
+          <article class="trophy" style="--tier:var(--plat)"><svg class="i t-icon" aria-hidden="true"><use href="#crown"/></svg><div class="t-name">Super Mario World 100%</div><div class="t-game">Platinum · Super Mario World</div></article>
+          <article class="trophy" style="--tier:var(--gold)"><svg class="i t-icon" aria-hidden="true"><use href="#swords"/></svg><div class="t-name">100 bosses felled</div><div class="t-game">Gold · Elden Ring</div></article>
+          <article class="trophy" style="--tier:var(--silver)"><svg class="i t-icon" aria-hidden="true"><use href="#flag"/></svg><div class="t-name">Reached Star World</div><div class="t-game">Silver · Super Mario World</div></article>
+          <article class="trophy" style="--tier:var(--silver)"><svg class="i t-icon" aria-hidden="true"><use href="#shield"/></svg><div class="t-name">50 armor sets</div><div class="t-game">Silver · Elden Ring</div></article>
+          <article class="trophy" style="--tier:var(--gold)"><svg class="i t-icon" aria-hidden="true"><use href="#suit"/></svg><div class="t-name">30 Nano Suits</div><div class="t-game">Gold · Stellar Blade</div></article>
+          <article class="trophy spoil" aria-label="Spoiler, Elden Ring. Tap to reveal"><svg class="i t-icon" aria-hidden="true"><use href="#eye-off"/></svg><div class="t-name">Spoiler</div><div class="t-game">Elden Ring · tap to reveal</div></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SHOWCASE B ============ -->
+  <section class="option" aria-labelledby="sb">
+    <p class="option-label"><b id="sb">Showcase · B · Medal wall</b><span>Round medals with a bronze / silver / gold / platinum rim in the game's colour. Count achievements show the number.</span></p>
+    <div class="panel">
+      <div class="panel-head"><h2>Showcase</h2><span class="count">8 achievements</span></div>
+      <div class="medals">
+        <div class="medal" style="--tier:var(--plat);--game-deep:#6E1016"><div class="disc"><span class="face"><svg class="i d-icon" aria-hidden="true"><use href="#crown"/></svg></span></div><div class="m-tier">Platinum</div><div class="m-name">Super Mario World 100%</div><div class="m-game">Super Mario World</div></div>
+        <div class="medal" style="--tier:var(--gold);--game-deep:#4A3A1C"><div class="disc"><span class="face"><svg class="i d-icon" aria-hidden="true"><use href="#skull"/></svg></span></div><div class="m-tier">Gold</div><div class="m-name">Felled Malenia, Blade of Miquella</div><div class="m-game">Elden Ring</div></div>
+        <div class="medal" style="--tier:var(--gold);--game-deep:#4A3A1C"><div class="disc"><span class="face"><span class="d-num">100<small>bosses</small></span></span></div><div class="m-tier">Gold</div><div class="m-name">100 bosses felled</div><div class="m-game">Elden Ring</div></div>
+        <div class="medal" style="--tier:var(--silver);--game-deep:#6E1016"><div class="disc"><span class="face"><svg class="i d-icon" aria-hidden="true"><use href="#flag"/></svg></span></div><div class="m-tier">Silver</div><div class="m-name">Reached Star World</div><div class="m-game">Super Mario World</div></div>
+        <div class="medal" style="--tier:var(--silver);--game-deep:#4A3A1C"><div class="disc"><span class="face"><span class="d-num">50<small>sets</small></span></span></div><div class="m-tier">Silver</div><div class="m-name">50 armor sets</div><div class="m-game">Elden Ring</div></div>
+        <div class="medal" style="--tier:var(--gold);--game-deep:#5A2420"><div class="disc"><span class="face"><span class="d-num">30<small>suits</small></span></span></div><div class="m-tier">Gold</div><div class="m-name">30 Nano Suits</div><div class="m-game">Stellar Blade</div></div>
+        <div class="medal" style="--tier:var(--bronze);--game-deep:#124A1C"><div class="disc"><span class="face"><span class="d-num">500<small>flowers</small></span></span></div><div class="m-tier">Bronze</div><div class="m-name">500 Smiley Flowers</div><div class="m-game">Yoshi's Crafted World</div></div>
+        <div class="medal spoil" aria-label="Spoiler, Elden Ring. Tap to reveal"><div class="disc"><span class="face"><svg class="i d-icon" aria-hidden="true"><use href="#eye-off"/></svg></span></div><div class="m-tier" style="color:var(--muted)">Spoiler</div><div class="m-name">Tap to reveal</div><div class="m-game">Elden Ring</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SHOWCASE C ============ -->
+  <section class="option" aria-labelledby="sc">
+    <p class="option-label"><b id="sc">Showcase · C · Achievement list</b><span>Console-style rows: icon, name, why it counts, tier and date. Counts can show how far past the mark you are.</span></p>
+    <div class="panel">
+      <div class="panel-head"><h2>Showcase</h2><span class="count">8 achievements</span></div>
+      <ul class="achv">
+        <li class="row" style="--tier:var(--plat);--game-mid:#B81C25;--game-deep:#5A0D12"><span class="r-icon"><svg class="i" aria-hidden="true"><use href="#crown"/></svg></span><div><div class="r-name">Super Mario World 100%</div><div class="r-sub">Every exit, coin and goal</div></div><div class="r-tier">Platinum<span class="r-date">28 Nov</span></div></li>
+        <li class="row" style="--tier:var(--gold);--game-mid:#8A6E36;--game-deep:#2E2412"><span class="r-icon"><svg class="i" aria-hidden="true"><use href="#skull"/></svg></span><div><div class="r-name">Felled Malenia, Blade of Miquella</div><div class="r-sub">Elden Ring · late-game boss</div></div><div class="r-tier">Gold<span class="r-date">2 Dec</span></div></li>
+        <li class="row" style="--tier:var(--gold);--game-mid:#8A6E36;--game-deep:#2E2412"><span class="r-icon"><svg class="i" aria-hidden="true"><use href="#swords"/></svg></span><div><div class="r-name">100 bosses felled</div><div class="r-sub">Elden Ring · 142 of 219 now</div></div><div class="r-tier">Gold<span class="r-date">30 Nov</span></div><div class="r-bar"><span style="width:65%"></span></div></li>
+        <li class="row" style="--tier:var(--silver);--game-mid:#B81C25;--game-deep:#5A0D12"><span class="r-icon"><svg class="i" aria-hidden="true"><use href="#flag"/></svg></span><div><div class="r-name">Reached Star World</div><div class="r-sub">Super Mario World</div></div><div class="r-tier">Silver<span class="r-date">20 Nov</span></div></li>
+        <li class="row" style="--tier:var(--silver);--game-mid:#8A6E36;--game-deep:#2E2412"><span class="r-icon"><svg class="i" aria-hidden="true"><use href="#shield"/></svg></span><div><div class="r-name">50 armor sets</div><div class="r-sub">Elden Ring · 61 of 156 now</div></div><div class="r-tier">Silver<span class="r-date">1 Dec</span></div><div class="r-bar"><span style="width:39%"></span></div></li>
+        <li class="row" style="--tier:var(--gold);--game-mid:#B4524A;--game-deep:#3A1A18"><span class="r-icon"><svg class="i" aria-hidden="true"><use href="#suit"/></svg></span><div><div class="r-name">30 Nano Suits</div><div class="r-sub">Stellar Blade</div></div><div class="r-tier">Gold<span class="r-date">24 Nov</span></div></li>
+        <li class="row" style="--tier:var(--bronze);--game-mid:#1F7F2D;--game-deep:#0C3A14"><span class="r-icon"><svg class="i" aria-hidden="true"><use href="#flower"/></svg></span><div><div class="r-name">500 Smiley Flowers</div><div class="r-sub">Yoshi's Crafted World · 512 of 693 now</div></div><div class="r-tier">Bronze<span class="r-date">19 Nov</span></div><div class="r-bar"><span style="width:74%"></span></div></li>
+        <li class="row spoil" aria-label="Spoiler, Elden Ring. Tap to reveal"><span class="r-icon"><svg class="i" aria-hidden="true"><use href="#eye-off"/></svg></span><div><div class="r-name">Spoiler</div><div class="r-sub">Elden Ring · tap to reveal</div></div><div class="r-tier" style="color:var(--muted)">Hidden</div></li>
+      </ul>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============ GAMES A ============ -->
+  <section class="option" aria-labelledby="ga">
+    <p class="option-label"><b id="ga">Games · A · Compact rows</b><span>A tidy list, like a leaderboard: colour chip, name, bar, %, last played. Takes the least space.</span></p>
+    <div class="panel">
+      <div class="panel-head"><h2>Games</h2><span class="count">4</span></div>
+      <ul class="glist">
+        <li><a class="grow" href="#" style="--g:var(--smw)"><span class="g-chip"></span><span><div class="g-title">Super Mario World</div><div class="g-sub">358 of 358 · complete</div></span><span class="g-bar"><span style="width:100%"></span></span><span class="g-pct">100%</span><span class="g-when">28 Nov</span></a></li>
+        <li><a class="grow" href="#" style="--g:var(--er)"><span class="g-chip"></span><span><div class="g-title">Elden Ring</div><div class="g-sub">341 of 550</div></span><span class="g-bar"><span style="width:62%"></span></span><span class="g-pct">62%</span><span class="g-when">2h ago</span></a></li>
+        <li><a class="grow" href="#" style="--g:var(--sb)"><span class="g-chip"></span><span><div class="g-title">Stellar Blade</div><div class="g-sub">189 of 340</div></span><span class="g-bar"><span style="width:55%"></span></span><span class="g-pct">55%</span><span class="g-when">last week</span></a></li>
+        <li><a class="grow" href="#" style="--g:var(--yoshi)"><span class="g-chip"></span><span><div class="g-title">Yoshi's Crafted World</div><div class="g-sub">393 of 958</div></span><span class="g-bar"><span style="width:41%"></span></span><span class="g-pct">41%</span><span class="g-when">3 days ago</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ GAMES B ============ -->
+  <section class="option" aria-labelledby="gb">
+    <p class="option-label"><b id="gb">Games · B · Progress rings</b><span>The same ring as the checklist page, one per game, in the game's colour.</span></p>
+    <div class="panel">
+      <div class="panel-head"><h2>Games</h2><span class="count">4</span></div>
+      <div class="rings">
+        <a class="ring-card" href="#" style="--g:var(--smw)"><span class="ring" style="--p:100"><span class="face"><b>100%</b></span></span><span class="rc-title">Super Mario World</span><span class="rc-done">Complete</span></a>
+        <a class="ring-card" href="#" style="--g:var(--er)"><span class="ring" style="--p:62"><span class="face"><b>62%</b></span></span><span class="rc-title">Elden Ring</span><span class="rc-sub">341 of 550</span></a>
+        <a class="ring-card" href="#" style="--g:var(--sb)"><span class="ring" style="--p:55"><span class="face"><b>55%</b></span></span><span class="rc-title">Stellar Blade</span><span class="rc-sub">189 of 340</span></a>
+        <a class="ring-card" href="#" style="--g:var(--yoshi)"><span class="ring" style="--p:41"><span class="face"><b>41%</b></span></span><span class="rc-title">Yoshi's Crafted World</span><span class="rc-sub">393 of 958</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAMES C ============ -->
+  <section class="option" aria-labelledby="gc">
+    <p class="option-label"><b id="gc">Games · C · Fill-up boxes</b><span>A box per game that fills from the bottom in the game's colour, like a meter. Finished games get a crown.</span></p>
+    <div class="panel">
+      <div class="panel-head"><h2>Games</h2><span class="count">4</span></div>
+      <div class="boxes">
+        <a class="box" href="#" style="--g:#D3202A;--gbg:#2A0E10;--p:100"><span class="fill"></span><svg class="i crown" aria-hidden="true"><use href="#crown"/></svg><span class="b-title">Super Mario World</span><span><span class="b-pct">100%</span><div class="b-sub">358 of 358</div></span></a>
+        <a class="box" href="#" style="--g:#A8843F;--gbg:#15130F;--p:62"><span class="fill"></span><span class="b-title">Elden Ring</span><span><span class="b-pct">62%</span><div class="b-sub">341 of 550</div></span></a>
+        <a class="box" href="#" style="--g:#C4554C;--gbg:#1A1519;--p:55"><span class="fill"></span><span class="b-title">Stellar Blade</span><span><span class="b-pct">55%</span><div class="b-sub">189 of 340</div></span></a>
+        <a class="box" href="#" style="--g:#1F7F2D;--gbg:#0F2312;--p:41"><span class="fill"></span><span class="b-title">Yoshi's Crafted World</span><span><span class="b-pct">41%</span><div class="b-sub">393 of 958</div></span></a>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

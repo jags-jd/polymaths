@@ -1,0 +1,38 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-03T14:05:59.458Z",
+        "reason": "Decided font for the default theme in docs/themes.md (Inter body), live on the site since phase 0.4"
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-03T14:05:59.633Z",
+        "reason": "Decided display font for the default theme in docs/themes.md, live on the site since phase 0.4"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/design/profile.html"
+        ],
+        "createdAt": "2026-12-03T14:06:04.164Z",
+        "reason": "Claude: art placeholder tiles (full-bleed shading overlay, labels inset 8-10px) and the hero cover band are edge-to-edge on purpose"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/design/profile-options.html"
+        ],
+        "createdAt": "2026-12-03T14:14:17.099Z",
+        "reason": "Claude: centred numbers inside round medal faces; the detector measures the square box, the text has ~20px clear to the circle"
+      }
+    ]
+  }
+}
