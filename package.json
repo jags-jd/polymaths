@@ -19,6 +19,7 @@
     "db:push:staging": "tsx scripts/db-push.ts staging",
     "db:push:prod": "tsx scripts/db-push.ts prod",
     "db:types": "supabase gen types --lang typescript --schema public > lib/supabase/database.types.ts",
+    "db:seed:generate": "tsx scripts/generate-seed.ts",
     "data:validate": "tsx scripts/validate-data.ts",
     "prepare": "husky"
   },

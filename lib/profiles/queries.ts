@@ -1,0 +1,43 @@
+import "server-only";
+
+import { cache } from "react";
+
+import { IGN_MAX, IGN_MIN, IGN_PATTERN } from "@/lib/safety/profile-fields";
+import { createClient } from "@/lib/supabase/server";
+
+/** What anyone may see of a player (profiles are public; RLS allows reads). */
+export type PublicProfile = {
+  id: string;
+  ign: string;
+  displayName: string;
+  bio: string;
+  avatarUrl: string | null;
+  /** ISO timestamp of onboarding, for "Playing since". */
+  createdAt: string;
+};
+
+/**
+ * The profile with this IGN, ignoring case (the column is citext), or null.
+ * Per request (`cache()`), so a page and its metadata share one query.
+ * A string that can't be an IGN is answered without asking the database.
+ */
+export const getProfileByIgn = cache(async (ign: string): Promise<PublicProfile | null> => {
+  if (ign.length < IGN_MIN || ign.length > IGN_MAX || !IGN_PATTERN.test(ign)) return null;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, ign, display_name, bio, avatar_url, created_at")
+    .eq("ign", ign)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load profile: ${error.message}`);
+  if (!data) return null;
+  return {
+    id: data.id,
+    ign: data.ign,
+    displayName: data.display_name,
+    bio: data.bio,
+    avatarUrl: data.avatar_url,
+    createdAt: data.created_at,
+  };
+});

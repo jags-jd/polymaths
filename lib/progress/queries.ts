@@ -32,11 +32,11 @@ export async function getProgressRows(userId: string, gameSlug: string): Promise
 }
 
 /**
- * All of a player's progress rows, every game, for the home page's
- * "My games". Paged, because across several big games a player can pass
- * the per-request row limit.
+ * All of a player's progress rows, every game: the home page's
+ * "My games" and a profile's games. Paged, because across several big games
+ * a player can pass the per-request row limit.
  */
-export async function getMyProgressRows(userId: string): Promise<DatedProgressRow[]> {
+export async function getPlayerProgressRows(userId: string): Promise<DatedProgressRow[]> {
   const supabase = await createClient();
   const rows: DatedProgressRow[] = [];
   for (let from = 0; ; from += PAGE) {

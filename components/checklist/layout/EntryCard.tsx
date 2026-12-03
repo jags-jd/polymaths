@@ -9,7 +9,6 @@ import { Blocks } from "@/components/checklist/layout/Blocks";
 import { FOCUS } from "@/components/checklist/layout/Trackables";
 import { entryProgress } from "@/lib/games/progress";
 import type { Entry, Section } from "@/lib/games/schema";
-import { isEntryHidden } from "@/lib/games/visibility";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,9 +22,9 @@ import { cn } from "@/lib/utils";
 
 export function EntryCard({ entry, section }: { entry: Entry; section: Section | null }) {
   const { progress } = useChecklist();
-  const { isRevealed, reveal, highlighted } = useChecklistUi();
+  const { isHidden, reveal, highlighted } = useChecklistUi();
   const p = entryProgress(entry, progress);
-  const hidden = isEntryHidden(section, entry, progress, isRevealed);
+  const hidden = isHidden(section, entry);
   const live = entry.trackables.filter((t) => !t.retired);
   const complete = p.percent === 100;
   const sides = splitSides(live);

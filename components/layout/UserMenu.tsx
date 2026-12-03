@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
+import Link from "next/link";
 
 import { HEADER_FOCUS } from "@/components/layout/header-styles";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,23 +15,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/lib/auth/actions";
+import { initials } from "@/lib/profiles/initials";
 
 type Props = {
   ign: string | null;
   displayName: string;
   avatarUrl: string | null;
 };
-
-function initials(name: string) {
-  return (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((word) => word[0]?.toUpperCase())
-      .join("") || "?"
-  );
-}
 
 export function UserMenu({ ign, displayName, avatarUrl }: Props) {
   return (
@@ -55,6 +46,12 @@ export function UserMenu({ ign, displayName, avatarUrl }: Props) {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {ign && (
+          <DropdownMenuItem render={<Link href={`/u/${ign}`} />}>
+            <UserRound />
+            My profile
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={() => signOut()}>
           <LogOut />
           Sign out
