@@ -50,3 +50,13 @@ supabase/.temp
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Claude Code: personal settings and the installed Impeccable copy
+/.claude/settings.local.json
+/.claude/hooks/notify-done.ps1
+/.claude/skills/impeccable/
+/.claude/agents/impeccable-*
+
+# Impeccable: keep config.json (shared detector ignores), not caches or reports
+/.impeccable/hook.cache.json
+/.impeccable/critique/
