@@ -56,6 +56,8 @@ Public. Shows, in an order the owner chooses:
 
 Followers / following lists: `/u/[ign]/followers`, `/u/[ign]/following`.
 
+*Phase 0.5 (Jan, 2026-12-03; see `docs/decisions/2026-12-03-public-profiles-scope.md`):* header (avatar, display name, IGN, bio), showcase and per-game progress only; counts, Follow, Top 8 and activity come in 0.6. Showcase pins may also be a whole game at 100%; a pin that's no longer complete is hidden, not deleted. Another player's checklist is `/u/[ign]/games/[slug]` (read-only, also for games they haven't started); spoilers stay blurred unless the **viewer** completed or revealed them. Avatar: Google photo (refreshed each sign-in) or initials if the player chooses. Your own profile shows "Edit profile".
+
 ### Settings — `/settings/profile`
 
 - Display name, IGN, bio
@@ -67,6 +69,8 @@ Followers / following lists: `/u/[ign]/followers`, `/u/[ign]/following`.
   - `sectionOrder`: order of showcase, games, top 8, activity, bio
 - **Showcase:** pick from completed items, drag to reorder (max 12)
 - **Top 8:** search players, add, reorder (max 8)
+
+*Phase 0.5 (Jan, 2026-12-03):* the 6 presets are profile versions of the site's looks (default, SMW, Yoshi, Stellar Blade, Elden Ring, FF7 Remake). An accent that fails contrast is refused with a message, never silently changed. Section order covers bio, showcase and games until 0.6 adds the rest. Showcase and section order reorder by drag and drop (`@dnd-kit`, touch and keyboard); pins are added only here, from a searchable picker. A live preview updates before Save. IGN changes: once per 30 days, no redirect, old IGN free at once. "Use initials instead of my photo" option. Top 8 is phase 0.6.
 
 ## Safety
 

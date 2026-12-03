@@ -216,7 +216,8 @@ All tables have RLS on. Default policy pattern: **anyone can read, owners can wr
 | `display_name` | text | 1–40 chars, profanity-filtered |
 | `ign` | citext unique | 3–20 chars, `^[A-Za-z0-9_]+$`, not reserved, profanity-filtered; used in `/u/[ign]` |
 | `bio` | text | 0–300 chars, plain text, profanity-filtered |
-| `avatar_url` | text | from the OAuth provider; no uploads in v1 |
+| `avatar_url` | text | from the OAuth provider, refreshed on every sign-in; no uploads in v1 |
+| `ign_changed_at` | timestamptz | null until the first change; IGN changes allowed once per 30 days (phase 0.5) |
 | `theme` | jsonb | profile customization, validated by Zod (see spec) |
 | `created_at`, `updated_at` | timestamptz | |
 
@@ -260,10 +261,11 @@ Rules:
 | Column | Type | Notes |
 | ------ | ---- | ----- |
 | `user_id` | uuid | |
-| `target_id` | text | an entry or section ID |
+| `target_id` | text | an entry, section or game ID |
+| `target_type` | text | `'entry' \| 'section' \| 'game'` (a game only at 100%) |
 | `position` | smallint | 1–12 |
 
-PK `(user_id, target_id)`, unique `(user_id, position)`. A target can only be pinned if it's complete (checked in the server action).
+PK `(user_id, target_id)`, unique `(user_id, position)`. A target can only be pinned if it's complete (checked in the server action). If it later stops being complete, the row stays but the profile hides it (Jan, 2026-12-03).
 
 ### `follows`
 
