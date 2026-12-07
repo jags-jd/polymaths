@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { PROFILE_PRESETS } from "@/lib/profiles/theme";
+import { PROFILE_BACKGROUNDS, PROFILE_PRESETS } from "@/lib/profiles/theme";
 import {
   contrastRatio,
   GAME_TOKENS,
   gameTokens,
   mixHex,
   PROFILE_BOXES,
+  PROFILE_PATTERNS,
   PROFILE_TOKEN_NAMES,
   profileHero,
   profileTokens,
@@ -177,5 +178,37 @@ describe("tokensToStyle (the live preview's scoped tokens)", () => {
     expect(Object.keys(style)).toHaveLength(Object.keys(tokens).length);
     expect(style["--header-bg"]).toBe(tokens["header-bg"]);
     expect(Object.keys(style).every((k) => k.startsWith("--"))).toBe(true);
+  });
+});
+
+describe("background patterns (#29)", () => {
+  it("are CSS gradients in the preset's pattern colour, never images", () => {
+    for (const pattern of Object.values(PROFILE_PATTERNS)) {
+      expect(pattern.image).not.toMatch(/url\(/i);
+      if (pattern.image !== "none") expect(pattern.image).toContain("var(--pattern-color)");
+    }
+  });
+
+  it.each(PROFILE_PRESETS)("stay faint on the %s look (pattern colour at most 25%% opaque)", (preset) => {
+    const alpha = Number(/rgba\([^)]*,\s*([\d.]+)\)/.exec(profileTokens(preset)["pattern-color"]!)?.[1]);
+    expect(alpha).toBeGreaterThan(0);
+    expect(alpha).toBeLessThanOrEqual(0.25);
+  });
+
+  it("a chosen pattern replaces the preset's own; the look's own leaves it alone", () => {
+    expect(profileTokens("smw", { background: "preset" })["pattern-image"]).toBe(profileTokens("smw")["pattern-image"]);
+    expect(profileTokens("smw", { background: "plain" })["pattern-image"]).toBe("none");
+    for (const background of PROFILE_BACKGROUNDS.filter((b) => b !== "preset")) {
+      const t = profileTokens("default", { background });
+      expect(t["pattern-image"]).toBe(PROFILE_PATTERNS[background].image);
+      expect(t["pattern-size"]).toBe(PROFILE_PATTERNS[background].size);
+      expect(t["pattern-position"]).toBe(PROFILE_PATTERNS[background].position);
+    }
+  });
+
+  it("doesn't change the preset's own tokens", () => {
+    const before = JSON.stringify(profileTokens("default"));
+    profileTokens("default", { background: "stars", accent: { color: "#FF8A80", onAccent: "#000000" } });
+    expect(JSON.stringify(profileTokens("default"))).toBe(before);
   });
 });

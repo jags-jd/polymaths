@@ -173,6 +173,40 @@ test("an accent that fails contrast is refused, never adjusted; one that passes 
   expect(after.data?.theme).toEqual({ preset: "yoshi" });
 });
 
+test("a background pattern shows in the preview, then behind the profile once saved", async ({ page, context, browser }) => {
+  const player = await createOnboardedUser("Pattern Player");
+  await signInAs(context, player);
+
+  await page.goto("/settings/profile");
+  const look = page.getByRole("region", { name: "Look" });
+  const preview = look.locator("[data-profile-preview] [data-preset]");
+  await expect(look.getByRole("radio", { name: "Look's own" })).toBeChecked();
+  // The default look's own background is plain.
+  await expect(preview).toHaveCSS("background-image", "none");
+
+  await look.getByText("Grid", { exact: true }).click();
+  await expect(look.getByRole("radio", { name: "Grid" })).toBeChecked();
+  await expect(preview).toHaveCSS("background-image", /linear-gradient/);
+  await expect(preview).toHaveCSS("background-size", "28px 28px, 28px 28px");
+
+  // Not saved yet: the profile stays plain.
+  const visitor = await browser.newPage();
+  const profileBackground = visitor.locator("[data-preset]").locator("xpath=..");
+  await visitor.goto(`/u/${player.ign}`);
+  await expect(profileBackground).toHaveCSS("background-image", "none");
+
+  await look.getByRole("button", { name: "Save look" }).click();
+  await expect(look.getByRole("status")).toContainText("Look saved.");
+  const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
+  expect(data?.theme).toEqual({ preset: "default", background: "grid" });
+
+  await visitor.reload();
+  // Two faint lines in the preset's own pattern colour.
+  await expect(profileBackground).toHaveCSS("background-image", /linear-gradient\(rgba\(255, 255, 255, 0\.05\)/);
+  await expect(profileBackground).toHaveCSS("background-size", "28px 28px, 28px 28px");
+  await visitor.close();
+});
+
 test("a stored theme it doesn't know shows the default look instead of failing", async ({ page }) => {
   const player = await createOnboardedUser("Odd Theme");
   // Written straight through the API (the column only requires an object).

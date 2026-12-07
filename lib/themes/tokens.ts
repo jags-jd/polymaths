@@ -1,5 +1,5 @@
 import type { AchievementTier, Game, SkinName, ThemeName } from "@/lib/games/schema";
-import type { ProfilePreset } from "@/lib/profiles/theme";
+import type { ProfileBackground, ProfilePreset } from "@/lib/profiles/theme";
 
 /**
  * Theme tokens — see docs/themes.md. Components only use these CSS variables
@@ -247,9 +247,12 @@ export const PROFILE_TOKEN_NAMES = [
   /** Big numbers (totals, game box percentages). */
   "font-number",
   "avatar-radius",
-  /** The page background pattern (none, or a CSS gradient of our own) and its tile size. */
+  /** The page background pattern (none, or a CSS gradient of our own), its tile size and offset. */
   "pattern-image",
   "pattern-size",
+  "pattern-position",
+  /** The colour every pattern is drawn in: the preset's own, faint (docs/design/profile.html, `--pattern`). */
+  "pattern-color",
   /** The three totals under the header. */
   "total-bg",
   "total-text",
@@ -279,6 +282,8 @@ const DEFAULT_PROFILE_TOKENS: Record<(typeof PROFILE_TOKEN_NAMES)[number], strin
   "avatar-radius": "9999px",
   "pattern-image": "none",
   "pattern-size": "auto",
+  "pattern-position": "0 0",
+  "pattern-color": "rgba(255, 255, 255, 0.05)",
   "total-bg": "var(--surface-2)",
   "total-text": "var(--muted)",
   "band-rule": "var(--panel-border) solid var(--border)",
@@ -336,7 +341,8 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
     "title-shadow": "2px 2px 0 #FFFFFF",
     "avatar-radius": "16px",
     // The preset's own background: the save file's dots.
-    "pattern-image": "radial-gradient(rgba(232, 170, 40, 0.22) 1.6px, transparent 1.8px)",
+    "pattern-color": "rgba(232, 170, 40, 0.22)",
+    "pattern-image": "radial-gradient(var(--pattern-color) 1.6px, transparent 1.8px)",
     "pattern-size": "14px 14px",
     "total-bg": "#FAD27A",
     "total-text": "#1B1F4A",
@@ -358,6 +364,7 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
     "display-weight": "900",
     band: "radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.25) 0 7px, transparent 8px), radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.2) 0 10px, transparent 11px), radial-gradient(circle at 45% 80%, rgba(255, 255, 255, 0.18) 0 5px, transparent 6px), #2E9A3C",
     "band-rule": "6px solid #E5202E",
+    "pattern-color": "rgba(31, 127, 45, 0.08)",
   },
   stellar: {
     // Coral on plum-black, as on the Stellar Blade checklist.
@@ -365,6 +372,7 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
     ...DEFAULT_PROFILE_TOKENS,
     ...gamePalette("stellar-blade"),
     band: "linear-gradient(120deg, #3A1A22, #1A1519 65%)",
+    "pattern-color": "rgba(255, 138, 128, 0.06)",
   },
   souls: {
     // Gold leaf on black: Cinzel titles, Garamond text a size up, an ornament under the name.
@@ -374,6 +382,7 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
     "avatar-radius": "3px",
     band: "radial-gradient(ellipse at 50% 120%, #4A3A1E, #15130F 70%)",
     "body-size": "17px",
+    "pattern-color": "rgba(201, 162, 90, 0.06)",
   },
   square: {
     // Mako green on blue-black, a grid in the band and the header.
@@ -384,17 +393,50 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
     "avatar-radius": "8px",
     band: `${MAKO_GRID(0.12, 22)}, linear-gradient(135deg, #0F2A26, #121A22 70%)`,
     "header-image": MAKO_GRID(0.07, 16),
+    "pattern-color": "rgba(79, 224, 176, 0.07)",
+  },
+};
+
+/**
+ * Background patterns a player can pick (#29; docs/design/profile.html,
+ * `[data-bg]`). CSS gradients only, no images, always in the preset's
+ * `--pattern-color`, so every pattern suits every preset. "preset" (the
+ * preset's own: dots for SMW, plain for the rest) isn't here: it's the
+ * preset's own tokens.
+ */
+export const PROFILE_PATTERNS: Record<Exclude<ProfileBackground, "preset">, { image: string; size: string; position: string }> = {
+  plain: { image: "none", size: "auto", position: "0 0" },
+  dots: { image: "radial-gradient(var(--pattern-color) 1.6px, transparent 1.8px)", size: "14px 14px", position: "0 0" },
+  grid: {
+    image: "linear-gradient(var(--pattern-color) 1px, transparent 1px), linear-gradient(90deg, var(--pattern-color) 1px, transparent 1px)",
+    size: "28px 28px",
+    position: "0 0",
+  },
+  stripes: { image: "repeating-linear-gradient(135deg, var(--pattern-color) 0 10px, transparent 10px 22px)", size: "auto", position: "0 0" },
+  stars: {
+    image: "radial-gradient(var(--pattern-color) 1.2px, transparent 1.5px), radial-gradient(var(--pattern-color) 2px, transparent 2.4px)",
+    size: "37px 41px, 83px 71px",
+    position: "0 0, 19px 23px",
   },
 };
 
 /**
  * The tokens for a profile look: the preset's, with the player's accent (#28)
- * if they chose one. The accent must already have passed `accentProblem`
- * (`lib/profiles/theme.ts`); `onAccent` is the text colour on it.
+ * and background pattern (#29) if they chose them. The accent must already
+ * have passed `accentProblem` (`lib/profiles/theme.ts`); `onAccent` is the
+ * text colour on it.
  */
-export function profileTokens(preset: ProfilePreset, accent?: { color: string; onAccent: string }): Record<string, string> {
-  const tokens = PROFILE_PRESET_TOKENS[preset];
-  return accent ? { ...tokens, accent: accent.color, "on-accent": accent.onAccent } : tokens;
+export function profileTokens(
+  preset: ProfilePreset,
+  { accent, background = "preset" }: { accent?: { color: string; onAccent: string }; background?: ProfileBackground } = {},
+): Record<string, string> {
+  const tokens = { ...PROFILE_PRESET_TOKENS[preset] };
+  if (accent) Object.assign(tokens, { accent: accent.color, "on-accent": accent.onAccent });
+  if (background !== "preset") {
+    const pattern = PROFILE_PATTERNS[background];
+    Object.assign(tokens, { "pattern-image": pattern.image, "pattern-size": pattern.size, "pattern-position": pattern.position });
+  }
+  return tokens;
 }
 
 /** The crown on a game box at 100%. */

@@ -3,7 +3,7 @@
 > This file is read by Claude Code at the start of every session.
 > Update it after every meaningful change. Don't trust memory — trust this file.
 
-**Last updated:** 2026-12-07 (phase 0.5 step 5: #25–#27 merged, #28 in progress)
+**Last updated:** 2026-12-07 (phase 0.5 step 5: #25–#28 merged, #29 in progress)
 **Owner:** Jan
 **Status:** Phase 0.4 done (#20). Phase 0.5 (public profiles): step 1 mockup (#21), step 2 profile page (#22), step 3 settings (#23) and step 4 achievements + showcase (#24) merged; step 5 (profile themes) ticketed as #25–#31. Discord sign-in deferred (see Current build state)
 
@@ -314,7 +314,9 @@ _Update this section after every meaningful session._
 
 **Next session goal:** phase 0.5 step 5, profile themes: start with #25 (preset tracer, unblocked), then the frontier (#26 and #27 in parallel; #28–#31 after #27, #28 also after #26). Optionally re-run `/impeccable critique` on the Elden Ring boss row and the Stellar Blade page to compare with the 2026-12-02 scores (27/40 and 25/40).
 
-**In flight:** #28 (accent colour) on `feature/profile-accent`: `theme.accentColor` (`#RRGGBB`), refused under 3:1 against the preset's `surface` (`accentProblem`; the accent only colours shapes on a profile), never adjusted: form, server action and reading all check; `on-accent` black or white (`onAccentFor`); colour picker + hex field + "Use the look's own" in `ProfileLookEditor`; `ProfileThemeStyle` now takes the theme. Next: #29–#31.
+**In flight:** #29 (background pattern) on `feature/profile-background`: `theme.background` (`PROFILE_BACKGROUNDS`; look's own not stored), `PROFILE_PATTERNS` (CSS gradients in the preset's new `pattern-color` token, plus `pattern-position`), background tiles in `ProfileLookEditor`; `profileTokens(preset, { accent, background })`. Next: #30, #31.
+
+**Shipped in #37 (#28, merged 2026-12-07):** accent colour: `theme.accentColor` (`#RRGGBB`), refused under 3:1 against the preset's `surface` (`accentProblem`), never adjusted; checked by the form, `saveProfileLook` and on read; `on-accent` black or white (`onAccentFor`).
 
 **Shipped in #36 (#27, merged 2026-12-07):** live preview in settings: `components/profile/ProfileBody.tsx` (shared by `/u/[ign]` and the preview), `LivePreview` (tokens as inline custom properties via `tokensToStyle`, never `:root`; `data-preset` + `data-tone`; `inert` + `aria-hidden`; zoomed out), `MyProfile.createdAt`.
 

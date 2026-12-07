@@ -105,7 +105,7 @@ async function Settings() {
         photoUrl={profile.avatarUrl ?? user.providerAvatarUrl}
         ignLockedUntil={ignLockedUntil ? formatChangeDate(ignLockedUntil) : null}
       />
-      <ProfileLookEditor initial={{ preset: profile.theme.preset, accentColor: profile.theme.accentColor ?? null }} ign={profile.ign} preview={preview} />
+      <ProfileLookEditor initial={{ preset: profile.theme.preset, accentColor: profile.theme.accentColor ?? null, background: profile.theme.background }} ign={profile.ign} preview={preview} />
       <ShowcaseEditor
         items={items}
         initial={initialShowcase}
