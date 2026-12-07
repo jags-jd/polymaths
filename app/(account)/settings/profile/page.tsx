@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { ProfileBody } from "@/components/profile/ProfileBody";
 import { ProfileLookEditor } from "@/components/settings/ProfileLookEditor";
 import { ProfileSettingsForm } from "@/components/settings/ProfileSettingsForm";
 import { ShowcaseEditor, type EditorItem } from "@/components/settings/ShowcaseEditor";
@@ -12,7 +13,9 @@ import { defaultShowcase } from "@/lib/games/achievements";
 import { listGames } from "@/lib/games/load";
 import { formatChangeDate, nextIgnChangeAt } from "@/lib/profiles/ign-change";
 import { getShowcaseRows } from "@/lib/profiles/queries";
-import { earnedForShowcase, progressBySlug, resolveShowcase } from "@/lib/profiles/showcase";
+import { earnedForShowcase, progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
+import { summarizeGames } from "@/lib/games/my-games";
+import { profileGameOrder, profileTotals } from "@/lib/profiles/summary";
 import { getPlayerProgressRows } from "@/lib/progress/queries";
 
 export const metadata: Metadata = { title: "Settings · Polymaths", robots: { index: false } };
@@ -22,8 +25,8 @@ export const metadata: Metadata = { title: "Settings · Polymaths", robots: { in
  * docs/decisions/2026-12-03-public-profiles-scope.md. Phase 0.5, step 3:
  * display name, IGN (once per 30 days), bio, and the photo option. Step 4:
  * the showcase (its own panel and save). Step 5: the profile's look (its own
- * panel and save); the live preview, accent, background, font and section
- * order join it (#27–#31).
+ * panel and save) with a live preview of the profile (#27); accent,
+ * background, font and section order join it (#28–#31).
  * Always in the profile's default look, whatever preset the player chose.
  */
 export default function ProfileSettingsPage() {
@@ -66,6 +69,28 @@ async function Settings() {
   };
   const chosen = showcaseRows.length > 0;
 
+  // The live preview: the profile as visitors see it now (saved name, bio and
+  // showcase), drawn by the same component as /u/[ign].
+  const { started } = summarizeGames(games, rows);
+  const startedGames = profileGameOrder(started);
+  const previewCards = showcaseCards(
+    resolveShowcase(
+      startedGames.map((g) => g.game),
+      progress,
+      showcaseRows,
+    ),
+    { isOwner: false, progressBySlug: new Map() },
+  );
+  const preview = (
+    <ProfileBody
+      profile={{ ign: profile.ign, displayName: profile.displayName, bio: profile.bio, avatarUrl: profile.shownAvatarUrl, createdAt: profile.createdAt }}
+      totals={profileTotals(started)}
+      games={startedGames}
+      cards={previewCards}
+      isOwner={false}
+    />
+  );
+
   return (
     <main className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 pt-6 pb-12 sm:gap-5 sm:pt-8">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -80,7 +105,7 @@ async function Settings() {
         photoUrl={profile.avatarUrl ?? user.providerAvatarUrl}
         ignLockedUntil={ignLockedUntil ? formatChangeDate(ignLockedUntil) : null}
       />
-      <ProfileLookEditor initial={{ preset: profile.theme.preset }} ign={profile.ign} />
+      <ProfileLookEditor initial={{ preset: profile.theme.preset }} ign={profile.ign} preview={preview} />
       <ShowcaseEditor
         items={items}
         initial={initialShowcase}

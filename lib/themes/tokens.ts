@@ -466,6 +466,14 @@ export function gameTokens(game: Pick<Game, "theme" | "accent" | "skin"> & { slu
   return tokens;
 }
 
+/**
+ * The same tokens as inline custom properties, to scope a look to one element
+ * (the live preview in settings) instead of the whole document.
+ */
+export function tokensToStyle(tokens: Record<string, string>): Record<`--${string}`, string> {
+  return Object.fromEntries(Object.entries(tokens).map(([name, value]) => [`--${name}`, value]));
+}
+
 /** `:root { --bg: …; … }` for a token set. Values are our own constants. */
 export function tokensToCss(tokens: Record<string, string>): string {
   const body = Object.entries(tokens)

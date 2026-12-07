@@ -15,6 +15,7 @@ import {
   TIER_COLORS,
   TIER_INK,
   tokensToCss,
+  tokensToStyle,
 } from "@/lib/themes/tokens";
 import { games } from "@/data/games/registry";
 
@@ -166,5 +167,15 @@ describe("mixHex", () => {
   it("mixes like color-mix in srgb", () => {
     expect(mixHex("#FFFFFF", "#000000", 0.5)).toBe("#808080");
     expect(mixHex("#D3202A", "#2A0E10", 1)).toBe("#D3202A");
+  });
+});
+
+describe("tokensToStyle (the live preview's scoped tokens)", () => {
+  it("turns every token into a custom property, values unchanged", () => {
+    const tokens = profileTokens("smw");
+    const style = tokensToStyle(tokens);
+    expect(Object.keys(style)).toHaveLength(Object.keys(tokens).length);
+    expect(style["--header-bg"]).toBe(tokens["header-bg"]);
+    expect(Object.keys(style).every((k) => k.startsWith("--"))).toBe(true);
   });
 });
