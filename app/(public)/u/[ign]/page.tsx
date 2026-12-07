@@ -6,7 +6,7 @@ import { GameBoxes } from "@/components/profile/GameBoxes";
 import { Panel } from "@/components/profile/Panel";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { Showcase } from "@/components/profile/Showcase";
-import { ThemeStyle } from "@/components/themes/ThemeStyle";
+import { ProfileThemeStyle, ThemeStyle } from "@/components/themes/ThemeStyle";
 import { getSessionUser } from "@/lib/auth/session";
 import { listGames } from "@/lib/games/load";
 import { summarizeGames } from "@/lib/games/my-games";
@@ -18,9 +18,10 @@ import { getPlayerProgressRows } from "@/lib/progress/queries";
 /**
  * Public profile — docs/spec.md ("Profile") and
  * docs/decisions/2026-12-03-public-profiles-scope.md, built to
- * docs/design/profile.html in its default look: header, showcase (step 4,
- * docs/decisions/2026-12-03-profile-achievements.md), games and about.
- * Profile themes (step 5) replace the default look; social pieces are phase 0.6.
+ * docs/design/profile.html: header, showcase (step 4,
+ * docs/decisions/2026-12-03-profile-achievements.md), games and about, in the
+ * player's profile preset (step 5; `lib/profiles/theme.ts`). Social pieces are
+ * phase 0.6.
  *
  * Everything depends on the IGN, read at request time, so the page streams
  * behind <Suspense> (Cache Components).
@@ -39,8 +40,9 @@ export async function generateMetadata({ params }: PageProps<"/u/[ign]">): Promi
 export default function ProfilePage({ params }: PageProps<"/u/[ign]">) {
   return (
     <>
+      {/* The default look while the profile loads (and for unknown IGNs); the player's preset follows. */}
       <ThemeStyle game={{ theme: "default" }} />
-      <div className="flex-1 bg-(--bg) font-(family-name:--font-body) text-(--text)">
+      <div className="flex-1 bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) font-(family-name:--font-body) text-(--text)">
         <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
           <Profile params={params} />
         </Suspense>
@@ -70,6 +72,8 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
   );
 
   return (
+    <div data-preset={profile.theme.preset} className="contents">
+    <ProfileThemeStyle preset={profile.theme.preset} />
     <main className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-4 pb-12 sm:gap-5 sm:pt-5">
       <ProfileHeader profile={profile} totals={profileTotals(started)} isOwner={isOwner} />
       <Panel id="profile-showcase" title="Showcase" count={cards.length > 0 ? `${cards.length} ${cards.length === 1 ? "achievement" : "achievements"}` : undefined}>
@@ -94,5 +98,6 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
         <p className={profile.bio ? "mt-3 mb-0 text-sm text-(--muted)" : "m-0 text-sm text-(--muted)"}>{playingSince(profile.createdAt)}</p>
       </Panel>
     </main>
+    </div>
   );
 }

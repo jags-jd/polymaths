@@ -178,6 +178,18 @@ Stellar Blade, Elden Ring and FF7 use image tiles for bosses/costumes (official 
 
 ---
 
+## Profile presets (phase 0.5 step 5)
+
+A player's public profile (`/u/[ign]`) is drawn in one of the site's looks, chosen in `/settings/profile` ("Look"). Reference: `docs/design/profile.html` (its preset switcher).
+
+- **Stored** in `profiles.theme` (jsonb) as structured options, read through `lib/profiles/theme.ts`: reading never fails (anything unknown reads as the default), saving is strict and keeps keys it doesn't know. Presets so far: `default`, `smw` (#25); Yoshi, Stellar Blade, Elden Ring and FF7R follow (#26).
+- **Tokens:** `PROFILE_PRESET_TOKENS` in `lib/themes/tokens.ts` = the theme's tokens plus the profile-only ones in `PROFILE_TOKEN_NAMES` (band, panel head colours and rule, panel border width, title shadow, `display-size` and `display-weight`, `font-number`, avatar radius, page pattern, totals). `<ProfileThemeStyle>` applies them to the whole document, so the site header follows on the profile. Every preset is contrast-tested (`tests/unit/lib/themes/tokens.test.ts`).
+- **Display lettering** scales by `--display-size` and uses `--display-weight` (`DISPLAY` in `components/profile/Panel.tsx`): Press Start 2P is 0.62× and weight 400, never faked bold. The site wordmark uses them too; game pages don't set them, so it stays 17px / 800 there.
+- **More than a token:** the profile page sets `data-preset`; components use `in-data-[preset=smw]:` for SMW's chunky brown frames, gold panel heads and tier discs (light tier colours are too faint as lines on cream).
+- **Settings** stays in the default look whatever the preset; the live preview is #27.
+
+---
+
 ## Sizing and spacing rules
 
 - Touch targets: aim for 44px; the SMW skin uses narrower coin buttons (~26–46px wide, ≥52px tall) by design to keep coins tight.

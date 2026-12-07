@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import type { ShowcaseRow } from "@/lib/profiles/showcase";
+import { parseProfileTheme, type ProfileTheme } from "@/lib/profiles/theme";
 import { IGN_MAX, IGN_MIN, IGN_PATTERN } from "@/lib/safety/profile-fields";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,6 +17,8 @@ export type PublicProfile = {
   avatarUrl: string | null;
   /** ISO timestamp of onboarding, for "Playing since". */
   createdAt: string;
+  /** The profile's look (preset, …), already checked: unknown values read as the default. */
+  theme: ProfileTheme;
 };
 
 /**
@@ -29,7 +32,7 @@ export const getProfileByIgn = cache(async (ign: string): Promise<PublicProfile 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, ign, display_name, bio, avatar_url, use_initials, created_at")
+    .select("id, ign, display_name, bio, avatar_url, use_initials, created_at, theme")
     .eq("ign", ign)
     .maybeSingle();
   if (error) throw new Error(`Could not load profile: ${error.message}`);
@@ -42,6 +45,7 @@ export const getProfileByIgn = cache(async (ign: string): Promise<PublicProfile 
     // "Use initials instead of my photo" always wins (scope decision).
     avatarUrl: data.use_initials ? null : data.avatar_url,
     createdAt: data.created_at,
+    theme: parseProfileTheme(data.theme),
   };
 });
 

@@ -21,7 +21,7 @@ export function GameBoxes({ ign, ownerName, games }: { ign: string; ownerName: s
             <Link
               href={`/u/${ign}/games/${game.slug}`}
               aria-label={`${game.title}, ${progress.percent}%${complete ? ", complete" : ""}. View ${ownerName}'s checklist`}
-              className="relative isolate flex aspect-3/4 flex-col justify-between overflow-hidden rounded-[calc(var(--radius-card)*0.75)] border border-(--border) p-3.5 text-white no-underline outline-offset-2 hover:outline-3 hover:outline-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)"
+              className="relative isolate flex aspect-3/4 flex-col justify-between overflow-hidden rounded-[calc(var(--radius-card)*0.75)] border border-(--border) p-3.5 in-data-[preset=smw]:border-3 text-white no-underline outline-offset-2 hover:outline-3 hover:outline-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)"
               style={{ background: box.empty }}
             >
               <span
@@ -44,7 +44,7 @@ export function GameBoxes({ ign, ownerName, games }: { ign: string; ownerName: s
                 {game.title}
               </span>
               <span>
-                <span className="block font-(family-name:--font-display) text-[34px] leading-none font-bold tabular-nums [text-shadow:0_2px_6px_#0008] sm:text-[44px]">
+                <span className="block font-(family-name:--font-number) text-[34px] leading-none font-bold tabular-nums [text-shadow:0_2px_6px_#0008] sm:text-[44px] in-data-[preset=smw]:text-lg in-data-[preset=smw]:leading-[1.2] in-data-[preset=smw]:font-normal sm:in-data-[preset=smw]:text-[22px]">
                   {progress.percent}%
                 </span>
                 <span className="mt-1.5 block text-[13px] tabular-nums [text-shadow:0_1px_2px_#0009]">

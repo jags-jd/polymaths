@@ -1,15 +1,17 @@
 import Link from "next/link";
 
-import { PANEL } from "@/components/profile/Panel";
+import { DISPLAY, PANEL } from "@/components/profile/Panel";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import type { PublicProfile } from "@/lib/profiles/queries";
 import type { ProfileTotals } from "@/lib/profiles/summary";
-import { PROFILE_BAND } from "@/lib/themes/tokens";
+import { cn } from "@/lib/utils";
 
 /**
  * The profile's hero (docs/design/profile.html, `.hero`): a band, the avatar
  * overlapping it, display name and IGN, and three totals. No follower counts
  * or Follow button until phase 0.6. The owner gets "Edit profile".
+ * Styled by the profile preset's tokens; Super Mario World adds chunky brown
+ * frames (`[data-preset="smw"]`).
  */
 export function ProfileHeader({ profile, totals, isOwner = false }: { profile: PublicProfile; totals: ProfileTotals; isOwner?: boolean }) {
   const items = [
@@ -19,16 +21,19 @@ export function ProfileHeader({ profile, totals, isOwner = false }: { profile: P
   ];
   return (
     <section aria-labelledby="profile-name" className={PANEL}>
-      <div className="h-21 border-b border-(--border) sm:h-28" style={{ background: PROFILE_BAND }} />
+      <div className="h-21 border-b-(length:--panel-border,1px) border-(--border) [background:var(--band)] sm:h-28" />
       <div className="px-4 pb-4 sm:grid sm:grid-cols-[auto_1fr_auto] sm:items-end sm:gap-x-5 sm:px-5 sm:pb-5">
         <ProfileAvatar
           name={profile.displayName}
           url={profile.avatarUrl}
-          className="-mt-10.5 size-21 border-4 border-(--surface) shadow-[0_0_0_1px_var(--border)] sm:-mt-13 sm:size-26"
-          textClassName="text-[32px] sm:text-[40px]"
+          className={cn(
+            "-mt-10.5 size-21 rounded-(--avatar-radius,9999px) border-4 border-(--surface) shadow-[0_0_0_1px_var(--border)] sm:-mt-13 sm:size-26",
+            "in-data-[preset=smw]:border-3 in-data-[preset=smw]:border-(--border) in-data-[preset=smw]:shadow-[0_4px_0_var(--border)]",
+          )}
+          textClassName="text-[32px] sm:text-[40px] in-data-[preset=smw]:text-[22px] sm:in-data-[preset=smw]:text-[28px]"
         />
         <div className="min-w-0 pt-1 sm:pt-3">
-          <h1 id="profile-name" className="m-0 font-(family-name:--font-display) text-[26px] leading-[1.2] font-bold tracking-[0.01em] wrap-anywhere sm:text-[32px]">
+          <h1 id="profile-name" className={cn("m-0 text-[calc(26px*var(--display-size,1))] leading-[1.2] tracking-[0.01em] wrap-anywhere sm:text-[calc(32px*var(--display-size,1))]", DISPLAY)}>
             {profile.displayName}
           </h1>
           <p className="mt-0.5 text-[15px] text-(--muted)">@{profile.ign}</p>
@@ -37,7 +42,7 @@ export function ProfileHeader({ profile, totals, isOwner = false }: { profile: P
           <div className="mt-3 flex items-center gap-2 sm:mt-0">
             <Link
               href="/settings/profile"
-              className="inline-flex h-9 items-center rounded-(--radius-control) border border-(--accent) bg-(--accent) px-4 text-sm font-semibold text-(--on-accent) no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+              className="inline-flex h-9 items-center rounded-(--radius-control) border border-(--accent) bg-(--accent) px-4 text-sm font-semibold text-(--on-accent) no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) in-data-[preset=smw]:border-3 in-data-[preset=smw]:border-(--border) in-data-[preset=smw]:font-bold in-data-[preset=smw]:shadow-[0_3px_0_var(--border)]"
             >
               Edit profile
             </Link>
@@ -45,9 +50,12 @@ export function ProfileHeader({ profile, totals, isOwner = false }: { profile: P
         )}
         <dl className="col-span-full mt-3 flex flex-wrap gap-2 sm:mt-4">
           {items.map((item) => (
-            <div key={item.label} className="flex flex-[1_1_30%] flex-col-reverse rounded-[calc(var(--radius-card)*0.6)] bg-(--surface-2) px-2.5 py-2 sm:flex-[1_1_140px] sm:px-3.5 sm:py-2.5">
-              <dt className="text-[13px] text-(--muted)">{item.label}</dt>
-              <dd className="m-0 font-(family-name:--font-display) text-lg leading-[1.2] font-bold tabular-nums sm:text-[22px]">
+            <div
+              key={item.label}
+              className="flex flex-[1_1_30%] flex-col-reverse rounded-[calc(var(--radius-card)*0.6)] bg-(--total-bg,var(--surface-2)) px-2.5 py-2 sm:flex-[1_1_140px] sm:px-3.5 sm:py-2.5 in-data-[preset=smw]:rounded-[10px] in-data-[preset=smw]:border-3 in-data-[preset=smw]:border-(--border)"
+            >
+              <dt className="text-[13px] text-(--total-text,var(--muted))">{item.label}</dt>
+              <dd className="m-0 font-(family-name:--font-number) text-lg leading-[1.2] font-bold tabular-nums sm:text-[22px] in-data-[preset=smw]:text-[11px] in-data-[preset=smw]:leading-[1.6] in-data-[preset=smw]:font-normal sm:in-data-[preset=smw]:text-sm">
                 {item.n.toLocaleString("en-US")}
               </dd>
             </div>

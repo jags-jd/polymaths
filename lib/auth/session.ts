@@ -3,6 +3,7 @@ import "server-only";
 import { connection } from "next/server";
 import { cache } from "react";
 
+import { parseProfileTheme, type ProfileTheme } from "@/lib/profiles/theme";
 import { createClient } from "@/lib/supabase/server";
 
 /** The narrow view of the signed-in user that pages need. */
@@ -27,6 +28,8 @@ export type MyProfile = {
   shownAvatarUrl: string | null;
   /** ISO timestamp of the last IGN change, or null if never changed. */
   ignChangedAt: string | null;
+  /** The profile's look, already checked (unknown values read as the default). */
+  theme: ProfileTheme;
 };
 
 function stringClaim(value: unknown): string | null {
@@ -62,7 +65,7 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, ign, display_name, bio, avatar_url, use_initials, ign_changed_at")
+    .select("id, ign, display_name, bio, avatar_url, use_initials, ign_changed_at, theme")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -77,5 +80,6 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
     useInitials: data.use_initials,
     shownAvatarUrl: data.use_initials ? null : data.avatar_url,
     ignChangedAt: data.ign_changed_at,
+    theme: parseProfileTheme(data.theme),
   };
 });

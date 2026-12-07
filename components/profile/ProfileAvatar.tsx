@@ -23,8 +23,9 @@ export function ProfileAvatar({
   return (
     <Avatar className={cn("after:hidden", className)}>
       {/* Google photos refuse requests that carry our page as the referrer. */}
-      {url && <AvatarImage src={url} alt="" referrerPolicy="no-referrer" />}
-      <AvatarFallback className={cn("bg-(--accent) font-(family-name:--font-display) font-bold text-(--on-accent)", textClassName)}>
+      {/* Photo and initials take the frame's corners (round, or a preset's square). */}
+      {url && <AvatarImage src={url} alt="" referrerPolicy="no-referrer" className="rounded-[inherit]" />}
+      <AvatarFallback className={cn("rounded-[inherit] bg-(--accent) font-(family-name:--font-display) [font-weight:var(--display-weight,700)] text-(--on-accent)", textClassName)}>
         {initials(name)}
       </AvatarFallback>
     </Avatar>

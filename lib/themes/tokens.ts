@@ -1,4 +1,5 @@
 import type { AchievementTier, Game, SkinName, ThemeName } from "@/lib/games/schema";
+import type { ProfilePreset } from "@/lib/profiles/theme";
 
 /**
  * Theme tokens — see docs/themes.md. Components only use these CSS variables
@@ -184,8 +185,105 @@ export const PROFILE_BOXES: Record<string, ProfileBox> = {
   "final-fantasy-vii-remake-intergrade": { fill: "#1E8A6A", empty: "#0B0F13", font: `var(--font-rajdhani, ${SANS})`, uppercase: true },
 };
 
-/** The profile header's band in the default look (docs/design/profile.html). Profile presets (phase 0.5, step 5) add one per preset. */
-export const PROFILE_BAND = "linear-gradient(135deg, #1B3A35, #16202B 60%)";
+/**
+ * Profile presets (phase 0.5 step 5; docs/design/profile.html, `[data-preset]`):
+ * a player's profile in one of the site's looks. Each is the theme's tokens
+ * plus the profile-only ones below, applied to the whole document like a game
+ * page (so the site header follows). The profile page also sets
+ * `data-preset`, for the few touches that are more than a token (SMW's chunky
+ * borders). Values are our own constants; a player only picks a name.
+ */
+export const PROFILE_TOKEN_NAMES = [
+  /** The hero's band behind the avatar. */
+  "band",
+  /** Section panels: head background, title colour, rule under the head, border width. */
+  "panel-head-bg",
+  "panel-head-text",
+  "panel-head-rule",
+  "panel-border",
+  "title-shadow",
+  /** Display font scale and weight (Press Start 2P is wide and has one weight). */
+  "display-size",
+  "display-weight",
+  /** Big numbers (totals, game box percentages). */
+  "font-number",
+  "avatar-radius",
+  /** The page background pattern (none, or a CSS gradient of our own) and its tile size. */
+  "pattern-image",
+  "pattern-size",
+  /** The three totals under the header. */
+  "total-bg",
+  "total-text",
+] as const;
+
+const SMW_BROWN = "#6B4700";
+const PRESS_START = "var(--font-press-start, monospace)";
+
+const DEFAULT_PROFILE_TOKENS: Record<(typeof PROFILE_TOKEN_NAMES)[number], string> = {
+  band: "linear-gradient(135deg, #1B3A35, #16202B 60%)",
+  "panel-head-bg": "transparent",
+  "panel-head-text": "var(--text)",
+  "panel-head-rule": "transparent",
+  "panel-border": "1px",
+  "title-shadow": "none",
+  "display-size": "1",
+  "display-weight": "700",
+  "font-number": "var(--font-display)",
+  "avatar-radius": "9999px",
+  "pattern-image": "none",
+  "pattern-size": "auto",
+  "total-bg": "var(--surface-2)",
+  "total-text": "var(--muted)",
+};
+
+export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>> = {
+  default: { ...THEMES.default, ...DEFAULT_PROFILE_TOKENS },
+  smw: {
+    // The save file's look (docs/design/profile.html, [data-preset="smw"]),
+    // with SMW's fixed fonts: Press Start 2P for titles and numbers, Pixelify
+    // Sans for the rest (Jan, 2026-12-02).
+    ...THEMES.nintendo,
+    ...DEFAULT_PROFILE_TOKENS,
+    bg: "#FFF1BF",
+    surface: "#FFFBEA",
+    "surface-2": "#FBE3F0",
+    border: SMW_BROWN,
+    text: "#1B1F4A",
+    muted: "#5C4A1C",
+    accent: "#C8221C",
+    "on-accent": "#FFFFFF",
+    "header-bg": "#D3202A",
+    "header-text": "#FFFFFF",
+    "header-stripe": "#1E4FBF",
+    "header-stripe-size": "6px",
+    "radius-card": "16px",
+    "radius-control": "10px",
+    "shadow-card": `0 4px 0 ${SMW_BROWN}`,
+    "font-body": SKIN_TOKENS["smw-save-file"]["font-body"]!,
+    "font-display": PRESS_START,
+    "font-pixel": PRESS_START,
+    "font-number": PRESS_START,
+    "display-size": "0.62",
+    "display-weight": "400",
+    band: "repeating-linear-gradient(90deg, #FAD27A 0 24px, #FBE3F0 24px 48px)",
+    "panel-head-bg": "#F8C030",
+    "panel-head-text": "#1B1F4A",
+    "panel-head-rule": SMW_BROWN,
+    "panel-border": "3px",
+    "title-shadow": "2px 2px 0 #FFFFFF",
+    "avatar-radius": "16px",
+    // The preset's own background: the save file's dots.
+    "pattern-image": "radial-gradient(rgba(232, 170, 40, 0.22) 1.6px, transparent 1.8px)",
+    "pattern-size": "14px 14px",
+    "total-bg": "#FAD27A",
+    "total-text": "#1B1F4A",
+  },
+};
+
+/** The tokens for a profile preset. */
+export function profileTokens(preset: ProfilePreset): Record<string, string> {
+  return PROFILE_PRESET_TOKENS[preset];
+}
 
 /** The crown on a game box at 100%. */
 export const PROFILE_CROWN = "#F0C75E";

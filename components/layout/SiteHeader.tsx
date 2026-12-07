@@ -17,7 +17,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-12 w-full max-w-[1040px] items-center justify-between gap-4 px-4">
         <Link
           href="/"
-          className={`${HEADER_FOCUS} flex items-center gap-2 rounded-md font-[family-name:var(--font-display,var(--font-heading))] text-[17px] font-extrabold tracking-tight`}
+          className={`${HEADER_FOCUS} flex items-center gap-2 rounded-md font-[family-name:var(--font-display,var(--font-heading))] text-[calc(17px*var(--display-size,1))] [font-weight:var(--display-weight,800)] tracking-tight`}
         >
           {/* The mark from the mockups (docs/design/). */}
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
