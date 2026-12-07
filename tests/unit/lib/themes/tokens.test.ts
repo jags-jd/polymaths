@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { PROFILE_BACKGROUNDS, PROFILE_PRESETS } from "@/lib/profiles/theme";
+import { PROFILE_BACKGROUNDS, PROFILE_FONTS, PROFILE_PRESETS } from "@/lib/profiles/theme";
 import {
   contrastRatio,
   GAME_TOKENS,
   gameTokens,
   mixHex,
   PROFILE_BOXES,
+  PROFILE_DISPLAY_FONTS,
   PROFILE_PATTERNS,
   PROFILE_TOKEN_NAMES,
   profileHero,
@@ -210,5 +211,32 @@ describe("background patterns (#29)", () => {
     const before = JSON.stringify(profileTokens("default"));
     profileTokens("default", { background: "stars", accent: { color: "#FF8A80", onAccent: "#000000" } });
     expect(JSON.stringify(profileTokens("default"))).toBe(before);
+  });
+});
+
+describe("display fonts (#30)", () => {
+  it("sets the font with the mockup's size, weight and case, and nothing else", () => {
+    for (const tokens of Object.values(PROFILE_DISPLAY_FONTS)) {
+      expect(Object.keys(tokens).every((k) => ["font-display", "display-weight", "display-size", "display-case", "title-shadow", "initials-scale"].includes(k))).toBe(true);
+    }
+  });
+
+  it("Press Start 2P stays small and at its one weight (never faked bold)", () => {
+    expect(PROFILE_DISPLAY_FONTS.pixel["display-weight"]).toBe("400");
+    expect(Number(PROFILE_DISPLAY_FONTS.pixel["display-size"])).toBeLessThanOrEqual(0.62);
+  });
+
+  it.each(PROFILE_PRESETS)("on %s, a chosen font changes titles only: body text and colours stay the preset's", (preset) => {
+    const own = profileTokens(preset);
+    for (const font of PROFILE_FONTS.filter((f) => f !== "preset")) {
+      const t = profileTokens(preset, { font });
+      expect(t["font-display"]).toBe(PROFILE_DISPLAY_FONTS[font]["font-display"]);
+      expect(t["font-body"]).toBe(own["font-body"]);
+      expect(t.text).toBe(own.text);
+      expect(t.accent).toBe(own.accent);
+      // Numbers keep the preset's own font, whatever the titles use.
+      expect(t["font-number"]).toBe(own["font-number"] === "var(--font-display)" ? own["font-display"] : own["font-number"]);
+    }
+    expect(profileTokens(preset, { font: "preset" })).toEqual(own);
   });
 });

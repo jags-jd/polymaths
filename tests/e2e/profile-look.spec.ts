@@ -180,7 +180,7 @@ test("a background pattern shows in the preview, then behind the profile once sa
   await page.goto("/settings/profile");
   const look = page.getByRole("region", { name: "Look" });
   const preview = look.locator("[data-profile-preview] [data-preset]");
-  await expect(look.getByRole("radio", { name: "Look's own" })).toBeChecked();
+  await expect(look.getByRole("group", { name: "Background" }).getByRole("radio", { name: "Look's own" })).toBeChecked();
   // The default look's own background is plain.
   await expect(preview).toHaveCSS("background-image", "none");
 
@@ -204,6 +204,39 @@ test("a background pattern shows in the preview, then behind the profile once sa
   // Two faint lines in the preset's own pattern colour.
   await expect(profileBackground).toHaveCSS("background-image", /linear-gradient\(rgba\(255, 255, 255, 0\.05\)/);
   await expect(profileBackground).toHaveCSS("background-size", "28px 28px, 28px 28px");
+  await visitor.close();
+});
+
+test("a display font changes the titles, in the preview and then on the profile; body text stays", async ({ page, context, browser }) => {
+  const player = await createOnboardedUser("Font Player");
+  await signInAs(context, player);
+
+  await page.goto("/settings/profile");
+  const look = page.getByRole("region", { name: "Look" });
+  const previewName = look.locator("[data-profile-preview] h1");
+  const fonts = look.getByRole("group", { name: "Display font" });
+  await expect(fonts.getByRole("radio", { name: "Look's own" })).toBeChecked();
+  await expect(previewName).toHaveCSS("font-family", /Space Grotesk/);
+
+  await fonts.getByText("Serif", { exact: true }).click();
+  await expect(fonts.getByRole("radio", { name: "Serif" })).toBeChecked();
+  await expect(previewName).toHaveCSS("font-family", /Cinzel/);
+  await expect(previewName).toHaveCSS("text-transform", "uppercase");
+  // Settings itself keeps its own titles.
+  await expect(look.getByRole("heading", { name: "Look" })).not.toHaveCSS("font-family", /Cinzel/);
+
+  await look.getByRole("button", { name: "Save look" }).click();
+  await expect(look.getByRole("status")).toContainText("Look saved.");
+  const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
+  expect(data?.theme).toEqual({ preset: "default", font: "serif" });
+
+  const visitor = await browser.newPage();
+  await visitor.goto(`/u/${player.ign}`);
+  const name = visitor.getByRole("heading", { level: 1, name: "Font Player" });
+  await expect(name).toHaveCSS("font-family", /Cinzel/);
+  await expect(visitor.getByRole("heading", { level: 2, name: "Showcase" })).toHaveCSS("font-family", /Cinzel/);
+  // Body text keeps the default look's Inter.
+  await expect(visitor.getByText(`@${player.ign}`, { exact: true })).toHaveCSS("font-family", /Inter/);
   await visitor.close();
 });
 
