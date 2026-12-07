@@ -2,14 +2,17 @@ import type { Game } from "@/lib/games/schema";
 import { themeAccent, type ProfileTheme } from "@/lib/profiles/theme";
 import { gameTokens, profileTokens, tokensToCss } from "@/lib/themes/tokens";
 
+import { PageStyle } from "./PageStyle";
+
 /**
  * Applies a game's theme tokens to the whole document (including the site
- * header, which sits outside the page) for as long as the page is mounted.
- * A plain <style> — not hoisted — so it goes away on client navigation.
+ * header, which sits outside the page) only while the page is on screen.
+ * See `PageStyle`: a page you navigated away from stays mounted but hidden,
+ * and its theme must not follow you to the next page.
  * The CSS is built only from our own constants, never from user input.
  */
 export function ThemeStyle({ game }: { game: Pick<Game, "theme" | "accent" | "skin"> }) {
-  return <style>{tokensToCss(gameTokens(game))}</style>;
+  return <PageStyle css={tokensToCss(gameTokens(game))} />;
 }
 
 /**
@@ -18,5 +21,5 @@ export function ThemeStyle({ game }: { game: Pick<Game, "theme" | "accent" | "sk
  * `#RRGGBB` that passed the schema and the contrast check (never raw CSS).
  */
 export function ProfileThemeStyle({ theme }: { theme: Pick<ProfileTheme, "preset" | "accentColor"> & Partial<Pick<ProfileTheme, "background" | "font">> }) {
-  return <style>{tokensToCss(profileTokens(theme.preset, { accent: themeAccent(theme), background: theme.background, font: theme.font }))}</style>;
+  return <PageStyle css={tokensToCss(profileTokens(theme.preset, { accent: themeAccent(theme), background: theme.background, font: theme.font }))} />;
 }
