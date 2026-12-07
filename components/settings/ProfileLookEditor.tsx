@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 
 import { saveProfileLook } from "@/app/(account)/settings/profile/actions";
+import type { ProfileParts } from "@/components/profile/ProfileBody";
 import { Panel } from "@/components/profile/Panel";
+import { SectionOrderList } from "@/components/settings/SectionOrderList";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +21,7 @@ import {
   PROFILE_FONTS,
   type ProfileBackground,
   type ProfileFont,
+  type ProfileSection,
   PROFILE_PRESET_NAMES,
   PROFILE_PRESETS,
   type ProfilePreset,
@@ -31,7 +34,7 @@ const ERROR_TEXT = "text-[#FF8F85]";
 /** As the other settings inputs. */
 const FIELD = "border-(--border) bg-(--surface-2) text-(--text) focus-visible:border-(--accent) focus-visible:ring-(--accent)/35";
 
-type Look = { preset: ProfilePreset; accentColor: string | null; background: ProfileBackground; font: ProfileFont };
+type Look = { preset: ProfilePreset; accentColor: string | null; background: ProfileBackground; font: ProfileFont; sectionOrder: ProfileSection[] };
 
 /** `#RRGGBB` (a missing `#` is added), or null if it isn't a colour yet. */
 function normalizeHex(text: string): string | null {
@@ -48,15 +51,15 @@ function normalizeHex(text: string): string | null {
  * look. The accent colour (#28) is refused, never adjusted, if it fails the
  * chosen preset: the reason shows and Save waits. The background pattern
  * (#29) is drawn in the preset's own pattern colour; the display font (#30)
- * changes titles only. Section order joins this panel later and feeds the
- * same preview.
+ * changes titles only; the sections follow the dragged order (#31).
  */
-export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ign: string; preview: ReactNode }) {
+export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ign: string; preview: ProfileParts }) {
   const [preset, setPreset] = useState(initial.preset);
   // What's in the hex field; empty = the look's own accent.
   const [accentText, setAccentText] = useState(initial.accentColor ?? "");
   const [background, setBackground] = useState(initial.background);
   const [font, setFont] = useState(initial.font);
+  const [sectionOrder, setSectionOrder] = useState(initial.sectionOrder);
   const [seen, setSeen] = useState(initial);
   const [status, setStatus] = useState<{ kind: "saved" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -66,13 +69,15 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
     initial.preset !== seen.preset ||
     initial.accentColor !== seen.accentColor ||
     initial.background !== seen.background ||
-    initial.font !== seen.font
+    initial.font !== seen.font ||
+    initial.sectionOrder.join() !== seen.sectionOrder.join()
   ) {
     setSeen(initial);
     setPreset(initial.preset);
     setAccentText(initial.accentColor ?? "");
     setBackground(initial.background);
     setFont(initial.font);
+    setSectionOrder(initial.sectionOrder);
   }
 
   const custom = accentText.trim() !== "";
@@ -80,7 +85,7 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
   const accentError = custom && !accent ? "Use a colour like #7CE0C3." : accent ? accentProblem(preset, accent) : null;
   // Only an accent that passes reaches the preview.
   const previewAccent = accent && !accentError ? { color: accent, onAccent: onAccentFor(accent) } : undefined;
-  const dirty = preset !== initial.preset || (accent ?? null) !== initial.accentColor || (custom && !accent) || background !== initial.background || font !== initial.font;
+  const dirty = preset !== initial.preset || (accent ?? null) !== initial.accentColor || (custom && !accent) || background !== initial.background || font !== initial.font || sectionOrder.join() !== initial.sectionOrder.join();
 
   const change = (update: () => void) => {
     setStatus(null);
@@ -89,7 +94,7 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
 
   const save = () =>
     startTransition(async () => {
-      const result = await saveProfileLook({ preset, accentColor: accent, background, font });
+      const result = await saveProfileLook({ preset, accentColor: accent, background, font, sectionOrder });
       setStatus(result.ok ? { kind: "saved", text: "Look saved." } : { kind: "error", text: result.error });
     });
 
@@ -178,8 +183,17 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
           </div>
         </fieldset>
 
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className="mb-1 p-0 text-[15px] font-semibold">Section order</legend>
+          <p className="m-0 text-sm text-(--muted)">Under your name, top to bottom. Drag by the handle, or use the arrows.</p>
+          <SectionOrderList order={sectionOrder} onChange={(next) => change(() => setSectionOrder(next))} />
+        </fieldset>
+
         <LivePreview preset={preset} accent={previewAccent} background={background} font={font}>
-          {preview}
+          {preview.header}
+          {sectionOrder.map((section) => (
+            <Fragment key={section}>{preview.sections[section]}</Fragment>
+          ))}
         </LivePreview>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -192,7 +206,7 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
           >
             {pending ? "Saving…" : "Save look"}
           </Button>
-          <p role="status" className={cn("m-0 text-sm", status?.kind === "error" ? ERROR_TEXT : "text-(--muted)")}>
+          <p id="look-status" role="status" className={cn("m-0 text-sm", status?.kind === "error" ? ERROR_TEXT : "text-(--muted)")}>
             {status?.kind === "saved" && !dirty ? (
               <>
                 {status.text}{" "}

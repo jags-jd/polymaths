@@ -11,7 +11,7 @@ import { contrastRatio, PROFILE_PRESET_TOKENS } from "@/lib/themes/tokens";
  * The stored object may be empty, old, or written straight through the API,
  * so reading never fails: anything unknown falls back to the default.
  * Fields: `preset` (#25, #26), `accentColor` (#28), `background` (#29),
- * `font` (#30). Section order slots in beside them; keys this version doesn't know are kept
+ * `font` (#30), `sectionOrder` (#31). Later fields slot in beside them; keys this version doesn't know are kept
  * when saving.
  */
 
@@ -62,6 +62,36 @@ export const PROFILE_FONT_NAMES: Record<ProfileFont, string> = {
   pixel: "Pixel",
 };
 
+/**
+ * The profile's sections, in their default order (docs/spec.md, `sectionOrder`;
+ * docs/design/profile.html): showcase, games, about. Phase 0.6 adds Top 8 and
+ * activity here; saved orders then get them at the end (`normalizeSectionOrder`).
+ */
+export const PROFILE_SECTIONS = ["showcase", "games", "bio"] as const;
+export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
+
+export const PROFILE_SECTION_NAMES: Record<ProfileSection, string> = {
+  showcase: "Showcase",
+  games: "Games",
+  bio: "About",
+};
+
+/**
+ * A usable order from anything: known sections only, each once, then any
+ * missing ones in the default order. Never throws.
+ */
+export function normalizeSectionOrder(value: unknown): ProfileSection[] {
+  const known = new Set<string>(PROFILE_SECTIONS);
+  const order: ProfileSection[] = [];
+  if (Array.isArray(value)) {
+    for (const item of value) if (typeof item === "string" && known.has(item) && !order.includes(item as ProfileSection)) order.push(item as ProfileSection);
+  }
+  for (const section of PROFILE_SECTIONS) if (!order.includes(section)) order.push(section);
+  return order;
+}
+
+const isDefaultOrder = (order: readonly ProfileSection[]) => order.join() === PROFILE_SECTIONS.join();
+
 /** An accent colour: `#RRGGBB`, stored in capitals. */
 export const accentColorSchema = z
   .string()
@@ -107,6 +137,8 @@ export const profileThemeSchema = z.object({
   background: z.enum(PROFILE_BACKGROUNDS).catch("preset"),
   /** Unknown or missing: the preset's own. */
   font: z.enum(PROFILE_FONTS).catch("preset"),
+  /** Always every section once: unknown dropped, duplicates removed, missing appended. */
+  sectionOrder: z.array(z.unknown()).catch([]).transform(normalizeSectionOrder),
 });
 
 export type ProfileTheme = z.infer<typeof profileThemeSchema>;
@@ -116,7 +148,7 @@ export function parseProfileTheme(stored: unknown): ProfileTheme {
   const object = typeof stored === "object" && stored !== null && !Array.isArray(stored) ? stored : {};
   const theme = profileThemeSchema.parse(object);
   if (theme.accentColor === undefined || accentProblem(theme.preset, theme.accentColor) === null) return theme;
-  return { preset: theme.preset, background: theme.background, font: theme.font };
+  return { preset: theme.preset, background: theme.background, font: theme.font, sectionOrder: theme.sectionOrder };
 }
 
 /**
@@ -131,6 +163,8 @@ export const profileLookInputSchema = z
     accentColor: accentColorSchema.nullable().optional(),
     background: z.enum(PROFILE_BACKGROUNDS).optional(),
     font: z.enum(PROFILE_FONTS).optional(),
+    /** Known sections only; duplicates removed and missing ones appended. */
+    sectionOrder: z.array(z.enum(PROFILE_SECTIONS)).max(20).transform(normalizeSectionOrder).optional(),
   })
   .superRefine((look, ctx) => {
     const problem = look.accentColor ? accentProblem(look.preset, look.accentColor) : null;
@@ -140,12 +174,13 @@ export const profileLookInputSchema = z
 export type ProfileLookInput = z.input<typeof profileLookInputSchema>;
 
 /** The look settings saves as a whole; anything else in the stored object is kept. */
-const LOOK_KEYS = ["preset", "accentColor", "background", "font"] as const;
+const LOOK_KEYS = ["preset", "accentColor", "background", "font", "sectionOrder"] as const;
 
 /**
  * The object to store: what was stored, with the new look in place of the
  * old. Keys a newer version wrote are kept (a stale tab must not wipe them);
- * a cleared accent and the preset's own background and font aren't stored.
+ * a cleared accent, the preset's own background and font, and the default
+ * section order aren't stored.
  */
 export function mergeProfileTheme(stored: unknown, choice: z.output<typeof profileLookInputSchema>): { [key: string]: unknown } {
   const base = typeof stored === "object" && stored !== null && !Array.isArray(stored) ? { ...(stored as { [key: string]: unknown }) } : {};
@@ -156,6 +191,7 @@ export function mergeProfileTheme(stored: unknown, choice: z.output<typeof profi
     ...(choice.accentColor ? { accentColor: choice.accentColor } : {}),
     ...(choice.background && choice.background !== "preset" ? { background: choice.background } : {}),
     ...(choice.font && choice.font !== "preset" ? { font: choice.font } : {}),
+    ...(choice.sectionOrder && !isDefaultOrder(choice.sectionOrder) ? { sectionOrder: choice.sectionOrder } : {}),
   };
 }
 
