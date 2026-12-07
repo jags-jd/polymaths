@@ -129,14 +129,19 @@
   }
 }
 /*
- * The site header follows the current game's theme. <ThemeStyle> sets these
- * tokens on :root while a game page is shown; elsewhere the fallbacks apply.
+ * The site header is the same clean white bar on every page (Jan, 2026-12-07):
+ * no game or profile colours, stripes or fonts. Game pages still set the
+ * --header-* tokens on :root (cover placeholders use them), so the header
+ * pins its own values here and its children (search, avatar, focus rings)
+ * read these.
  */
 .site-header {
-  /* --header-image: a profile preset's pattern over the colour (FF7 Remake's grid). */
-  background: var(--header-image, none), var(--header-bg, var(--background));
-  color: var(--header-text, var(--foreground));
-  border-bottom: var(--header-stripe-size, 1px) solid var(--header-stripe, var(--border));
+  --header-bg: #ffffff;
+  --header-text: #141414;
+  background: var(--header-bg);
+  color: var(--header-text);
+  border-bottom: 1px solid #e7e5e2;
+  font-family: var(--font-inter), var(--font-sans), system-ui, sans-serif;
 }
 
 /* Themed pages also set the page background and text color. */

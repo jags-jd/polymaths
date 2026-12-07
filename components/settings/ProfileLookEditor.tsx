@@ -5,6 +5,7 @@ import { Fragment, useState, useTransition, type CSSProperties, type ReactNode }
 
 import { saveProfileLook } from "@/app/(account)/settings/profile/actions";
 import type { ProfileParts } from "@/components/profile/ProfileBody";
+import { Logo } from "@/components/layout/Logo";
 import { Panel } from "@/components/profile/Panel";
 import { SectionOrderList } from "@/components/settings/SectionOrderList";
 import { Button } from "@/components/ui/button";
@@ -255,14 +256,10 @@ function LivePreview({
           style={tokensToStyle(profileTokens(preset, { accent, background, font })) as CSSProperties}
           className="bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) bg-(position:--pattern-position) font-(family-name:--font-body) text-(--text) [zoom:0.8] sm:[zoom:0.55]"
         >
-          {/* The site header as it looks on the profile (same .site-header styles, tokens from the preset). */}
+          {/* The site header, as on every page: the same white bar and logo whatever the preset. */}
           <div className="site-header">
-            <div className="mx-auto flex h-12 w-full max-w-[1040px] items-center gap-2 px-4 font-[family-name:var(--font-display,var(--font-heading))] text-[calc(17px*var(--display-size,1))] [font-weight:var(--display-weight,800)] [text-transform:var(--wordmark-case,none)] tracking-tight">
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="3" width="22" height="22" rx="7" />
-                <path d="M9 14.5l3.5 3.5L19.5 10.5" />
-              </svg>
-              Polymaths
+            <div className="mx-auto flex h-12 w-full max-w-[1040px] items-center px-4">
+              <Logo />
             </div>
           </div>
           <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-4 pb-6 text-(length:--body-size) sm:gap-5 sm:pt-5">{children}</div>
