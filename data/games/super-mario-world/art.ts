@@ -2,8 +2,17 @@ import type { ArtManifest } from "@/lib/games/schema";
 
 /**
  * Art manifest — see CLAUDE.md "Art policy". Super Mario World uses our own
- * pixel icons (components/icons/super-mario-world), so no images yet.
+ * pixel icons (components/icons/super-mario-world); the only image is the cover.
  */
-const art: ArtManifest = {};
+const art: ArtManifest = {
+  // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
+  cover: {
+    file: "cover.png",
+    alt: "Super Mario World box art: Mario riding Yoshi",
+    source: "https://en.wikipedia.org/wiki/File:Super_Mario_World_Coverart.png",
+    owner: "Nintendo",
+    license: "official-unlicensed",
+  },
+};
 
 export default art;

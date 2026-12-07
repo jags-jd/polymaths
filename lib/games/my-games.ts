@@ -1,5 +1,5 @@
-import { hasPage } from "@/lib/games/load";
-import { gameProgress, toProgressMap, type Progress, type ProgressRow } from "@/lib/games/progress";
+import { hasPage, resolveItem } from "@/lib/games/load";
+import { gameProgress, sectionProgress, toProgressMap, type Progress, type ProgressRow } from "@/lib/games/progress";
 import type { Game } from "@/lib/games/schema";
 
 /**
@@ -49,4 +49,23 @@ export function summarizeGames(games: readonly Game[], rows: readonly DatedProgr
   }
   started.sort((a, b) => (a.lastPlayed < b.lastPlayed ? 1 : a.lastPlayed > b.lastPlayed ? -1 : 0));
   return { started, others };
+}
+
+export type LastSection = { title: string; progress: Progress };
+
+/**
+ * The section the player last ticked something in, with its progress: the
+ * home Spotlight's "Donut Plains: 60% done". Unticks don't count; neither do
+ * goals (no section). A spoiler section is never named (CLAUDE.md, "Spoilers"),
+ * so it falls back to the newest tick outside one, or null.
+ */
+export function lastTickedSection(game: Game, rows: readonly DatedProgressRow[]): LastSection | null {
+  const gameRows = rows.filter((r) => r.game_slug === game.slug);
+  const ticks = gameRows.filter((r) => r.value > 0).sort((a, b) => (a.updated_at < b.updated_at ? 1 : a.updated_at > b.updated_at ? -1 : 0));
+  for (const row of ticks) {
+    const section = resolveItem(game, row.item_id)?.section;
+    if (!section || section.spoiler) continue;
+    return { title: section.title, progress: sectionProgress(section, toProgressMap(gameRows)) };
+  }
+  return null;
 }

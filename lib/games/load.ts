@@ -1,4 +1,5 @@
-import { games } from "@/data/games/registry";
+import { games, registry } from "@/data/games/registry";
+import { DEFAULT_COVER_CROP, type CoverCrop } from "@/lib/games/cover";
 import { parseItemId } from "@/lib/games/ids";
 import type { Entry, Game, Section, Trackable } from "@/lib/games/schema";
 
@@ -21,6 +22,19 @@ export function hasPage(game: Game): boolean {
 
 export function getGame(slug: string): Game | null {
   return games.find((game) => game.slug === slug) ?? null;
+}
+
+export type Cover = { src: string; alt: string; crop: CoverCrop };
+
+/**
+ * A game's box art (the art manifest's `cover` entry) and how it's cropped
+ * (`cover.json`), or null when it has none and the placeholder shows.
+ */
+export function getCover(game: Pick<Game, "slug">): Cover | null {
+  const entry = registry.find((r) => r.game.slug === game.slug);
+  const art = entry?.art.cover;
+  if (!entry || !art) return null;
+  return { src: `/games/${game.slug}/${art.file}`, alt: art.alt, crop: entry.cover ?? DEFAULT_COVER_CROP };
 }
 
 export type TrackableRef = {

@@ -1,6 +1,7 @@
 import type { z } from "zod";
 
 import { countMatchTotal, findDoneTarget, otherAchievements, reachedEntries, type DoneTarget } from "@/lib/games/achievements";
+import { coverCropSchema } from "@/lib/games/cover";
 import { autoGoalValue } from "@/lib/games/progress";
 import { artManifestSchema, collectIds, gameSchema, type Entry, type Game } from "@/lib/games/schema";
 
@@ -9,7 +10,7 @@ import { artManifestSchema, collectIds, gameSchema, type Entry, type Game } from
  * Pure apart from `fileExists`, so it's unit-testable without touching disk.
  */
 
-export type RegistryInput = readonly { game: unknown; art: unknown }[];
+export type RegistryInput = readonly { game: unknown; art: unknown; cover?: unknown }[];
 
 /** Returns a list of human-readable problems; empty means valid. */
 export function validateRegistry(registry: RegistryInput, fileExists: (publicPath: string) => boolean): string[] {
@@ -76,6 +77,13 @@ export function validateRegistry(registry: RegistryInput, fileExists: (publicPat
     for (const [key, item] of Object.entries(art)) {
       const path = `games/${game.slug}/${item.file}`;
       if (!fileExists(path)) problems.push(`${label} art: "${key}" points to public/${path}, which doesn't exist`);
+    }
+
+    // cover.json (the crop tool's output) only makes sense with a cover to crop.
+    if (raw.cover !== undefined) {
+      const coverResult = coverCropSchema.safeParse(raw.cover);
+      if (!coverResult.success) problems.push(...formatIssues(`${label} cover.json`, coverResult.error));
+      if (!("cover" in art)) problems.push(`${label}: cover.json crops a cover, but art.ts has no "cover" entry`);
     }
   });
 
