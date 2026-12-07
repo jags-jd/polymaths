@@ -387,9 +387,14 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
   },
 };
 
-/** The tokens for a profile preset. */
-export function profileTokens(preset: ProfilePreset): Record<string, string> {
-  return PROFILE_PRESET_TOKENS[preset];
+/**
+ * The tokens for a profile look: the preset's, with the player's accent (#28)
+ * if they chose one. The accent must already have passed `accentProblem`
+ * (`lib/profiles/theme.ts`); `onAccent` is the text colour on it.
+ */
+export function profileTokens(preset: ProfilePreset, accent?: { color: string; onAccent: string }): Record<string, string> {
+  const tokens = PROFILE_PRESET_TOKENS[preset];
+  return accent ? { ...tokens, accent: accent.color, "on-accent": accent.onAccent } : tokens;
 }
 
 /** The crown on a game box at 100%. */

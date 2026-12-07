@@ -1,5 +1,5 @@
 import type { Game } from "@/lib/games/schema";
-import type { ProfilePreset } from "@/lib/profiles/theme";
+import { themeAccent, type ProfileTheme } from "@/lib/profiles/theme";
 import { gameTokens, profileTokens, tokensToCss } from "@/lib/themes/tokens";
 
 /**
@@ -13,9 +13,10 @@ export function ThemeStyle({ game }: { game: Pick<Game, "theme" | "accent" | "sk
 }
 
 /**
- * The same for a player's profile preset. The preset is a name the theme
- * schema already checked; its tokens are our own constants.
+ * The same for a player's profile look. The preset is a name the theme schema
+ * already checked; its tokens are our own constants. The accent, if any, is a
+ * `#RRGGBB` that passed the schema and the contrast check (never raw CSS).
  */
-export function ProfileThemeStyle({ preset }: { preset: ProfilePreset }) {
-  return <style>{tokensToCss(profileTokens(preset))}</style>;
+export function ProfileThemeStyle({ theme }: { theme: Pick<ProfileTheme, "preset" | "accentColor"> }) {
+  return <style>{tokensToCss(profileTokens(theme.preset, themeAccent(theme)))}</style>;
 }

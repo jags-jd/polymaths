@@ -137,7 +137,11 @@ export async function saveProfileLook(choice: unknown): Promise<LookSaveResult> 
   if (!user) redirect("/login?next=/settings/profile");
 
   const parsed = profileLookInputSchema.safeParse(choice);
-  if (!parsed.success) return { ok: false, error: "That look isn't available. Pick one of the presets." };
+  if (!parsed.success) {
+    // A refused accent says why (it names the colour and the ratio); anything else is a bad request.
+    const accentIssue = parsed.error.issues.find((issue) => issue.code === "custom");
+    return { ok: false, error: accentIssue?.message ?? "That look isn't available. Pick one of the presets." };
+  }
 
   const supabase = await createClient();
   const { data: current, error: readError } = await supabase.from("profiles").select("theme").eq("id", user.id).maybeSingle();

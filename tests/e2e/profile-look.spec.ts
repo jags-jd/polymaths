@@ -128,6 +128,51 @@ test("the live preview follows the choice before Save; the profile changes only 
   await expect(preview).toHaveAttribute("data-preset", "smw");
 });
 
+test("an accent that fails contrast is refused, never adjusted; one that passes is saved", async ({ page, context }) => {
+  const player = await createOnboardedUser("Accent Player");
+  await signInAs(context, player);
+
+  await page.goto("/settings/profile");
+  const look = page.getByRole("region", { name: "Look" });
+  const hex = look.getByLabel("Hex");
+  const save = look.getByRole("button", { name: "Save look" });
+  const preview = look.locator("[data-profile-preview] [data-preset]");
+  const previewAvatar = preview.locator("[data-slot=avatar-fallback]");
+
+  // Too dark on the default look's cards: refused with the reason, Save waits, the preview keeps the look's own.
+  await hex.fill("#1F2A30");
+  await expect(look.getByText(/#1F2A30 is too faint on the Default look \(\d\.\d:1 against its cards; it needs 3:1\)/)).toBeVisible();
+  await expect(hex).toHaveAttribute("aria-invalid", "true");
+  await expect(save).toBeDisabled();
+  await expect(previewAvatar).toHaveCSS("background-color", "rgb(124, 224, 195)");
+
+  // Coral passes: the preview takes it at once, text on it stays dark.
+  await hex.fill("#FF8A80");
+  await expect(look.getByText("against the Default cards")).toBeVisible();
+  await expect(previewAvatar).toHaveCSS("background-color", "rgb(255, 138, 128)");
+  await expect(previewAvatar).toHaveCSS("color", "rgb(0, 0, 0)");
+  await save.click();
+  await expect(look.getByRole("status")).toContainText("Look saved.");
+  const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
+  expect(data?.theme).toEqual({ preset: "default", accentColor: "#FF8A80" });
+
+  // The profile shows it (Edit profile is drawn on the accent).
+  await page.goto(`/u/${player.ign}`);
+  await expect(page.getByRole("link", { name: "Edit profile" })).toHaveCSS("background-color", "rgb(255, 138, 128)");
+
+  // Switching to a look the saved accent fails on is refused the same way, until the accent changes.
+  await page.goto("/settings/profile");
+  await look.getByText("Yoshi's Crafted World").click();
+  await expect(look.getByText(/#FF8A80 is too faint on the Yoshi's Crafted World look/)).toBeVisible();
+  await expect(save).toBeDisabled();
+  await look.getByRole("button", { name: "Use the look's own" }).click();
+  await expect(hex).toHaveValue("");
+  await save.click();
+  await expect(look.getByRole("status")).toContainText("Look saved.");
+  const after = await admin.from("profiles").select("theme").eq("id", player.id).single();
+  expect(after.data?.theme).toEqual({ preset: "yoshi" });
+});
+
 test("a stored theme it doesn't know shows the default look instead of failing", async ({ page }) => {
   const player = await createOnboardedUser("Odd Theme");
   // Written straight through the API (the column only requires an object).

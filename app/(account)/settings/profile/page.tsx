@@ -32,7 +32,7 @@ export const metadata: Metadata = { title: "Settings · Polymaths", robots: { in
 export default function ProfileSettingsPage() {
   return (
     <>
-      <ProfileThemeStyle preset="default" />
+      <ProfileThemeStyle theme={{ preset: "default" }} />
       <div className="flex-1 bg-(--bg) font-(family-name:--font-body) text-(--text)">
         <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
           <Settings />
@@ -105,7 +105,7 @@ async function Settings() {
         photoUrl={profile.avatarUrl ?? user.providerAvatarUrl}
         ignLockedUntil={ignLockedUntil ? formatChangeDate(ignLockedUntil) : null}
       />
-      <ProfileLookEditor initial={{ preset: profile.theme.preset }} ign={profile.ign} preview={preview} />
+      <ProfileLookEditor initial={{ preset: profile.theme.preset, accentColor: profile.theme.accentColor ?? null }} ign={profile.ign} preview={preview} />
       <ShowcaseEditor
         items={items}
         initial={initialShowcase}

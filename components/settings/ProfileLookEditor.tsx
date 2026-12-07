@@ -6,37 +6,73 @@ import { useState, useTransition, type CSSProperties, type ReactNode } from "rea
 import { saveProfileLook } from "@/app/(account)/settings/profile/actions";
 import { Panel } from "@/components/profile/Panel";
 import { Button } from "@/components/ui/button";
-import { LIGHT_PRESETS, PROFILE_PRESET_NAMES, PROFILE_PRESETS, type ProfilePreset } from "@/lib/profiles/theme";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  accentContrast,
+  accentProblem,
+  LIGHT_PRESETS,
+  onAccentFor,
+  PROFILE_PRESET_NAMES,
+  PROFILE_PRESETS,
+  type ProfilePreset,
+} from "@/lib/profiles/theme";
 import { profileTokens, tokensToStyle } from "@/lib/themes/tokens";
 import { cn } from "@/lib/utils";
 
 /** shadcn's destructive red is too dark on the default surface; this passes 4.5:1 (as in the other settings panels). */
 const ERROR_TEXT = "text-[#FF8F85]";
+/** As the other settings inputs. */
+const FIELD = "border-(--border) bg-(--surface-2) text-(--text) focus-visible:border-(--accent) focus-visible:ring-(--accent)/35";
+
+type Look = { preset: ProfilePreset; accentColor: string | null };
+
+/** `#RRGGBB` (a missing `#` is added), or null if it isn't a colour yet. */
+function normalizeHex(text: string): string | null {
+  const t = text.trim();
+  const hex = t.startsWith("#") ? t : `#${t}`;
+  return /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toUpperCase() : null;
+}
 
 /**
  * "Look" in /settings/profile (phase 0.5 step 5): the profile preset, saved on
  * its own like the showcase. Each choice shows a small swatch drawn from the
  * preset's own tokens. Below, a live preview (#27): the player's real profile
  * (`preview`, rendered on the server as <ProfileBody>) in the chosen, unsaved
- * look. Accent, background, font and section order join this panel later and
- * feed the same preview.
+ * look. The accent colour (#28) is refused, never adjusted, if it fails the
+ * chosen preset: the reason shows and Save waits. Background, font and section
+ * order join this panel later and feed the same preview.
  */
-export function ProfileLookEditor({ initial, ign, preview }: { initial: { preset: ProfilePreset }; ign: string; preview: ReactNode }) {
+export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ign: string; preview: ReactNode }) {
   const [preset, setPreset] = useState(initial.preset);
-  const [seen, setSeen] = useState(initial.preset);
+  // What's in the hex field; empty = the look's own accent.
+  const [accentText, setAccentText] = useState(initial.accentColor ?? "");
+  const [seen, setSeen] = useState(initial);
   const [status, setStatus] = useState<{ kind: "saved" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   // A save refreshes the page: take the server's value.
-  if (initial.preset !== seen) {
-    setSeen(initial.preset);
+  if (initial.preset !== seen.preset || initial.accentColor !== seen.accentColor) {
+    setSeen(initial);
     setPreset(initial.preset);
+    setAccentText(initial.accentColor ?? "");
   }
-  const dirty = preset !== initial.preset;
+
+  const custom = accentText.trim() !== "";
+  const accent = custom ? normalizeHex(accentText) : null;
+  const accentError = custom && !accent ? "Use a colour like #7CE0C3." : accent ? accentProblem(preset, accent) : null;
+  // Only an accent that passes reaches the preview.
+  const previewAccent = accent && !accentError ? { color: accent, onAccent: onAccentFor(accent) } : undefined;
+  const dirty = preset !== initial.preset || (accent ?? null) !== initial.accentColor || (custom && !accent);
+
+  const change = (update: () => void) => {
+    setStatus(null);
+    update();
+  };
 
   const save = () =>
     startTransition(async () => {
-      const result = await saveProfileLook({ preset });
+      const result = await saveProfileLook({ preset, accentColor: accent });
       setStatus(result.ok ? { kind: "saved", text: "Look saved." } : { kind: "error", text: result.error });
     });
 
@@ -51,22 +87,69 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: { preset
                 key={p}
                 preset={p}
                 checked={preset === p}
-                onSelect={() => {
-                  setStatus(null);
-                  setPreset(p);
-                }}
+                onSelect={() => change(() => setPreset(p))}
               />
             ))}
           </div>
         </fieldset>
 
-        <LivePreview preset={preset}>{preview}</LivePreview>
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className="mb-1 p-0 text-[15px] font-semibold">Accent colour</legend>
+          <p id="accent-hint" className="m-0 text-sm text-(--muted)">
+            Your avatar, buttons and highlights. It needs 3:1 against the look&apos;s cards; one that doesn&apos;t is refused, never changed.
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <input
+              type="color"
+              aria-label="Accent colour picker"
+              value={(accent ?? profileTokens(preset).accent!).toLowerCase()}
+              onChange={(e) => change(() => setAccentText(e.target.value.toUpperCase()))}
+              className="size-11 shrink-0 cursor-pointer appearance-none rounded-full border border-(--border) bg-(--surface-2) p-1 [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+            />
+            <div className="flex items-center gap-2">
+              <Label htmlFor="accent-hex" className="text-sm">
+                Hex
+              </Label>
+              <Input
+                id="accent-hex"
+                value={accentText}
+                placeholder={profileTokens(preset).accent}
+                onChange={(e) => change(() => setAccentText(e.target.value))}
+                maxLength={7}
+                spellCheck={false}
+                autoComplete="off"
+                aria-invalid={accentError ? true : undefined}
+                aria-describedby="accent-hint accent-note"
+                className={cn("h-11 w-28 font-mono uppercase", FIELD)}
+              />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!custom}
+              onClick={() => change(() => setAccentText(""))}
+              className="h-11 rounded-(--radius-control) border-(--border) bg-(--surface-2) px-4 text-(--text) hover:bg-(--surface)"
+            >
+              Use the look&apos;s own
+            </Button>
+          </div>
+          <p id="accent-note" aria-live="polite" className={cn("m-0 text-sm", accentError ? ERROR_TEXT : "text-(--muted)")}>
+            {accentError ??
+              (accent
+                ? `${(Math.floor(accentContrast(preset, accent) * 10) / 10).toFixed(1)}:1 against the ${PROFILE_PRESET_NAMES[preset]} cards.`
+                : `The ${PROFILE_PRESET_NAMES[preset]} look's own accent.`)}
+          </p>
+        </fieldset>
+
+        <LivePreview preset={preset} accent={previewAccent}>
+          {preview}
+        </LivePreview>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Button
             type="button"
             size="lg"
-            disabled={pending || !dirty}
+            disabled={pending || !dirty || accentError !== null}
             onClick={save}
             className="h-11 rounded-(--radius-control) bg-(--accent) px-6 text-base font-bold text-(--on-accent) hover:bg-(--accent)/90 focus-visible:ring-(--accent)/50"
           >
@@ -96,7 +179,7 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: { preset
  * focus, no clicks, and (with aria-hidden) nothing read twice by screen
  * readers; the outer box still scrolls. Zoomed out on desktop so the whole width fits.
  */
-function LivePreview({ preset, children }: { preset: ProfilePreset; children: ReactNode }) {
+function LivePreview({ preset, accent, children }: { preset: ProfilePreset; accent?: { color: string; onAccent: string }; children: ReactNode }) {
   return (
     <figure className="m-0 flex flex-col gap-2">
       <figcaption className="text-sm text-(--muted)">Preview: how visitors will see your profile. Nothing changes until you save.</figcaption>
@@ -106,7 +189,7 @@ function LivePreview({ preset, children }: { preset: ProfilePreset; children: Re
           aria-hidden="true"
           data-preset={preset}
           data-tone={LIGHT_PRESETS.has(preset) ? "light" : "dark"}
-          style={tokensToStyle(profileTokens(preset)) as CSSProperties}
+          style={tokensToStyle(profileTokens(preset, accent)) as CSSProperties}
           className="bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) font-(family-name:--font-body) text-(--text) [zoom:0.8] sm:[zoom:0.55]"
         >
           {/* The site header as it looks on the profile (same .site-header styles, tokens from the preset). */}

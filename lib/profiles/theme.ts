@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { contrastRatio, PROFILE_PRESET_TOKENS } from "@/lib/themes/tokens";
+
 /**
  * A player's profile theme (`profiles.theme`, jsonb), phase 0.5 step 5 —
  * docs/decisions/2026-12-03-public-profiles-scope.md, "Profile themes".
@@ -8,8 +10,9 @@ import { z } from "zod";
  *
  * The stored object may be empty, old, or written straight through the API,
  * so reading never fails: anything unknown falls back to the default.
- * Fields added later (accent, background, font, section order) slot in
- * beside `preset`; keys this version doesn't know are kept when saving.
+ * Fields: `preset` (#25, #26), `accentColor` (#28). Background, font and
+ * section order slot in beside them; keys this version doesn't know are kept
+ * when saving.
  */
 
 /** The six presets are the site's looks (names as in docs/design/profile.html). Stored: never rename one. */
@@ -30,31 +33,92 @@ export const LIGHT_PRESETS: ReadonlySet<ProfilePreset> = new Set(["smw", "yoshi"
 
 export const DEFAULT_PRESET: ProfilePreset = "default";
 
+/** An accent colour: `#RRGGBB`, stored in capitals. */
+export const accentColorSchema = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #7CE0C3.")
+  .transform((hex) => hex.toUpperCase());
+
+/**
+ * The accent colours shapes, never text, on a profile (avatar, Edit button,
+ * ornament, focus rings, hover borders), so it needs WCAG's 3:1 for non-text
+ * against the preset's cards (docs/design/profile.html's switcher). Text on
+ * it is black or white, whichever reads better (`onAccentFor`).
+ */
+export const ACCENT_MIN_CONTRAST = 3;
+
+/** The accent's contrast against the preset's cards. */
+export function accentContrast(preset: ProfilePreset, hex: string): number {
+  return contrastRatio(hex, PROFILE_PRESET_TOKENS[preset].surface!);
+}
+
+/**
+ * Why this accent is refused on this preset, or null if it's fine. A failing
+ * accent is refused, never adjusted (scope decision, 2026-12-03).
+ */
+export function accentProblem(preset: ProfilePreset, hex: string): string | null {
+  const ratio = accentContrast(preset, hex);
+  if (ratio >= ACCENT_MIN_CONTRAST) return null;
+  // Rounded down, so a refused colour never reads as "3.0:1".
+  const shown = (Math.floor(ratio * 10) / 10).toFixed(1);
+  return `${hex.toUpperCase()} is too faint on the ${PROFILE_PRESET_NAMES[preset]} look (${shown}:1 against its cards; it needs ${ACCENT_MIN_CONTRAST}:1). Pick a stronger colour, or use the look's own.`;
+}
+
+/** Black or white, whichever reads better on the accent (one of them always passes 4.5:1). */
+export function onAccentFor(hex: string): string {
+  return contrastRatio(hex, "#000000") >= contrastRatio(hex, "#FFFFFF") ? "#000000" : "#FFFFFF";
+}
+
 /** Reading: tolerant. Each field falls back on its own, so one bad value doesn't reset the rest. */
 export const profileThemeSchema = z.object({
   preset: z.enum(PROFILE_PRESETS).catch(DEFAULT_PRESET),
+  /** No accent: the preset's own. */
+  accentColor: accentColorSchema.optional().catch(undefined),
 });
 
 export type ProfileTheme = z.infer<typeof profileThemeSchema>;
 
-/** The theme to show for whatever is stored. Never throws. */
+/** The theme to show for whatever is stored. Never throws. An accent that fails its preset is dropped. */
 export function parseProfileTheme(stored: unknown): ProfileTheme {
   const object = typeof stored === "object" && stored !== null && !Array.isArray(stored) ? stored : {};
-  return profileThemeSchema.parse(object);
+  const theme = profileThemeSchema.parse(object);
+  if (theme.accentColor === undefined || accentProblem(theme.preset, theme.accentColor) === null) return theme;
+  return { preset: theme.preset };
 }
 
-/** Saving from settings: strict. Unknown values and unknown keys are refused, not fixed. */
-export const profileLookInputSchema = z.strictObject({
-  preset: z.enum(PROFILE_PRESETS),
-});
+/**
+ * Saving from settings: strict. Unknown values and unknown keys are refused,
+ * not fixed, and so is an accent that fails the chosen preset (the server
+ * checks again whatever the form did). `accentColor` null or absent: the
+ * preset's own.
+ */
+export const profileLookInputSchema = z
+  .strictObject({
+    preset: z.enum(PROFILE_PRESETS),
+    accentColor: accentColorSchema.nullable().optional(),
+  })
+  .superRefine((look, ctx) => {
+    const problem = look.accentColor ? accentProblem(look.preset, look.accentColor) : null;
+    if (problem) ctx.addIssue({ code: "custom", path: ["accentColor"], message: problem });
+  });
 
-export type ProfileLookInput = z.infer<typeof profileLookInputSchema>;
+export type ProfileLookInput = z.input<typeof profileLookInputSchema>;
+
+/** The look settings saves as a whole; anything else in the stored object is kept. */
+const LOOK_KEYS = ["preset", "accentColor"] as const;
 
 /**
- * The object to store: what was stored, with the new choice on top. Keys a
- * newer version wrote are kept (a stale tab must not wipe them).
+ * The object to store: what was stored, with the new look in place of the
+ * old. Keys a newer version wrote are kept (a stale tab must not wipe them);
+ * a cleared accent is removed.
  */
-export function mergeProfileTheme(stored: unknown, choice: ProfileLookInput): { [key: string]: unknown } {
-  const base = typeof stored === "object" && stored !== null && !Array.isArray(stored) ? (stored as { [key: string]: unknown }) : {};
-  return { ...base, ...choice };
+export function mergeProfileTheme(stored: unknown, choice: z.output<typeof profileLookInputSchema>): { [key: string]: unknown } {
+  const base = typeof stored === "object" && stored !== null && !Array.isArray(stored) ? { ...(stored as { [key: string]: unknown }) } : {};
+  for (const key of LOOK_KEYS) delete base[key];
+  return { ...base, preset: choice.preset, ...(choice.accentColor ? { accentColor: choice.accentColor } : {}) };
+}
+
+/** The tokens' accent override for a theme, if it has an accent. */
+export function themeAccent(theme: Pick<ProfileTheme, "accentColor">): { color: string; onAccent: string } | undefined {
+  return theme.accentColor ? { color: theme.accentColor, onAccent: onAccentFor(theme.accentColor) } : undefined;
 }
