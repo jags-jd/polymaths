@@ -37,6 +37,7 @@ export const PANEL = cn(
 
 /**
  * Display lettering: the preset's display font at its own weight (Press Start
- * 2P has one, so it's never faked bold). Sizes scale by `--display-size`.
+ * 2P has one, so it's never faked bold) and case (Elden Ring and FF7 Remake
+ * are capitals). Sizes scale by `--display-size`.
  */
-export const DISPLAY = "font-(family-name:--font-display) [font-weight:var(--display-weight,700)]";
+export const DISPLAY = "font-(family-name:--font-display) [font-weight:var(--display-weight,700)] [text-transform:var(--display-case,none)]";

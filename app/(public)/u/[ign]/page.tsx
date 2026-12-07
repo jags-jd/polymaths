@@ -11,6 +11,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { listGames } from "@/lib/games/load";
 import { summarizeGames } from "@/lib/games/my-games";
 import { getProfileByIgn, getShowcaseRows } from "@/lib/profiles/queries";
+import { LIGHT_PRESETS } from "@/lib/profiles/theme";
 import { progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
 import { playingSince, profileGameOrder, profileTotals } from "@/lib/profiles/summary";
 import { getPlayerProgressRows } from "@/lib/progress/queries";
@@ -72,9 +73,10 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
   );
 
   return (
-    <div data-preset={profile.theme.preset} className="contents">
+    // data-preset / data-tone: the few touches that are more than a token (components' in-data-[…] variants).
+    <div data-preset={profile.theme.preset} data-tone={LIGHT_PRESETS.has(profile.theme.preset) ? "light" : "dark"} className="contents">
     <ProfileThemeStyle preset={profile.theme.preset} />
-    <main className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-4 pb-12 sm:gap-5 sm:pt-5">
+    <main className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-4 pb-12 text-(length:--body-size) sm:gap-5 sm:pt-5">
       <ProfileHeader profile={profile} totals={profileTotals(started)} isOwner={isOwner} />
       <Panel id="profile-showcase" title="Showcase" count={cards.length > 0 ? `${cards.length} ${cards.length === 1 ? "achievement" : "achievements"}` : undefined}>
         {cards.length > 0 ? (

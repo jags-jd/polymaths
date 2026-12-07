@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * overlapping it, display name and IGN, and three totals. No follower counts
  * or Follow button until phase 0.6. The owner gets "Edit profile".
  * Styled by the profile preset's tokens; Super Mario World adds chunky brown
- * frames (`[data-preset="smw"]`).
+ * frames (`[data-preset="smw"]`), Elden Ring an ornament under the name.
  */
 export function ProfileHeader({ profile, totals, isOwner = false }: { profile: PublicProfile; totals: ProfileTotals; isOwner?: boolean }) {
   const items = [
@@ -21,7 +21,7 @@ export function ProfileHeader({ profile, totals, isOwner = false }: { profile: P
   ];
   return (
     <section aria-labelledby="profile-name" className={PANEL}>
-      <div className="h-21 border-b-(length:--panel-border,1px) border-(--border) [background:var(--band)] sm:h-28" />
+      <div className="h-21 [border-bottom:var(--band-rule,1px_solid_var(--border))] [background:var(--band)] sm:h-28" />
       <div className="px-4 pb-4 sm:grid sm:grid-cols-[auto_1fr_auto] sm:items-end sm:gap-x-5 sm:px-5 sm:pb-5">
         <ProfileAvatar
           name={profile.displayName}
@@ -36,6 +36,13 @@ export function ProfileHeader({ profile, totals, isOwner = false }: { profile: P
           <h1 id="profile-name" className={cn("m-0 text-[calc(26px*var(--display-size,1))] leading-[1.2] tracking-[0.01em] wrap-anywhere sm:text-[calc(32px*var(--display-size,1))]", DISPLAY)}>
             {profile.displayName}
           </h1>
+          {/* Elden Ring: a gold rule with a diamond under the name (docs/design/profile.html, `.ornament`). */}
+          <svg aria-hidden="true" viewBox="0 0 150 10" className="mt-1.5 hidden h-2.5 w-[150px] text-(--accent) in-data-[preset=souls]:block">
+            <path d="M0 5h58M92 5h58" stroke="currentColor" />
+            <path d="M75 1l4 4-4 4-4-4z" fill="currentColor" />
+            <circle cx="64" cy="5" r="1.4" fill="currentColor" />
+            <circle cx="86" cy="5" r="1.4" fill="currentColor" />
+          </svg>
           <p className="mt-0.5 text-[15px] text-(--muted)">@{profile.ign}</p>
         </div>
         {isOwner && (

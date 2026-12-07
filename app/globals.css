@@ -133,7 +133,8 @@
  * tokens on :root while a game page is shown; elsewhere the fallbacks apply.
  */
 .site-header {
-  background: var(--header-bg, var(--background));
+  /* --header-image: a profile preset's pattern over the colour (FF7 Remake's grid). */
+  background: var(--header-image, none), var(--header-bg, var(--background));
   color: var(--header-text, var(--foreground));
   border-bottom: var(--header-stripe-size, 1px) solid var(--header-stripe, var(--border));
 }

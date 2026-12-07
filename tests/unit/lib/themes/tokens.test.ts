@@ -46,6 +46,10 @@ describe.each(PROFILE_PRESETS.map((p) => [p, profileTokens(p)] as const))("profi
     for (const name of PROFILE_TOKEN_NAMES) expect(t[name], name).toBeTruthy();
   });
 
+  it("loads nothing: no url() in any value (gradients of our own only)", () => {
+    for (const value of Object.values(t)) expect(value).not.toMatch(/url\(/i);
+  });
+
   it.each([
     ["text", "bg"],
     ["text", "surface"],
@@ -54,8 +58,10 @@ describe.each(PROFILE_PRESETS.map((p) => [p, profileTokens(p)] as const))("profi
     ["muted", "surface-2"],
     ["on-accent", "accent"],
     ["accent", "surface"],
+    ["accent", "surface-2"],
     ["header-text", "header-bg"],
     ["panel-head-text", "panel-head-bg"],
+    ["text", "total-bg"],
     ["total-text", "total-bg"],
   ])("%s on %s is at least 4.5:1", (fg, bg) => {
     const resolve = (v: string): string => (v.startsWith("var(--") ? resolve(t[v.slice(6, v.indexOf(")"))]!) : v === "transparent" ? t.surface! : v);
