@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type CSSProperties, type ReactNode } from "react";
 
 import { saveProfileLook } from "@/app/(account)/settings/profile/actions";
 import { Panel } from "@/components/profile/Panel";
 import { Button } from "@/components/ui/button";
-import { PROFILE_PRESET_NAMES, PROFILE_PRESETS, type ProfilePreset } from "@/lib/profiles/theme";
-import { profileTokens } from "@/lib/themes/tokens";
+import { LIGHT_PRESETS, PROFILE_PRESET_NAMES, PROFILE_PRESETS, type ProfilePreset } from "@/lib/profiles/theme";
+import { profileTokens, tokensToStyle } from "@/lib/themes/tokens";
 import { cn } from "@/lib/utils";
 
 /** shadcn's destructive red is too dark on the default surface; this passes 4.5:1 (as in the other settings panels). */
@@ -16,10 +16,12 @@ const ERROR_TEXT = "text-[#FF8F85]";
 /**
  * "Look" in /settings/profile (phase 0.5 step 5): the profile preset, saved on
  * its own like the showcase. Each choice shows a small swatch drawn from the
- * preset's own tokens. The live preview (#27), accent, background, font and
- * section order join this panel later.
+ * preset's own tokens. Below, a live preview (#27): the player's real profile
+ * (`preview`, rendered on the server as <ProfileBody>) in the chosen, unsaved
+ * look. Accent, background, font and section order join this panel later and
+ * feed the same preview.
  */
-export function ProfileLookEditor({ initial, ign }: { initial: { preset: ProfilePreset }; ign: string }) {
+export function ProfileLookEditor({ initial, ign, preview }: { initial: { preset: ProfilePreset }; ign: string; preview: ReactNode }) {
   const [preset, setPreset] = useState(initial.preset);
   const [seen, setSeen] = useState(initial.preset);
   const [status, setStatus] = useState<{ kind: "saved" | "error"; text: string } | null>(null);
@@ -58,6 +60,8 @@ export function ProfileLookEditor({ initial, ign }: { initial: { preset: Profile
           </div>
         </fieldset>
 
+        <LivePreview preset={preset}>{preview}</LivePreview>
+
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Button
             type="button"
@@ -83,6 +87,42 @@ export function ProfileLookEditor({ initial, ign }: { initial: { preset: Profile
         </div>
       </div>
     </Panel>
+  );
+}
+
+/**
+ * The profile in miniature, in the chosen look. Tokens are set on this element
+ * only (never :root), so the settings page keeps its own look. `inert`: no
+ * focus, no clicks, and (with aria-hidden) nothing read twice by screen
+ * readers; the outer box still scrolls. Zoomed out on desktop so the whole width fits.
+ */
+function LivePreview({ preset, children }: { preset: ProfilePreset; children: ReactNode }) {
+  return (
+    <figure className="m-0 flex flex-col gap-2">
+      <figcaption className="text-sm text-(--muted)">Preview: how visitors will see your profile. Nothing changes until you save.</figcaption>
+      <div data-profile-preview className="max-h-[420px] overflow-y-auto overscroll-contain rounded-[calc(var(--radius-card)*0.6)] border border-(--border) sm:max-h-[480px]">
+        <div
+          inert
+          aria-hidden="true"
+          data-preset={preset}
+          data-tone={LIGHT_PRESETS.has(preset) ? "light" : "dark"}
+          style={tokensToStyle(profileTokens(preset)) as CSSProperties}
+          className="bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) font-(family-name:--font-body) text-(--text) [zoom:0.8] sm:[zoom:0.55]"
+        >
+          {/* The site header as it looks on the profile (same .site-header styles, tokens from the preset). */}
+          <div className="site-header">
+            <div className="mx-auto flex h-12 w-full max-w-[1040px] items-center gap-2 px-4 font-[family-name:var(--font-display,var(--font-heading))] text-[calc(17px*var(--display-size,1))] [font-weight:var(--display-weight,800)] [text-transform:var(--wordmark-case,none)] tracking-tight">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="22" height="22" rx="7" />
+                <path d="M9 14.5l3.5 3.5L19.5 10.5" />
+              </svg>
+              Polymaths
+            </div>
+          </div>
+          <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-4 pb-6 text-(length:--body-size) sm:gap-5 sm:pt-5">{children}</div>
+        </div>
+      </div>
+    </figure>
   );
 }
 

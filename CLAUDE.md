@@ -3,7 +3,7 @@
 > This file is read by Claude Code at the start of every session.
 > Update it after every meaningful change. Don't trust memory — trust this file.
 
-**Last updated:** 2026-12-07 (phase 0.5 step 4 merged; step 5 ticketed)
+**Last updated:** 2026-12-07 (phase 0.5 step 5: #25 and #26 merged, #27 in review)
 **Owner:** Jan
 **Status:** Phase 0.4 done (#20). Phase 0.5 (public profiles): step 1 mockup (#21), step 2 profile page (#22), step 3 settings (#23) and step 4 achievements + showcase (#24) merged; step 5 (profile themes) ticketed as #25–#31. Discord sign-in deferred (see Current build state)
 
@@ -314,7 +314,9 @@ _Update this section after every meaningful session._
 
 **Next session goal:** phase 0.5 step 5, profile themes: start with #25 (preset tracer, unblocked), then the frontier (#26 and #27 in parallel; #28–#31 after #27, #28 also after #26). Optionally re-run `/impeccable critique` on the Elden Ring boss row and the Stellar Blade page to compare with the 2026-12-02 scores (27/40 and 25/40).
 
-**In flight:** #26 (the other four presets: `yoshi`, `stellar`, `souls`, `square`) on `feature/profile-presets-all`: new profile tokens (band rule, body size, wordmark case, header pattern), `data-tone` for light presets, Elden Ring ornament, E2E in `profile-look.spec.ts`. #27 (live preview) next on its own branch, then #28–#31.
+**In flight:** #27 (live preview in settings) on `feature/profile-live-preview` (PR #36): `components/profile/ProfileBody.tsx` (the profile's sections, shared by `/u/[ign]` and the preview), `LivePreview` in `ProfileLookEditor` (preset tokens as inline custom properties via `tokensToStyle`, never `:root`; `data-preset` + `data-tone`; `inert` + `aria-hidden`; zoomed out), `MyProfile.createdAt`. Next: #28–#31 (all unblocked once #27 merges; #28 also needed #26).
+
+**Shipped in #35 (#26, merged 2026-12-07):** the other four profile presets (`yoshi`, `stellar`, `souls`, `square`; stored names, never rename): new profile tokens (`band-rule`, `body-size`, `wordmark-case`, `header-image`), `data-tone="light"` (`LIGHT_PRESETS`: smw, yoshi) for tier discs, Elden Ring ornament, FF7R grid over the site header (game pages unchanged).
 
 **Shipped in #34 (#25, merged 2026-12-07):** profile presets Default + SMW: `lib/profiles/theme.ts` (tolerant read, strict save, unknown keys kept on merge), `PROFILE_PRESET_TOKENS` + `<ProfileThemeStyle>`, "Look" panel (`ProfileLookEditor`, `saveProfileLook`), seed `momo_tanuki` in SMW. No migration (`profiles.theme` already existed).
 

@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * Styled by the profile preset's tokens; Super Mario World adds chunky brown
  * frames (`[data-preset="smw"]`), Elden Ring an ornament under the name.
  */
-export function ProfileHeader({ profile, totals, isOwner = false }: { profile: PublicProfile; totals: ProfileTotals; isOwner?: boolean }) {
+export function ProfileHeader({ profile, totals, isOwner = false }: { profile: Pick<PublicProfile, "ign" | "displayName" | "avatarUrl">; totals: ProfileTotals; isOwner?: boolean }) {
   const items = [
     { n: totals.gamesStarted, label: totals.gamesStarted === 1 ? "game started" : "games started" },
     { n: totals.gamesComplete, label: "at 100%" },

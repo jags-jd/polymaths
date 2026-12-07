@@ -30,6 +30,8 @@ export type MyProfile = {
   ignChangedAt: string | null;
   /** The profile's look, already checked (unknown values read as the default). */
   theme: ProfileTheme;
+  /** ISO timestamp of onboarding ("Playing since"). */
+  createdAt: string;
 };
 
 function stringClaim(value: unknown): string | null {
@@ -65,7 +67,7 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, ign, display_name, bio, avatar_url, use_initials, ign_changed_at, theme")
+    .select("id, ign, display_name, bio, avatar_url, use_initials, ign_changed_at, theme, created_at")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -81,5 +83,6 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
     shownAvatarUrl: data.use_initials ? null : data.avatar_url,
     ignChangedAt: data.ign_changed_at,
     theme: parseProfileTheme(data.theme),
+    createdAt: data.created_at,
   };
 });

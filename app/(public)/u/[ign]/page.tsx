@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { GameBoxes } from "@/components/profile/GameBoxes";
-import { Panel } from "@/components/profile/Panel";
-import { ProfileHeader } from "@/components/profile/ProfileHeader";
-import { Showcase } from "@/components/profile/Showcase";
+import { ProfileBody } from "@/components/profile/ProfileBody";
 import { ProfileThemeStyle, ThemeStyle } from "@/components/themes/ThemeStyle";
 import { getSessionUser } from "@/lib/auth/session";
 import { listGames } from "@/lib/games/load";
@@ -13,7 +10,7 @@ import { summarizeGames } from "@/lib/games/my-games";
 import { getProfileByIgn, getShowcaseRows } from "@/lib/profiles/queries";
 import { LIGHT_PRESETS } from "@/lib/profiles/theme";
 import { progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
-import { playingSince, profileGameOrder, profileTotals } from "@/lib/profiles/summary";
+import { profileGameOrder, profileTotals } from "@/lib/profiles/summary";
 import { getPlayerProgressRows } from "@/lib/progress/queries";
 
 /**
@@ -77,28 +74,7 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
     <div data-preset={profile.theme.preset} data-tone={LIGHT_PRESETS.has(profile.theme.preset) ? "light" : "dark"} className="contents">
     <ProfileThemeStyle preset={profile.theme.preset} />
     <main className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-4 pb-12 text-(length:--body-size) sm:gap-5 sm:pt-5">
-      <ProfileHeader profile={profile} totals={profileTotals(started)} isOwner={isOwner} />
-      <Panel id="profile-showcase" title="Showcase" count={cards.length > 0 ? `${cards.length} ${cards.length === 1 ? "achievement" : "achievements"}` : undefined}>
-        {cards.length > 0 ? (
-          <Showcase cards={cards} />
-        ) : (
-          <p className="m-0 text-(--muted)">
-            {isOwner ? "Your best achievements show here as you earn them." : `${profile.displayName} hasn't earned an achievement yet.`}
-          </p>
-        )}
-      </Panel>
-      <Panel id="profile-games" title="Games" count={games.length}>
-        {games.length > 0 ? (
-          <GameBoxes ign={profile.ign} ownerName={profile.displayName} games={games} />
-        ) : (
-          <p className="m-0 text-(--muted)">{profile.displayName} hasn&apos;t started a game yet.</p>
-        )}
-      </Panel>
-      <Panel id="profile-about" title="About">
-        {/* Plain text only (CLAUDE.md principle 6); line breaks kept. */}
-        {profile.bio && <p className="m-0 max-w-[64ch] whitespace-pre-line">{profile.bio}</p>}
-        <p className={profile.bio ? "mt-3 mb-0 text-sm text-(--muted)" : "m-0 text-sm text-(--muted)"}>{playingSince(profile.createdAt)}</p>
-      </Panel>
+      <ProfileBody profile={profile} totals={profileTotals(started)} games={games} cards={cards} isOwner={isOwner} />
     </main>
     </div>
   );

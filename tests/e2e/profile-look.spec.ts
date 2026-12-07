@@ -87,6 +87,47 @@ test("settings offers all six looks, and Elden Ring's has its own touches", asyn
   await visitor.close();
 });
 
+test("the live preview follows the choice before Save; the profile changes only after", async ({ page, context, browser }) => {
+  const player = await createOnboardedUser("Preview Player");
+  await signInAs(context, player);
+
+  await page.goto("/settings/profile");
+  const look = page.getByRole("region", { name: "Look" });
+  const preview = look.locator("[data-profile-preview] [data-preset]");
+  // The player's own profile, in miniature (inert: not in the accessibility tree, so found by text).
+  await expect(preview).toHaveAttribute("data-preset", "default");
+  await expect(preview.getByText("Preview Player", { exact: true })).toBeVisible();
+  await expect(preview.locator(".site-header")).toHaveCSS("background-color", DEFAULT_HEADER);
+
+  // Picking a preset restyles the preview at once, and only the preview.
+  await look.getByText("Super Mario World").click();
+  await expect(preview).toHaveAttribute("data-preset", "smw");
+  await expect(preview.locator(".site-header")).toHaveCSS("background-color", SMW_HEADER_RED);
+  await expect(preview.locator("h1")).toHaveCSS("font-family", /Press Start 2P/);
+  await expect(page.locator("header.site-header")).toHaveCSS("background-color", DEFAULT_HEADER);
+  await expect(page.getByRole("heading", { level: 1, name: "Settings" })).not.toHaveCSS("font-family", /Press Start 2P/);
+
+  // Not saved: visitors still see the default look.
+  const visitor = await browser.newPage();
+  await visitor.goto(`/u/${player.ign}`);
+  await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "default");
+
+  // Saved: the profile matches the preview.
+  await look.getByRole("button", { name: "Save look" }).click();
+  await expect(look.getByRole("status")).toContainText("Look saved.");
+  await visitor.reload();
+  await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "smw");
+  await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", SMW_HEADER_RED);
+  await visitor.close();
+
+  // Leaving without saving changes nothing.
+  await look.getByText("Default").click();
+  await expect(preview).toHaveAttribute("data-preset", "default");
+  await page.reload();
+  await expect(look.getByRole("radio", { name: "Super Mario World" })).toBeChecked();
+  await expect(preview).toHaveAttribute("data-preset", "smw");
+});
+
 test("a stored theme it doesn't know shows the default look instead of failing", async ({ page }) => {
   const player = await createOnboardedUser("Odd Theme");
   // Written straight through the API (the column only requires an object).

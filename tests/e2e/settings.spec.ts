@@ -15,7 +15,8 @@ const PNG_1PX = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9
 test.afterAll(deleteTestUsers);
 
 /** Images in the visible page (Next keeps the previous page mounted, hidden, after client navigation). */
-const mainImages = (page: Page) => page.locator("main").filter({ visible: true }).locator("img");
+// Not counting the live preview of the profile (its avatar is the same photo).
+const mainImages = (page: Page) => page.locator("main").filter({ visible: true }).locator("img:not([data-profile-preview] img)");
 
 test("signed-out visitors are sent to sign in, then back to settings", async ({ page }) => {
   await page.goto("/settings/profile");
