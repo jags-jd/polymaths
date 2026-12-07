@@ -5,14 +5,14 @@ import { admin, canUseLocalSupabase, createOnboardedUser, deleteTestUsers, signI
 /**
  * Profile looks, phase 0.5 step 5 (#25) — docs/decisions/2026-12-03-public-profiles-scope.md,
  * "Profile themes": a player picks a preset in settings and their public profile
- * (and the site header on it) takes that look, for everyone.
+ * takes that look, for everyone. The site header stays the same white bar
+ * whatever the look (Jan, 2026-12-07).
  */
 
 test.skip(!canUseLocalSupabase, SKIP_REASON);
 test.afterAll(deleteTestUsers);
 
-const SMW_HEADER_RED = "rgb(211, 32, 42)";
-const DEFAULT_HEADER = "rgb(15, 17, 23)";
+const WHITE_HEADER = "rgb(255, 255, 255)";
 
 test("a player picks the Super Mario World look and their profile shows it", async ({ page, context, browser }) => {
   const player = await createOnboardedUser("Look Player");
@@ -34,15 +34,15 @@ test("a player picks the Super Mario World look and their profile shows it", asy
   const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
   expect(data?.theme).toEqual({ preset: "smw" });
 
-  // Settings itself keeps the default look.
-  await expect(page.locator("header.site-header")).toHaveCSS("background-color", DEFAULT_HEADER);
+  // The header is white everywhere.
+  await expect(page.locator("header.site-header")).toHaveCSS("background-color", WHITE_HEADER);
 
-  // A signed-out visitor sees the profile, and the header, in the preset.
+  // A signed-out visitor sees the profile in the preset; the header stays white.
   const visitor = await browser.newPage();
   await visitor.goto(`/u/${player.ign}`);
   await expect(visitor.getByRole("heading", { level: 1, name: "Look Player" })).toBeVisible();
   await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "smw");
-  await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", SMW_HEADER_RED);
+  await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", WHITE_HEADER);
   // Super Mario World's fixed fonts: Press Start 2P for titles, Pixelify Sans for the rest.
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /Press Start 2P/);
   await expect(visitor.getByText(`@${player.ign}`, { exact: true })).toHaveCSS("font-family", /Pixelify Sans/);
@@ -54,7 +54,7 @@ test("a player picks the Super Mario World look and their profile shows it", asy
   await expect(look.locator("#look-status")).toContainText("Look saved.");
   await visitor.reload();
   await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "default");
-  await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", DEFAULT_HEADER);
+  await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", WHITE_HEADER);
   await visitor.close();
 });
 
@@ -77,13 +77,13 @@ test("settings offers all six looks, and Elden Ring's has its own touches", asyn
   await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "souls");
   await expect(name).toHaveCSS("font-family", /Cinzel/);
   await expect(name).toHaveCSS("text-transform", "uppercase");
-  await expect(visitor.locator("header.site-header a").first()).toHaveCSS("text-transform", "uppercase");
+  await expect(visitor.locator("header.site-header").getByRole("img", { name: "Polymaths" })).toBeVisible();
   // The ornament under the name.
   await expect(visitor.locator("main svg[viewBox='0 0 150 10']")).toBeVisible();
 
-  // The Elden Ring checklist keeps its own header: the preset's wordmark case stays on profiles.
+  // So does a game page.
   await visitor.goto("/games/elden-ring");
-  await expect(visitor.locator("header.site-header a").first()).toHaveCSS("text-transform", "none");
+  await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", WHITE_HEADER);
   await visitor.close();
 });
 
@@ -97,14 +97,14 @@ test("the live preview follows the choice before Save; the profile changes only 
   // The player's own profile, in miniature (inert: not in the accessibility tree, so found by text).
   await expect(preview).toHaveAttribute("data-preset", "default");
   await expect(preview.getByText("Preview Player", { exact: true })).toBeVisible();
-  await expect(preview.locator(".site-header")).toHaveCSS("background-color", DEFAULT_HEADER);
+  await expect(preview.locator(".site-header")).toHaveCSS("background-color", WHITE_HEADER);
 
   // Picking a preset restyles the preview at once, and only the preview.
   await look.getByText("Super Mario World").click();
   await expect(preview).toHaveAttribute("data-preset", "smw");
-  await expect(preview.locator(".site-header")).toHaveCSS("background-color", SMW_HEADER_RED);
+  await expect(preview.locator(".site-header")).toHaveCSS("background-color", WHITE_HEADER);
   await expect(preview.locator("h1")).toHaveCSS("font-family", /Press Start 2P/);
-  await expect(page.locator("header.site-header")).toHaveCSS("background-color", DEFAULT_HEADER);
+  await expect(page.locator("header.site-header")).toHaveCSS("background-color", WHITE_HEADER);
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).not.toHaveCSS("font-family", /Press Start 2P/);
 
   // Not saved: visitors still see the default look.
@@ -117,7 +117,7 @@ test("the live preview follows the choice before Save; the profile changes only 
   await expect(look.locator("#look-status")).toContainText("Look saved.");
   await visitor.reload();
   await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "smw");
-  await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", SMW_HEADER_RED);
+  await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", WHITE_HEADER);
   await visitor.close();
 
   // Leaving without saving changes nothing.
