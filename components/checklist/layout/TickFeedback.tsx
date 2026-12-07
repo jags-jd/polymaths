@@ -1,37 +1,68 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useChecklist } from "@/components/checklist/ChecklistProvider";
+import { setDone, setMembers, tickOff, tickOn } from "@/components/checklist/tick-fx";
 import { TICK_WORDS } from "@/lib/themes/tokens";
 
 /**
- * Tick feedback for rows and tiles (docs/themes.md, "Tick feedback"): when a
- * player ticks something, the box pops and, in games that have one, a word
- * ("Felled") flashes across the tile. It only follows a click, never page load,
- * and both animations are motion-safe.
+ * Tick feedback (docs/themes.md, "Tick feedback"): the bounce, burst, sound
+ * and set celebration from `tick-fx.ts`, plus, in games that have one, a word
+ * ("Felled") across a row or tile. It only follows a click, never page load;
+ * everything that moves is motion-safe. Only a player's own list celebrates:
+ * a visitor's tap asks them to sign in, and another player's list is read-only.
  */
+
+export type TickFx = {
+  /** Ticked on. `step` = its place in a set (0 = first), for the rising pitch. */
+  on: (button: HTMLElement, step?: number) => void;
+  off: (button: HTMLElement) => void;
+  /** The set `setId` (its buttons carry `data-fx-set`) is now complete. */
+  finished: (button: HTMLElement, setId: string) => void;
+};
+
+export function useTickFx(): TickFx {
+  const { mode, game } = useChecklist();
+  return useMemo(() => {
+    const live = mode === "edit";
+    return {
+      on: (button, step) => live && tickOn(button, game.slug, step),
+      off: (button) => live && tickOff(button, game.slug),
+      finished: (button, setId) => {
+        if (!live) return;
+        const { members, host } = setMembers(button, setId);
+        setDone(members, host, game.slug);
+      },
+    };
+  }, [mode, game.slug]);
+}
 
 const DURATION_MS = 1200;
 
-/** `ticked` is true for a moment after `fire()`; call `fire()` only when ticking on. */
-export function useTickFeedback(): { ticked: boolean; fire: () => void } {
+/**
+ * For a row or tile with one check: `toggled(button, wasDone)` runs the tick
+ * feel, and `ticked` is true for a moment after ticking on (for the TickWord).
+ */
+export function useTickFeedback(): { ticked: boolean; toggled: (button: HTMLElement, wasDone: boolean) => void } {
   const { mode } = useChecklist();
+  const fx = useTickFx();
   const [ticked, setTicked] = useState(false);
   const timer = useRef<number | null>(null);
-  const fire = useCallback(() => {
-    // Another player's list can't be ticked, so nothing celebrates.
-    if (mode === "view") return;
-    if (timer.current) window.clearTimeout(timer.current);
-    setTicked(true);
-    timer.current = window.setTimeout(() => setTicked(false), DURATION_MS);
-  }, [mode]);
+  const toggled = useCallback(
+    (button: HTMLElement, wasDone: boolean) => {
+      if (wasDone) return fx.off(button);
+      fx.on(button);
+      if (mode !== "edit") return;
+      if (timer.current) window.clearTimeout(timer.current);
+      setTicked(true);
+      timer.current = window.setTimeout(() => setTicked(false), DURATION_MS);
+    },
+    [fx, mode],
+  );
   useEffect(() => () => void (timer.current && window.clearTimeout(timer.current)), []);
-  return { ticked, fire };
+  return { ticked, toggled };
 }
-
-/** Class for the tick box while `ticked`. */
-export const TICK_POP = "motion-safe:animate-[pm-tick-pop_320ms_cubic-bezier(0.16,1,0.3,1)]";
 
 /** The game's tick word over the tile (the tile must be `relative overflow-hidden`). Decorative. */
 export function TickWord({ show }: { show: boolean }) {

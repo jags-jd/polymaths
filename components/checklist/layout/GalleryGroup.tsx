@@ -4,7 +4,7 @@ import { Check, EyeOff } from "lucide-react";
 
 import { useChecklist } from "@/components/checklist/ChecklistProvider";
 import { useChecklistUi } from "@/components/checklist/ChecklistUiProvider";
-import { TICK_POP, TickWord, useTickFeedback } from "@/components/checklist/layout/TickFeedback";
+import { TickWord, useTickFeedback } from "@/components/checklist/layout/TickFeedback";
 import { FOCUS } from "@/components/checklist/layout/Trackables";
 import { entryProgress, groupProgress, isComplete } from "@/lib/games/progress";
 import type { Entry, EntryGroup, Section } from "@/lib/games/schema";
@@ -40,7 +40,7 @@ function initials(name: string): string {
 export function Tile({ entry, section }: { entry: Entry; section: Section }) {
   const { progress, toggleCheck } = useChecklist();
   const { isHidden, reveal, highlighted } = useChecklistUi();
-  const { ticked, fire } = useTickFeedback();
+  const { ticked, toggled } = useTickFeedback();
   const check = entry.trackables.find((t) => t.kind === "check" && !t.retired);
   if (!check || check.kind !== "check") return null;
   const done = isComplete(entryProgress(entry, progress));
@@ -64,8 +64,8 @@ export function Tile({ entry, section }: { entry: Entry; section: Section }) {
   }
 
   return (
-    <button id={entry.id} type="button" aria-pressed={done} aria-label={`${entry.name}: ${check.label}`} onClick={() => {
-        if (!done) fire();
+    <button id={entry.id} type="button" aria-pressed={done} aria-label={`${entry.name}: ${check.label}`} onClick={(e) => {
+        toggled(e.currentTarget, done);
         toggleCheck(check);
       }}
       className={tile}
@@ -86,10 +86,10 @@ export function Tile({ entry, section }: { entry: Entry; section: Section }) {
         className={cn(
           "absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-150",
           done ? "border-(--accent) bg-(--accent) text-(--on-accent)" : "border-(--muted)/60 bg-(--surface)/80",
-          ticked && TICK_POP,
         )}
+        data-fx-icon
       >
-        <Check className={cn("size-4 transition-transform duration-150", done ? "scale-100" : "scale-0")} strokeWidth={3} />
+        <Check data-fx-check className={cn("size-4 transition-transform duration-150", done ? "scale-100" : "scale-0")} strokeWidth={3} />
       </span>
       <TickWord show={ticked} />
     </button>

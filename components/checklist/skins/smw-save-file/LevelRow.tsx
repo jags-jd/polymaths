@@ -4,6 +4,7 @@ import { type CSSProperties } from "react";
 
 import { useChecklist } from "@/components/checklist/ChecklistProvider";
 import { useChecklistUi } from "@/components/checklist/ChecklistUiProvider";
+import { useTickFx } from "@/components/checklist/layout/TickFeedback";
 import { PixelIcon } from "@/components/icons/pixel/PixelIcon";
 import { isSmwIconKey, SMW_ICONS, type SmwIconPair } from "@/components/icons/super-mario-world/pixel-maps";
 import { FOCUS } from "@/components/checklist/skins/smw-save-file/parts";
@@ -18,6 +19,8 @@ import { cn } from "@/lib/utils";
  * Spoilers follow the shared rule (lib/games/visibility.ts): a spoiler level's
  * name stays blurred until tapped, revealed by the switch, or completed. The
  * row's id is the entry id, so a search result can jump to it.
+ * Ticks run the shared tick feel (`useTickFx`): square pixel sparks, and a
+ * level's last Dragon Coin waves the set and flashes the row.
  */
 
 type Check = Extract<Trackable, { kind: "check" }>;
@@ -44,6 +47,7 @@ type Props = {
 export function LevelRow({ entry, stripe, section, coinSlots }: Props) {
   const { progress, toggleCheck, togglePip } = useChecklist();
   const { isHidden, reveal, highlighted } = useChecklistUi();
+  const fx = useTickFx();
   const live = entry.trackables.filter((t) => !t.retired);
   const exits = live.filter((t): t is Check => t.kind === "check" && t.icon !== "moon");
   const coins = live.filter((t): t is Pips => t.kind === "pips");
@@ -59,7 +63,11 @@ export function LevelRow({ entry, stripe, section, coinSlots }: Props) {
         aria-pressed={done}
         aria-label={`${hidden ? "Hidden level" : entry.name}: ${t.label}`}
         title={t.label}
-        onClick={() => toggleCheck(t)}
+        onClick={(e) => {
+          if (done) fx.off(e.currentTarget);
+          else fx.on(e.currentTarget);
+          toggleCheck(t);
+        }}
         className={cn(BUTTON, FOCUS, "w-(--smw-btn)")}
       >
         <PixelIcon {...icon(t.icon)[done ? "filled" : "outline"]} className={ICON} />
@@ -70,6 +78,7 @@ export function LevelRow({ entry, stripe, section, coinSlots }: Props) {
   return (
     <div
       id={entry.id}
+      data-fx-host
       className={cn(
         "mt-1 flex min-h-(--smw-row) scroll-mt-24 flex-wrap items-center gap-x-4 rounded-lg px-2.5 transition-shadow sm:px-3.5",
         stripe === "a" ? "bg-(--smw-row-a)" : "bg-(--smw-row-b)",
@@ -100,13 +109,23 @@ export function LevelRow({ entry, stripe, section, coinSlots }: Props) {
             Array.from({ length: t.count }, (_, i) => {
               const n = i + 1;
               const done = isPipDone(t, n, progress);
+              const got = Array.from({ length: t.count }, (_, j) => j + 1).filter((m) => isPipDone(t, m, progress)).length;
               return (
                 <button
                   key={`${t.id}#${n}`}
                   type="button"
                   aria-pressed={done}
                   aria-label={`${hidden ? "Hidden level" : entry.name}: ${t.label} ${n} of ${t.count}`}
-                  onClick={() => togglePip(t, n)}
+                  data-fx-set={t.id}
+                  onClick={(e) => {
+                    const button = e.currentTarget;
+                    if (done) fx.off(button);
+                    else {
+                      fx.on(button, got);
+                      if (got + 1 === t.count && t.count > 1) fx.finished(button, t.id);
+                    }
+                    togglePip(t, n);
+                  }}
                   className={cn(BUTTON, FOCUS, "w-(--smw-coin)")}
                 >
                   <PixelIcon {...icon(t.icon)[done ? "filled" : "outline"]} className={COIN_ICON} />

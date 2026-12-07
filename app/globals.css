@@ -151,21 +151,10 @@ body {
 }
 
 /*
- * Tick feedback (docs/themes.md, "Tick feedback"). Only ever added by a click,
- * never on load, and only under motion-safe: in the components.
+ * Tick feedback (docs/themes.md, "Tick feedback"): the tick word. The bounce,
+ * burst and set celebration are in components/checklist/tick-fx.ts. Only ever
+ * added by a click, never on load, and only under motion-safe: in the components.
  */
-@keyframes pm-tick-pop {
-  0% {
-    transform: scale(0.6);
-  }
-  55% {
-    transform: scale(1.18);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 @keyframes pm-tick-word {
   0% {
     opacity: 0;
