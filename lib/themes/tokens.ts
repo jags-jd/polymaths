@@ -143,7 +143,6 @@ export const SKIN_TOKENS: Record<SkinName, Record<string, string>> = {
   "smw-save-file": {
     "header-bg": "#D3202A",
     "header-stripe": "#1E4FBF",
-    "header-stripe-size": "6px",
     bg: "#FFF1BF",
     text: "#1B1F4A",
     "smw-page": "#FFF1BF",
@@ -220,7 +219,6 @@ export const GAME_TOKENS: Record<string, Record<string, string>> = {
     "done-bg": "#EEF7E9",
     "done-border": "#1F7F2D",
     "header-stripe": "#E5202E",
-    "header-stripe-size": "6px",
   },
 };
 
@@ -262,10 +260,6 @@ export const PROFILE_TOKEN_NAMES = [
   "band-rule",
   /** Body text size on the profile (Elden Ring's Garamond reads larger). */
   "body-size",
-  /** The site wordmark's case (the display case; game pages leave it alone). */
-  "wordmark-case",
-  /** A pattern over the site header's colour (FF7 Remake's grid), or none. */
-  "header-image",
 ] as const;
 
 const SMW_BROWN = "#6B4700";
@@ -291,11 +285,9 @@ const DEFAULT_PROFILE_TOKENS: Record<(typeof PROFILE_TOKEN_NAMES)[number], strin
   "total-text": "var(--muted)",
   "band-rule": "var(--panel-border) solid var(--border)",
   "body-size": "16px",
-  "wordmark-case": "var(--display-case)",
-  "header-image": "none",
 };
 
-/** FF7 Remake's grid lines, in its mako green (band and header). */
+/** FF7 Remake's grid lines, in its mako green (the profile band). */
 const MAKO_GRID = (alpha: number, size: number) =>
   `linear-gradient(rgba(79, 224, 176, ${alpha}) 1px, transparent 1px) 0 0 / ${size}px ${size}px, linear-gradient(90deg, rgba(79, 224, 176, ${alpha}) 1px, transparent 1px) 0 0 / ${size}px ${size}px`;
 
@@ -326,7 +318,6 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
     "header-bg": "#D3202A",
     "header-text": "#FFFFFF",
     "header-stripe": "#1E4FBF",
-    "header-stripe-size": "6px",
     "radius-card": "16px",
     "radius-control": "10px",
     "shadow-card": `0 4px 0 ${SMW_BROWN}`,
@@ -389,14 +380,12 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
     "pattern-color": "rgba(201, 162, 90, 0.06)",
   },
   square: {
-    // Mako green on blue-black, a grid in the band and the header.
+    // Mako green on blue-black, a grid in the band.
     ...THEMES.square,
     ...DEFAULT_PROFILE_TOKENS,
-    "header-stripe-size": "2px",
     "display-size": "1.1",
     "avatar-radius": "8px",
     band: `${MAKO_GRID(0.12, 22)}, linear-gradient(135deg, #0F2A26, #121A22 70%)`,
-    "header-image": MAKO_GRID(0.07, 16),
     "pattern-color": "rgba(79, 224, 176, 0.07)",
   },
 };

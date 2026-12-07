@@ -4,7 +4,7 @@ import { Check, EyeOff } from "lucide-react";
 
 import { useChecklist } from "@/components/checklist/ChecklistProvider";
 import { useChecklistUi } from "@/components/checklist/ChecklistUiProvider";
-import { TICK_POP, TickWord, useTickFeedback } from "@/components/checklist/layout/TickFeedback";
+import { TickWord, useTickFeedback } from "@/components/checklist/layout/TickFeedback";
 import { FOCUS } from "@/components/checklist/layout/Trackables";
 import type { Check as CheckTrackable, Entry, Section } from "@/lib/games/schema";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ export function singleCheck(entry: Entry): CheckTrackable | null {
 export function RowItem({ entry, check, section }: { entry: Entry; check: CheckTrackable; section: Section }) {
   const { progress, toggleCheck } = useChecklist();
   const { isHidden, reveal, highlighted } = useChecklistUi();
-  const { ticked, fire } = useTickFeedback();
+  const { ticked, toggled } = useTickFeedback();
   const done = (progress.get(check.id) ?? 0) >= 1;
   const hidden = isHidden(section, entry);
   const tile = cn(
@@ -56,8 +56,8 @@ export function RowItem({ entry, check, section }: { entry: Entry; check: CheckT
       aria-pressed={done}
       aria-label={`${entry.name}: ${check.label}`}
       aria-describedby={entry.note ? noteId : undefined}
-      onClick={() => {
-        if (!done) fire();
+      onClick={(e) => {
+        toggled(e.currentTarget, done);
         toggleCheck(check);
       }}
       className={tile}
@@ -67,10 +67,10 @@ export function RowItem({ entry, check, section }: { entry: Entry; check: CheckT
         className={cn(
           "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-(--radius-box) border-2 transition-colors duration-150",
           done ? "border-(--accent) bg-(--accent) text-(--on-accent)" : "border-(--muted)/60",
-          ticked && TICK_POP,
         )}
+        data-fx-icon
       >
-        <Check className={cn("size-3.5 transition-transform duration-150", done ? "scale-100" : "scale-0")} strokeWidth={3.5} />
+        <Check data-fx-check className={cn("size-3.5 transition-transform duration-150", done ? "scale-100" : "scale-0")} strokeWidth={3.5} />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className={cn("text-[15px] leading-snug text-balance [font-weight:var(--name-weight)] transition-colors duration-200", done && "text-(--muted)")}>{entry.name}</span>

@@ -64,7 +64,7 @@ test("a player edits their name, bio and photo option, and the profile shows the
   await expect(page.getByRole("region", { name: "About" }).getByText("One world at a time.")).toBeVisible();
   // Initials, no photo, in the profile and in the header.
   await expect(mainImages(page)).toHaveCount(0);
-  await expect(page.locator("header img")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Account menu" }).locator("img")).toHaveCount(0);
 });
 
 test("Edit profile shows only on your own profile", async ({ page, context }) => {

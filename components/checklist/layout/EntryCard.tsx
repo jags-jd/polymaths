@@ -44,7 +44,7 @@ export function EntryCard({ entry, section }: { entry: Entry; section: Section |
   }
 
   return (
-    <article id={entry.id} aria-labelledby={`${entry.id}-name`} className={card}>
+    <article id={entry.id} aria-labelledby={`${entry.id}-name`} className={card} data-fx-host>
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <span className="text-xs font-bold tracking-wider text-(--muted) uppercase">{entry.kind}</span>

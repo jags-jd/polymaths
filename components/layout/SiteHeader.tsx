@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { HEADER_FOCUS } from "@/components/layout/header-styles";
 import { HeaderNav } from "@/components/layout/HeaderNav";
 import { HeaderSearch } from "@/components/layout/HeaderSearch";
+import { Logo } from "@/components/layout/Logo";
 import { UserMenu } from "@/components/layout/UserMenu";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
 import { hasPage, listGames } from "@/lib/games/load";
@@ -11,8 +12,8 @@ import { hasPage, listGames } from "@/lib/games/load";
 /**
  * The site bar (docs/themes.md, "Site header"; nav bar chosen by Jan
  * 2026-12-07, docs/design/home-options.html "A"): logo, Games / Profile,
- * game search, account. Colors come from the `--header-*` tokens, so on a
- * game page it takes that game's look.
+ * game search, account. The same white bar with Jan's logo on every page
+ * (2026-12-07): `.site-header` in app/globals.css pins its colours and font.
  */
 
 export function SiteHeader() {
@@ -20,16 +21,8 @@ export function SiteHeader() {
     <header className="site-header relative">
       {/* Same width as a game page's content, so the logo lines up with the cards. */}
       <div className="mx-auto flex h-14 w-full max-w-[1040px] items-center gap-3 px-4 sm:gap-6">
-        <Link
-          href="/"
-          className={`${HEADER_FOCUS} flex items-center gap-2 rounded-md font-[family-name:var(--font-display,var(--font-heading))] text-[calc(17px*var(--display-size,1))] [font-weight:var(--display-weight,800)] [text-transform:var(--wordmark-case,none)] tracking-tight`}
-        >
-          {/* The mark from the mockups (docs/design/). */}
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="3" width="22" height="22" rx="7" />
-            <path d="M9 14.5l3.5 3.5L19.5 10.5" />
-          </svg>
-          Polymaths
+        <Link href="/" className={`${HEADER_FOCUS} flex shrink-0 items-center rounded-md`}>
+          <Logo priority />
         </Link>
         {/* The session is read at request time, so it streams in (Cache Components). */}
         <Suspense fallback={<div className="ml-auto size-8" aria-hidden="true" />}>

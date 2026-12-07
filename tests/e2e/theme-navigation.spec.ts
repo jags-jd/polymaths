@@ -30,3 +30,14 @@ test("a game's theme does not follow you to the next page", async ({ page }) => 
   await page.waitForURL(/\/games\/elden-ring/);
   await expect.poll(() => rootTokens(page)).toEqual(elden);
 });
+
+test("the site header is the same white bar with the logo on every game (Jan, 2026-12-07)", async ({ page }) => {
+  for (const slug of ["super-mario-world", "yoshis-crafted-world", "stellar-blade", "elden-ring", "final-fantasy-vii-remake-intergrade"]) {
+    await page.goto(`/games/${slug}`);
+    const header = page.locator("header.site-header");
+    await expect(header).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    // No game-coloured stripe underneath: one neutral hairline.
+    await expect(header).toHaveCSS("border-bottom", "1px solid rgb(231, 229, 226)");
+    await expect(header.getByRole("img", { name: "Polymaths" })).toBeVisible();
+  }
+});
