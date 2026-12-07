@@ -441,6 +441,22 @@ _Add to this list as we discover them._
 
 ---
 
+## Agent skills
+
+### Issue tracker
+
+Tickets live in GitHub Issues on jags-jd/polymaths (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root (created when needed), decisions in `docs/decisions/`. See `docs/agents/domain.md`.
+
+---
+
 ## Project hygiene
 
 - Keep this file under ~500 lines. If it grows beyond that, extract to `/docs`.
