@@ -72,7 +72,7 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
   return (
     // data-preset / data-tone: the few touches that are more than a token (components' in-data-[…] variants).
     <div data-preset={profile.theme.preset} data-tone={LIGHT_PRESETS.has(profile.theme.preset) ? "light" : "dark"} className="contents">
-    <ProfileThemeStyle preset={profile.theme.preset} />
+    <ProfileThemeStyle theme={profile.theme} />
     <main className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-4 pb-12 text-(length:--body-size) sm:gap-5 sm:pt-5">
       <ProfileBody profile={profile} totals={profileTotals(started)} games={games} cards={cards} isOwner={isOwner} />
     </main>
