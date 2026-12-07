@@ -15,11 +15,11 @@ Game.skin    → optional: replaces the section + entry renderers entirely (e.g.
 icons        → components/icons/<slug>/, each with an outline and a filled state
 ```
 
-Themes are CSS variables defined as TypeScript constants in `lib/themes/tokens.ts` (theme → game `accent` → per-game overrides in `GAME_TOKENS` → skin, via `gameTokens`; every registered game's final tokens are contrast-tested). A game page renders `<ThemeStyle game={game} />`, a plain `<style>` that sets them on `:root` while the page is mounted, so the site header (outside the page, in the root layout) follows the theme too; elsewhere the header and body fall back to the default look (`.site-header` in `app/globals.css`). Components only use the variables (`bg-(--surface)`, `text-(--text)`), never raw hex. Skins add their own prefixed tokens (`--smw-frame`, …) in `SKIN_TOKENS`. Theme fonts load through `next/font` in `app/layout.tsx` with `preload: false` (Nunito 400–900, Press Start 2P, Pixelify Sans 500–700, Inter, Space Grotesk 500/700, Cinzel and EB Garamond (variable) so far; Rajdhani arrives with FF7R).
+Themes are CSS variables defined as TypeScript constants in `lib/themes/tokens.ts` (theme → game `accent` → per-game overrides in `GAME_TOKENS` → skin, via `gameTokens`; every registered game's final tokens are contrast-tested). A game page renders `<ThemeStyle game={game} />`, a `<style>` that sets them on `:root` while the page is on screen (`components/themes/PageStyle.tsx`: client navigation keeps the page you left mounted but hidden, so its sheet is switched off with `media="not all"` when React hides it; never render a bare document-wide `<style>` in a page), so the site header (outside the page, in the root layout) follows the theme too; elsewhere the header and body fall back to the default look (`.site-header` in `app/globals.css`). Components only use the variables (`bg-(--surface)`, `text-(--text)`), never raw hex. Skins add their own prefixed tokens (`--smw-frame`, …) in `SKIN_TOKENS`. Theme fonts load through `next/font` in `app/layout.tsx` with `preload: false` (Nunito 400–900, Press Start 2P, Pixelify Sans 500–700, Inter, Space Grotesk 500/700, Cinzel and EB Garamond (variable) so far; Rajdhani arrives with FF7R).
 
 ### Token list (every theme defines all of these)
 
-**Site header** (`components/layout/SiteHeader.tsx`, same on every page): a minimal 48px bar, the checkmark mark + "Polymaths" wordmark (`--font-display`, else the site heading font) on the left, and the avatar (ringed, initials in the header colors) or a "Sign in" pill on the right. Content is 1040px wide to line up with a game page. Colors come from `--header-bg` / `--header-text` / `--header-stripe` (Jan chose "minimal", 2026-11-17).
+**Site header** (`components/layout/SiteHeader.tsx`, same on every page): a 56px nav bar (Jan, 2026-12-07; replaces 2026-11-17's "minimal"): the checkmark mark + "Polymaths" wordmark (`--font-display`, else the site heading font), **Games** and **Profile** links (`HeaderNav`; the current one gets a `currentColor` 12% pill), the game search ("Find a game", `HeaderSearch`: a `currentColor` 9% box with a dropdown of links), and the avatar (ringed, initials in the header colors) or a "Sign in" pill. On phones the links are hidden and search is a button that opens the box under the bar. Content is 1040px wide to line up with a game page. Colors come from `--header-bg` / `--header-text` / `--header-stripe`.
 
 `--bg`, `--surface`, `--surface-2`, `--border`, `--text`, `--muted`, `--accent`, `--on-accent` (text on accent), `--done-bg`, `--done-border`, `--header-bg`, `--header-text`, `--header-stripe`, `--radius-card`, `--radius-control`, `--radius-box` (tick boxes; `--radius-control` is a pill in some themes), `--name-weight` (entry names on rows and tiles), `--font-body`, `--font-display`, `--display-case` (`none` or `uppercase`), `--shadow-card`.
 
@@ -89,6 +89,17 @@ Signature: progress ring, category chips, gallery cards with "Image" slots for b
 Icons: vinyl disc (music discs), red materia orb (summons), sword (weapons), dress (bridal outfits), card (Battle Intel, flyers, Fort Condor).
 
 ---
+
+## Cover art (home page, 2026-12-07)
+
+Every game has box art for the home page's Spotlight and shelf (`docs/decisions/2026-12-07-home-spotlight-and-covers.md`): `public/games/<slug>/cover.*`, the art manifest's `cover` entry, and `data/games/<slug>/cover.json`, which frames it in a 3:4 box (`lib/games/cover.ts`):
+
+- `fit: "cover"` fills the box and crops; `fit: "contain"` shows the whole cover over a blurred, darkened copy of itself (for covers that aren't portrait, like Super Mario World's SNES box).
+- `x` / `y` (0–100): the focal point, where the image sits and what it zooms around. `zoom`: 1–4.
+
+`components/games/CoverArt.tsx` draws the frame (`next/image`); without a cover it shows the themed placeholder (initials + "Image" in the game's header colours). The progress line, % ring and badge use the game's `PROFILE_BOXES` colour.
+
+**Crop tool:** run `pnpm dev` and open `/dev/covers`. Pick a game, drag the cover (or arrow keys, Shift for bigger steps), zoom with the wheel, the slider or + / −, choose the fit, and check the live previews (the real Spotlight and shelf tiles at desktop and phone size). **Save** writes `cover.json`; commit it. The page is a 404 in production builds and the save action refuses outside development.
 
 ## Section layouts
 

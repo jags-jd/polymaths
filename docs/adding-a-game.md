@@ -35,6 +35,7 @@
 
 - `data/games/<slug>/index.ts` — the `Game` object
 - `data/games/<slug>/art.ts` — art manifest (can start empty; placeholders render automatically)
+- Cover art: the box art in `public/games/<slug>/cover.png|jpg`, a `cover` entry in `art.ts` (source URL, owner, license), and `data/games/<slug>/cover.json` (start with `{ "fit": "cover", "x": 50, "y": 50, "zoom": 1 }`, imported as `cover` in the registry entry); then frame it with the crop tool (`pnpm dev`, `/dev/covers`). See `docs/themes.md`, "Cover art".
 - Add the game to `data/games/registry.ts`
 - Icons in `components/icons/<slug>/` if the game needs its own set (outline + filled)
 - `docs/games/<slug>.md` — sources, counts per section, single-source items, open questions

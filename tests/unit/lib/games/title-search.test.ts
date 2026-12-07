@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeTitle, titleMatches } from "@/components/home/GameSearch";
+import { normalizeTitle, titleMatches } from "@/lib/games/title-search";
 
 describe("home game search", () => {
   it("matches every word of the query, in any order, ignoring case, accents and punctuation", () => {

@@ -2,19 +2,24 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { HEADER_FOCUS } from "@/components/layout/header-styles";
+import { HeaderNav } from "@/components/layout/HeaderNav";
+import { HeaderSearch } from "@/components/layout/HeaderSearch";
 import { UserMenu } from "@/components/layout/UserMenu";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
+import { hasPage, listGames } from "@/lib/games/load";
 
 /**
- * The minimal site bar (docs/themes.md, "Site header"). Colors come from the
- * `--header-*` tokens, so on a game page it takes that game's look.
+ * The site bar (docs/themes.md, "Site header"; nav bar chosen by Jan
+ * 2026-12-07, docs/design/home-options.html "A"): logo, Games / Profile,
+ * game search, account. Colors come from the `--header-*` tokens, so on a
+ * game page it takes that game's look.
  */
 
 export function SiteHeader() {
   return (
-    <header className="site-header">
+    <header className="site-header relative">
       {/* Same width as a game page's content, so the logo lines up with the cards. */}
-      <div className="mx-auto flex h-12 w-full max-w-[1040px] items-center justify-between gap-4 px-4">
+      <div className="mx-auto flex h-14 w-full max-w-[1040px] items-center gap-3 px-4 sm:gap-6">
         <Link
           href="/"
           className={`${HEADER_FOCUS} flex items-center gap-2 rounded-md font-[family-name:var(--font-display,var(--font-heading))] text-[calc(17px*var(--display-size,1))] [font-weight:var(--display-weight,800)] [text-transform:var(--wordmark-case,none)] tracking-tight`}
@@ -27,11 +32,29 @@ export function SiteHeader() {
           Polymaths
         </Link>
         {/* The session is read at request time, so it streams in (Cache Components). */}
-        <Suspense fallback={<div className="size-8" aria-hidden="true" />}>
-          <HeaderAccount />
+        <Suspense fallback={<div className="ml-auto size-8" aria-hidden="true" />}>
+          <HeaderRest />
         </Suspense>
       </div>
     </header>
+  );
+}
+
+/** Nav, search and account: the nav needs your IGN, so all three stream in together. */
+async function HeaderRest() {
+  const user = await getSessionUser();
+  const profile = user ? await getMyProfile() : null;
+  const games = listGames()
+    .filter(hasPage)
+    .map((g) => ({ slug: g.slug, title: g.title }));
+  return (
+    <>
+      <HeaderNav ign={profile?.ign ?? null} />
+      <div className="ml-auto flex items-center gap-2 sm:gap-4">
+        <HeaderSearch games={games} />
+        <HeaderAccount />
+      </div>
+    </>
   );
 }
 

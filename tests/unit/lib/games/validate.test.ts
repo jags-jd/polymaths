@@ -96,4 +96,16 @@ describe("validateRegistry", () => {
       "fixture-quest art: meadow-boss.source: Non-original art must record its source URL",
     ]);
   });
+
+  it("checks cover.json: a valid crop, and a cover in art.ts to crop", () => {
+    const cover = { ...fixtureArt["meadow-boss"]!, file: "cover.png" };
+    const crop = { fit: "contain", x: 40, y: 60, zoom: 1.5 };
+    expect(validateRegistry([{ game: fixtureGame, art: { ...fixtureArt, cover }, cover: crop }], allFilesExist)).toEqual([]);
+    expect(validateRegistry([{ game: fixtureGame, art: fixtureArt, cover: crop }], allFilesExist)).toEqual([
+      'fixture-quest: cover.json crops a cover, but art.ts has no "cover" entry',
+    ]);
+    const problems = validateRegistry([{ game: fixtureGame, art: { ...fixtureArt, cover }, cover: { ...crop, zoom: 9 } }], allFilesExist);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^fixture-quest cover\.json: zoom/);
+  });
 });

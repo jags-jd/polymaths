@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polymaths — home: header + game card options</title>
+<!-- Prototype only (2026-12-07). Covers: docs/design/source/covers/ (Wikipedia, official-unlicensed). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#141414; --muted:#6b6b6b; --line:#e7e5e2; --bg:#faf9f7; --card:#fff; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:Inter, system-ui, sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; text-decoration:none; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
+
+  /* ---------- Prototype switcher (not part of the design) ---------- */
+  .switcher { position:sticky; top:0; z-index:50; background:#ffe9a8; border-bottom:1px solid #e8cf7a; font-size:13px; }
+  .switcher .wrap { display:flex; flex-wrap:wrap; gap:6px 18px; padding:8px 16px; align-items:center; }
+  .switcher b { margin-right:4px; }
+  .switcher button { font:inherit; border:1px solid #b99a3c; background:#fff8dc; border-radius:999px; padding:3px 10px; cursor:pointer; }
+  .switcher button[aria-pressed="true"] { background:#141414; color:#fff; border-color:#141414; }
+  .switcher .note { color:#6d5a1c; flex-basis:100%; }
+
+  [hidden] { display:none !important; }
+
+  /* ---------- Header A: navigation bar ---------- */
+  .hA { background:#fff; border-bottom:1px solid var(--line);  }
+  .hA .wrap { height:60px; display:flex; align-items:center; gap:28px; }
+  .logo { display:flex; align-items:center; gap:8px; font-weight:800; font-size:18px; letter-spacing:-.02em; }
+  .hA nav { display:flex; gap:4px; }
+  .hA nav a { padding:7px 12px; border-radius:8px; font-weight:600; font-size:14px; color:var(--muted); }
+  .hA nav a.on { color:var(--ink); background:#f1efec; }
+  .hA .search { margin-left:auto; display:flex; align-items:center; gap:8px; background:#f4f2ef; border-radius:10px; padding:0 12px; height:36px; width:260px; color:var(--muted); font-size:14px; }
+  .hA .search kbd { margin-left:auto; font:600 11px Inter; border:1px solid #d9d6d1; border-radius:5px; padding:1px 5px; background:#fff; }
+  .avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#f6a54a,#e2477a); color:#fff; display:grid; place-items:center; font-weight:800; font-size:13px; flex:none; }
+
+  /* ---------- Header B: dark HUD bar ---------- */
+  .hB { background:#101013; color:#f4f2ee;  }
+  .hB .wrap { height:56px; display:flex; align-items:center; gap:22px; }
+  .hB .logo svg { color:#ffd23f; }
+  .hB nav { display:flex; gap:20px; font-size:14px; font-weight:600; }
+  .hB nav a { color:#a9a6a0; padding:18px 0; border-bottom:2px solid transparent; }
+  .hB nav a.on { color:#fff; border-color:#ffd23f; }
+  .hB .right { margin-left:auto; display:flex; align-items:center; gap:14px; }
+  .hB .chip { display:flex; align-items:center; gap:8px; background:#1d1d22; border:1px solid #2c2c33; border-radius:999px; padding:5px 12px 5px 8px; font-size:13px; font-weight:600; }
+  .hB .chip i { width:18px; height:18px; border-radius:50%; background:#ffd23f; color:#101013; display:grid; place-items:center; font-style:normal; font-size:11px; font-weight:900; }
+  .hB .who { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700; }
+  .hB .who small { display:block; color:#8d8a84; font-weight:500; }
+  .hB .iconbtn { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; background:#1d1d22; color:#cfccc6; }
+
+  /* ---------- Header C: greeting hero ---------- */
+  .hC { background:#f3efe8; border-bottom:1px solid var(--line); }
+  .hC .bar { height:56px; display:flex; align-items:center; gap:16px; }
+  .hC .bar .links { margin-left:auto; display:flex; gap:18px; align-items:center; font-size:14px; font-weight:600; color:var(--muted); }
+  .hC .hero { padding:22px 0 34px; display:flex; align-items:flex-end; gap:24px; flex-wrap:wrap; }
+  .hC .hero .avatar { width:64px; height:64px; font-size:22px; box-shadow:0 0 0 4px #fff, 0 6px 18px rgba(0,0,0,.12); }
+  .hC h1 { font-size:34px; letter-spacing:-.03em; font-weight:800; line-height:1.1; }
+  .hC p { color:var(--muted); margin-top:4px; }
+  .hC .stats { margin-left:auto; display:flex; gap:10px; }
+  .hC .stat { background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 16px; min-width:104px; }
+  .hC .stat b { display:block; font-size:22px; letter-spacing:-.02em; }
+  .hC .stat span { font-size:12px; color:var(--muted); font-weight:500; }
+
+  main.wrap { padding-top:36px; padding-bottom:80px; }
+  h2 { font-size:22px; letter-spacing:-.02em; font-weight:800; margin:0 0 16px; display:flex; align-items:baseline; gap:10px; }
+  h2 small { font-size:14px; color:var(--muted); font-weight:500; letter-spacing:0; }
+  section + section { margin-top:44px; }
+  .bar-track { height:8px; border-radius:99px; background:#ecebe8; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:99px; background:var(--accent); }
+  .cover { background-size:cover; background-position:center; }
+
+  /* ---------- Cards 1: box-art shelf ---------- */
+  .c1 { display:grid; grid-template-columns:repeat(5,1fr); gap:20px; }
+  .c1 .tile { display:block; }
+  .c1 .art { position:relative; aspect-ratio:3/4; border-radius:12px; overflow:hidden; box-shadow:0 1px 0 rgba(0,0,0,.04), 0 10px 24px -10px rgba(0,0,0,.35); transition:transform .18s ease, box-shadow .18s ease; }
+  .c1 .tile:hover .art { transform:translateY(-4px); box-shadow:0 18px 30px -12px rgba(0,0,0,.45); }
+  .c1 .art .prog { position:absolute; left:0; right:0; bottom:0; height:6px; background:rgba(0,0,0,.45); }
+  .c1 .art .prog div { height:100%; background:var(--accent); }
+  .c1 .art .pct { position:absolute; top:8px; right:8px; background:rgba(10,10,10,.72); color:#fff; font-weight:800; font-size:12px; padding:3px 8px; border-radius:99px; backdrop-filter:blur(6px); }
+  /* Covers that aren't portrait (SNES box is landscape, Yoshi is square): the whole cover,
+     centred, over a blurred and darkened copy of itself. Portrait covers stay full-bleed. */
+  .c1 .art.fit { background:#111; display:grid; place-items:center; isolation:isolate; }
+  .c1 .art.fit::before { content:""; position:absolute; inset:-24px; background:var(--cover) center/cover; filter:blur(18px) saturate(1.2) brightness(.6); z-index:-1; }
+  .c1 .art.fit img { width:100%; height:auto; display:block; box-shadow:0 10px 24px -8px rgba(0,0,0,.6); }
+  .c1 .name { font-weight:700; font-size:14px; margin-top:10px; line-height:1.25; }
+  .c1 .sub { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .c1.dim .art { filter:saturate(.85); }
+
+  /* ---------- Cards 2: cover banner (today's card, art in the band) ---------- */
+  .c2 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .c2 .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:block; transition:transform .18s, box-shadow .18s; }
+  .c2 .card:hover { transform:translateY(-3px); box-shadow:0 16px 30px -16px rgba(0,0,0,.35); }
+  .c2 .band { height:150px; position:relative; }
+  .c2 .band::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 35%, rgba(0,0,0,.78)); }
+  .c2 .band h3 { position:absolute; left:18px; right:18px; bottom:14px; z-index:1; color:#fff; font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.15; text-shadow:0 1px 8px rgba(0,0,0,.5); }
+  .c2 .band .edge { position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--accent); z-index:1; }
+  .c2 .body { padding:14px 18px 18px; }
+  .c2 .sub { font-size:12.5px; color:var(--muted); }
+  .c2 .row { display:flex; justify-content:space-between; align-items:baseline; margin:10px 0 10px; }
+  .c2 .row b { font-size:22px; letter-spacing:-.02em; }
+  .c2 .row span { font-size:13px; color:var(--muted); }
+  .c2 .start { display:flex; justify-content:space-between; margin-top:10px; font-size:14px; color:var(--muted); }
+  .c2 .start b { color:var(--ink); }
+
+  /* ---------- Cards 3: continue rows ---------- */
+  .c3 { display:flex; flex-direction:column; gap:12px; }
+  .c3 .rowcard { display:grid; grid-template-columns:96px 1fr 200px auto; gap:20px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 20px 12px 12px; transition:box-shadow .18s, transform .18s; }
+  .c3 .rowcard:hover { box-shadow:0 12px 26px -16px rgba(0,0,0,.35); transform:translateY(-2px); }
+  .c3 .thumb { width:96px; height:96px; border-radius:12px; }
+  .c3 h3 { font-size:18px; font-weight:800; letter-spacing:-.02em; }
+  .c3 .sub { font-size:13px; color:var(--muted); margin-top:3px; }
+  .c3 .last { font-size:13px; margin-top:8px; color:#3c3c3c; }
+  .c3 .last em { font-style:normal; color:var(--muted); }
+  .c3 .pc b { font-size:26px; letter-spacing:-.03em; }
+  .c3 .pc span { font-size:12.5px; color:var(--muted); display:block; margin:2px 0 8px; }
+  .c3 .go { font-weight:700; font-size:14px; background:var(--ink); color:#fff; border-radius:999px; padding:9px 16px; white-space:nowrap; }
+  .c3-all { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .c3-all .mini { display:flex; gap:14px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px; }
+  .c3-all .mini .thumb { width:64px; height:64px; border-radius:10px; flex:none; }
+  .c3-all .mini h3 { font-size:15px; font-weight:700; line-height:1.2; }
+  .c3-all .mini .sub { font-size:12px; color:var(--muted); margin-top:3px; }
+
+  /* ---------- Cards 4: spotlight + shelf ---------- */
+  .c4-hero { position:relative; border-radius:22px; overflow:hidden; color:#fff; min-height:280px; display:grid; grid-template-columns:200px 1fr; gap:32px; padding:32px; align-items:center; isolation:isolate; background:#141414; }
+  .c4-hero::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,.25), rgba(0,0,0,.55)); z-index:-1; }
+  .c4-hero .blur { position:absolute; inset:-40px; background-size:cover; background-position:center; filter:blur(28px) saturate(1.3) brightness(.55); z-index:-1; }
+  .c4-hero .boxart { width:200px; aspect-ratio:3/4; border-radius:14px; box-shadow:0 24px 40px -14px rgba(0,0,0,.7); }
+  .c4-hero h3 { font-size:38px; font-weight:900; letter-spacing:-.03em; line-height:1.05; margin:6px 0 4px; }
+  .c4-hero .sub { color:#e9e6e1; font-size:14px; }
+  .c4-hero .big { display:flex; align-items:center; gap:22px; margin-top:22px; }
+  .ring { --p:20; width:84px; height:84px; border-radius:50%; background:conic-gradient(var(--accent) calc(var(--p)*1%), rgba(255,255,255,.18) 0); display:grid; place-items:center; flex:none; }
+  .ring::before { content:attr(data-label); width:66px; height:66px; border-radius:50%; background:rgba(0,0,0,.55); display:grid; place-items:center; font-weight:900; font-size:19px; }
+  .c4-hero .big p { font-size:14px; color:#f1eee9; line-height:1.5; }
+  .c4-hero .big p b { font-size:16px; opacity:1; }
+  .c4-hero .cta { display:inline-block; margin-top:14px; background:#fff; color:#111; font-weight:800; font-size:14px; padding:10px 18px; border-radius:999px; }
+  .c4-shelf-head { margin-top:36px; }
+  .c4-c1 { grid-template-columns:repeat(5,1fr); }
+  .c4-hero .boxart.fit { position:relative; overflow:hidden; background:#111; display:grid; place-items:center; isolation:isolate; }
+  .c4-hero .boxart.fit::before { content:""; position:absolute; inset:-24px; background:var(--cover) center/cover; filter:blur(18px) saturate(1.2) brightness(.6); z-index:-1; }
+  .c4-hero .boxart.fit img { width:100%; height:auto; display:block; }
+  .c4-shelf { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:20px; }
+  .c4-shelf .tile .art { aspect-ratio:16/10; border-radius:12px; position:relative; overflow:hidden; }
+  .c4-shelf .tile .art .prog { position:absolute; left:10px; right:10px; bottom:10px; height:5px; border-radius:9px; background:rgba(255,255,255,.35); }
+  .c4-shelf .tile .art .prog div { height:100%; border-radius:9px; background:#fff; }
+  .c4-shelf .name { font-weight:700; font-size:14px; margin-top:9px; }
+  .c4-shelf .sub { font-size:12.5px; color:var(--muted); margin-top:2px; }
+
+  @media (max-width:760px) {
+    .hA nav, .hA .search { display:none; } .hA .avatar { margin-left:auto; }
+    .hB nav, .hB .chip { display:none; }
+    .hC .stats { margin-left:0; width:100%; } .hC .stat { flex:1; min-width:0; } .hC h1 { font-size:26px; }
+    .c1 { grid-template-columns:repeat(2,1fr); gap:14px; }
+    .c2, .c3-all { grid-template-columns:1fr; }
+    .c3 .rowcard { grid-template-columns:72px 1fr; padding:10px; gap:12px; } .c3 .thumb { width:72px; height:72px; }
+    .c3 .pc { grid-column:1/-1; } .c3 .go { display:none; }
+    .c4-hero { grid-template-columns:1fr; padding:22px; } .c4-hero .boxart { width:120px; } .c4-hero h3 { font-size:28px; }
+    .c4-shelf, .c4-c1 { grid-template-columns:repeat(2,1fr); }
+  }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="switcher"><div class="wrap">
+  <span><b>Header</b>
+    <button data-group="header" data-value="A" aria-pressed="true">A · Nav bar</button>
+    <button data-group="header" data-value="B">B · Dark HUD</button>
+    <button data-group="header" data-value="C">C · Greeting</button>
+  </span>
+  <span><b>Cards</b>
+    <button data-group="cards" data-value="1" aria-pressed="true">1 · Box-art shelf</button>
+    <button data-group="cards" data-value="2">2 · Cover banner</button>
+    <button data-group="cards" data-value="3">3 · Continue rows</button>
+    <button data-group="cards" data-value="4">4 · Spotlight</button>
+  </span>
+  <span class="note">Prototype: mix any header with any card style. Narrow the window to see the phone layout.</span>
+</div></div>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="mark" viewBox="0 0 28 28"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="22" height="22" rx="7"/><path d="M9 14.5l3.5 3.5L19.5 10.5"/></g></symbol></svg>
+
+<!-- Header A -->
+<header class="hA" data-show="header-A"><div class="wrap">
+  <a class="logo" href="#"><svg width="24" height="24"><use href="#mark"/></svg>Polymaths</a>
+  <nav><a class="on" href="#">My games</a><a href="#">All games</a><a href="#">Profile</a></nav>
+  <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search games<kbd>/</kbd></div>
+  <span class="avatar">J</span>
+</div></header>
+
+<!-- Header B -->
+<header class="hB" data-show="header-B"><div class="wrap">
+  <a class="logo" href="#"><svg width="24" height="24"><use href="#mark"/></svg>Polymaths</a>
+  <nav><a class="on" href="#">Games</a><a href="#">Profile</a></nav>
+  <div class="right">
+    <span class="iconbtn" title="Search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+    <span class="chip"><i>✓</i>76 things done</span>
+    <span class="who"><span class="avatar">J</span><span>Jan<small>/u/jan</small></span></span>
+  </div>
+</div></header>
+
+<!-- Header C -->
+<header class="hC" data-show="header-C"><div class="wrap">
+  <div class="bar">
+    <a class="logo" href="#"><svg width="24" height="24"><use href="#mark"/></svg>Polymaths</a>
+    <div class="links"><a href="#">Search</a><a href="#">Profile</a><span class="avatar" style="width:30px;height:30px;font-size:12px">J</span></div>
+  </div>
+  <div class="hero">
+    <span class="avatar">J</span>
+    <div><h1>Welcome back, Jan</h1><p>Super Mario World is 20% done. Pick up where you left off.</p></div>
+    <div class="stats">
+      <div class="stat"><b>2</b><span>games started</span></div>
+      <div class="stat"><b>76</b><span>things done</span></div>
+      <div class="stat"><b>0</b><span>at 100%</span></div>
+    </div>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<!-- ===== Cards 1: box-art shelf ===== -->
+<div data-show="cards-1">
+  <section>
+    <h2>My games <small>2 started</small></h2>
+    <div class="c1">
+      <a class="tile" href="#" style="--accent:#E60012"><div class="art fit" style="--cover:url(source/covers/super-mario-world.png)"><img src="source/covers/super-mario-world.png" alt=""><span class="pct">20%</span><div class="prog"><div style="width:20%"></div></div></div><div class="name">Super Mario World</div><div class="sub">74 of 358 done</div></a>
+      <a class="tile" href="#" style="--accent:#5BC236"><div class="art fit" style="--cover:url(source/covers/yoshis-crafted-world.jpg)"><img src="source/covers/yoshis-crafted-world.jpg" alt=""><span class="pct">0%</span><div class="prog"><div style="width:1%"></div></div></div><div class="name">Yoshi's Crafted World</div><div class="sub">2 of 958 done</div></a>
+    </div>
+  </section>
+  <section>
+    <h2>All games</h2>
+    <div class="c1 dim">
+      <a class="tile" href="#"><div class="art cover" style="background-image:url(source/covers/stellar-blade.png)"></div><div class="name">Stellar Blade</div><div class="sub">PS5 · PC</div></a>
+      <a class="tile" href="#"><div class="art cover" style="background-image:url(source/covers/elden-ring.jpg)"></div><div class="name">Elden Ring</div><div class="sub">PS5 · PS4 · Xbox · PC</div></a>
+      <a class="tile" href="#"><div class="art cover" style="background-image:url(source/covers/final-fantasy-vii-remake-intergrade.png)"></div><div class="name">Final Fantasy VII Remake Intergrade</div><div class="sub">PS5 · PC</div></a>
+    </div>
+  </section>
+</div>
+
+<!-- ===== Cards 2: cover banner ===== -->
+<div data-show="cards-2">
+  <section>
+    <h2>My games</h2>
+    <div class="c2">
+      <a class="card" href="#" style="--accent:#E60012"><div class="band cover" style="background-image:url(source/covers/super-mario-world.png);background-position:center 30%"><h3>Super Mario World</h3><div class="edge"></div></div><div class="body"><div class="sub">SNES · Nintendo Switch Online</div><div class="row"><b>20%</b><span>74 of 358 done</span></div><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div></div></a>
+      <a class="card" href="#" style="--accent:#5BC236"><div class="band cover" style="background-image:url(source/covers/yoshis-crafted-world.jpg);background-position:center 40%"><h3>Yoshi's Crafted World</h3><div class="edge"></div></div><div class="body"><div class="sub">Nintendo Switch</div><div class="row"><b>0%</b><span>2 of 958 done</span></div><div class="bar-track"><div class="bar-fill" style="width:1%"></div></div></div></a>
+    </div>
+  </section>
+  <section>
+    <h2>All games</h2>
+    <div class="c2">
+      <a class="card" href="#" style="--accent:#E86A5C"><div class="band cover" style="background-image:url(source/covers/stellar-blade.png);background-position:center 30%"><h3>Stellar Blade</h3><div class="edge"></div></div><div class="body"><div class="sub">PS5 · PC</div><div class="start">Not started <b>Start →</b></div></div></a>
+      <a class="card" href="#" style="--accent:#C9A55A"><div class="band cover" style="background-image:url(source/covers/elden-ring.jpg);background-position:center 25%"><h3>Elden Ring</h3><div class="edge"></div></div><div class="body"><div class="sub">PS5 · PS4 · Xbox Series X|S · Xbox One · PC</div><div class="start">Not started <b>Start →</b></div></div></a>
+      <a class="card" href="#" style="--accent:#4FD1A5"><div class="band cover" style="background-image:url(source/covers/final-fantasy-vii-remake-intergrade.png);background-position:center 20%"><h3>Final Fantasy VII Remake Intergrade</h3><div class="edge"></div></div><div class="body"><div class="sub">PS5 · PC</div><div class="start">Not started <b>Start →</b></div></div></a>
+    </div>
+  </section>
+</div>
+
+<!-- ===== Cards 3: continue rows ===== -->
+<div data-show="cards-3">
+  <section>
+    <h2>Continue playing</h2>
+    <div class="c3">
+      <a class="rowcard" href="#" style="--accent:#E60012"><div class="thumb cover" style="background-image:url(source/covers/super-mario-world.png);background-position:30% center"></div><div><h3>Super Mario World</h3><div class="sub">SNES · Nintendo Switch Online</div><div class="last"><em>Last ticked:</em> Donut Plains 2 · secret exit</div></div><div class="pc"><b>20%</b><span>74 of 358 done</span><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div></div><span class="go">Continue →</span></a>
+      <a class="rowcard" href="#" style="--accent:#5BC236"><div class="thumb cover" style="background-image:url(source/covers/yoshis-crafted-world.jpg)"></div><div><h3>Yoshi's Crafted World</h3><div class="sub">Nintendo Switch</div><div class="last"><em>Last ticked:</em> Yoshi's Lucky Day · Sprout</div></div><div class="pc"><b>0%</b><span>2 of 958 done</span><div class="bar-track"><div class="bar-fill" style="width:1%"></div></div></div><span class="go">Continue →</span></a>
+    </div>
+  </section>
+  <section>
+    <h2>Start something new</h2>
+    <div class="c3-all">
+      <a class="mini" href="#"><div class="thumb cover" style="background-image:url(source/covers/stellar-blade.png)"></div><div><h3>Stellar Blade</h3><div class="sub">PS5 · PC · 340 things</div></div></a>
+      <a class="mini" href="#"><div class="thumb cover" style="background-image:url(source/covers/elden-ring.jpg);background-position:center 20%"></div><div><h3>Elden Ring</h3><div class="sub">PS5 · Xbox · PC · 551 things</div></div></a>
+      <a class="mini" href="#"><div class="thumb cover" style="background-image:url(source/covers/final-fantasy-vii-remake-intergrade.png);background-position:center 15%"></div><div><h3>Final Fantasy VII Remake Intergrade</h3><div class="sub">PS5 · PC · 340 things</div></div></a>
+    </div>
+  </section>
+</div>
+
+<!-- ===== Cards 4: spotlight + shelf ===== -->
+<div data-show="cards-4">
+  <section>
+    <div class="c4-hero" style="--accent:#E60012">
+      <div class="blur" style="background-image:url(source/covers/super-mario-world.png)"></div>
+      <div class="boxart fit" style="--cover:url(source/covers/super-mario-world.png)"><img src="source/covers/super-mario-world.png" alt=""></div>
+      <div>
+        <h3>Super Mario World</h3>
+        <div class="sub">SNES · Nintendo Switch Online</div>
+        <div class="big"><div class="ring" style="--p:20" data-label="20%"></div><p><b>74 of 358 done</b><br>Next up: Donut Plains · 3 secret exits left<br>World 2 is 60% done</p></div>
+        <a class="cta" href="#">Continue →</a>
+      </div>
+    </div>
+    <h2 class="c4-shelf-head">Your games</h2>
+    <div class="c1 c4-c1">
+      <a class="tile" href="#" style="--accent:#5BC236"><div class="art fit" style="--cover:url(source/covers/yoshis-crafted-world.jpg)"><img src="source/covers/yoshis-crafted-world.jpg" alt=""><span class="pct">0%</span><div class="prog"><div style="width:1%"></div></div></div><div class="name">Yoshi's Crafted World</div><div class="sub">2 of 958 done</div></a>
+      <a class="tile" href="#"><div class="art cover" style="background-image:url(source/covers/stellar-blade.png)"></div><div class="name">Stellar Blade</div><div class="sub">Not started</div></a>
+      <a class="tile" href="#"><div class="art cover" style="background-image:url(source/covers/elden-ring.jpg)"></div><div class="name">Elden Ring</div><div class="sub">Not started</div></a>
+      <a class="tile" href="#"><div class="art cover" style="background-image:url(source/covers/final-fantasy-vii-remake-intergrade.png)"></div><div class="name">Final Fantasy VII Remake Intergrade</div><div class="sub">Not started</div></a>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<script>
+  const state = { header: "A", cards: "1" };
+  function apply() {
+    document.querySelectorAll("[data-show]").forEach((el) => {
+      const [group, value] = el.dataset.show.split("-");
+      el.hidden = state[group] !== value;
+    });
+    document.querySelectorAll(".switcher button").forEach((b) => b.setAttribute("aria-pressed", String(state[b.dataset.group] === b.dataset.value)));
+  }
+  document.querySelectorAll(".switcher button").forEach((b) => b.addEventListener("click", () => { state[b.dataset.group] = b.dataset.value; apply(); }));
+  apply();
+</script>
+</body>
+</html>

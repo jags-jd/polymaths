@@ -1,9 +1,18 @@
 import type { ArtManifest } from "@/lib/games/schema";
 
 /**
- * Art manifest — see CLAUDE.md "Art policy". No images yet: boss tiles use the
+ * Art manifest — see CLAUDE.md "Art policy". Only the cover so far: boss tiles use the
  * themed placeholder until art is added (each with its source logged here).
  */
-const art: ArtManifest = {};
+const art: ArtManifest = {
+  // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
+  cover: {
+    file: "cover.png",
+    alt: "Final Fantasy VII Remake cover art: Cloud facing Shinra headquarters",
+    source: "https://en.wikipedia.org/wiki/File:FFVIIRemake.png",
+    owner: "Square Enix",
+    license: "official-unlicensed",
+  },
+};
 
 export default art;

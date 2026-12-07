@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { summarizeGames, type DatedProgressRow } from "@/lib/games/my-games";
+import { lastTickedSection, summarizeGames, type DatedProgressRow } from "@/lib/games/my-games";
 import type { Check, Game } from "@/lib/games/schema";
 import { clone, fixtureGame, otherGame } from "@/tests/unit/fixtures/games";
 
@@ -57,5 +57,26 @@ describe("summarizeGames", () => {
   it("lists every game, skinned or not (shared layouts since phase 0.4)", () => {
     const plain = clone(otherGame) as Game;
     expect(summarizeGames([quest, plain], [])).toEqual({ started: [], others: [quest, plain] });
+  });
+});
+
+describe("lastTickedSection", () => {
+  const at = (item_id: string, updated_at: string, value = 1): DatedProgressRow => ({ game_slug: "fixture-quest", item_id, value, updated_at });
+
+  it("names the section of the newest tick, with that section's progress", () => {
+    const rows = [at("fq-meadow-1-exit", "2026-11-10T09:00:00+00:00"), at("fq-meadow-boss-exit", "2026-11-11T09:00:00+00:00")];
+    expect(lastTickedSection(quest, rows)).toEqual({ title: "Meadow", progress: expect.objectContaining({ done: 2 }) });
+  });
+
+  it("never names a spoiler section: falls back to the newest tick outside one", () => {
+    const rows = [at("fq-meadow-1-exit", "2026-11-10T09:00:00+00:00"), at("fq-cave-1-exit", "2026-11-14T09:00:00+00:00")];
+    expect(lastTickedSection(quest, rows)?.title).toBe("Meadow");
+    expect(lastTickedSection(quest, [at("fq-cave-1-exit", "2026-11-14T09:00:00+00:00")])).toBeNull();
+  });
+
+  it("skips unticks, goals and other games' rows", () => {
+    expect(lastTickedSection(quest, [at("fq-meadow-1-exit", "2026-11-10T09:00:00+00:00", 0)])).toBeNull();
+    expect(lastTickedSection(quest, [at("fq-goal-all-exits-done", "2026-11-10T09:00:00+00:00")])).toBeNull();
+    expect(lastTickedSection(quest, [row("other-game", "og-thing-done", "2026-11-10T09:00:00+00:00")])).toBeNull();
   });
 });

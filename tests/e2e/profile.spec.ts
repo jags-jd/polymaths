@@ -82,9 +82,9 @@ test("spoilers follow the viewer's progress, not the owner's", async ({ page, co
   await expect(milestones.getByText(AFLAME.name)).toHaveCount(0);
   await expect(milestones.getByRole("button", { name: "Hidden spoiler. Reveal it" })).toHaveCount(1);
   // Search can't find it either.
-  await page.getByRole("searchbox").fill("Erdtree aflame");
+  await page.getByRole("searchbox", { name: "Search this checklist" }).fill("Erdtree aflame");
   await expect(page.getByRole("button", { name: new RegExp(AFLAME.name) })).toHaveCount(0);
-  await page.getByRole("searchbox").fill("Roundtable");
+  await page.getByRole("searchbox", { name: "Search this checklist" }).fill("Roundtable");
   await expect(page.getByRole("list", { name: "Search results" }).getByRole("button", { name: /Arrive at Roundtable Hold/ })).toBeVisible();
 
   // A viewer who finished it themselves sees it.

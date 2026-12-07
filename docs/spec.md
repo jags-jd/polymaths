@@ -17,15 +17,19 @@
 
 ### Home — `/`
 
-**Signed out:** short pitch, game search, and the grid of supported games. *(Shipped 2026-11-18: pitch + games grid; game search 2026-12-02.)*
+*Redesigned 2026-12-07 (Jan; `docs/decisions/2026-12-07-home-spotlight-and-covers.md`, prototype `docs/design/home-options.html`).*
+
+**Signed out:** short pitch, a sign-in button, and every supported game as a **box-art tile** (its cover, title, "Not started").
 
 **Signed in:**
 
-1. **My games** — games you've started, as cards with the game's theme color, % complete and a progress bar. Sorted by most recently updated.
-2. **Friends' activity** — recent completions by people you follow ("**Kiko** cleared **Donut Plains** in Super Mario World · 2h ago"). 30 most recent; spoilers blurred.
-3. **Game search** — filters supported games by title.
+1. **Spotlight** — your most recently played game, big: its cover over a blurred copy, title, platforms, a % ring in the game's colour, "X of Y done", the section you last ticked in ("Yoshi's Island: 7% done"; a spoiler section is never named) and Continue. With nothing ticked yet: "Nothing ticked yet, Kiko. Pick a game below to start." instead.
+2. **Games** — every other game as a box-art tile: started ones first (most recently played first, with a % badge, a progress line along the cover's bottom edge and "X of Y done"), then the rest ("Not started").
+3. **Friends' activity** — recent completions by people you follow ("**Kiko** cleared **Donut Plains** in Super Mario World · 2h ago"). 30 most recent; spoilers blurred. *(Phase 0.6.)*
 
-*Shipped 2026-11-18:* My games (cards with the game's header colors, %, bar, "X of Y done", most recently played first) and **All games** (games not started yet). Friends' activity is phase 0.6. **Game search** (2026-12-02) filters every section by title as you type (every word, any order, ignoring case, accents and punctuation) and says so when nothing matches; `components/home/GameSearch.tsx`. Code: `app/(public)/page.tsx`, `components/home/GameCard.tsx`, `lib/games/my-games.ts`.
+**Game search** is in the site header on every page ("Find a game"): type and the matching games drop down as links (every word, any order, ignoring case, accents and punctuation); Enter opens the first, ↓/↑ move through them, and it says so when nothing matches.
+
+Code: `app/(public)/page.tsx`, `components/home/Spotlight.tsx`, `components/home/Shelf.tsx`, `components/games/CoverArt.tsx`, `lib/games/my-games.ts`, `components/layout/HeaderSearch.tsx`.
 
 ### Game checklist — `/games/[slug]`
 
