@@ -9,6 +9,8 @@ import {
   parseProfileTheme,
   PROFILE_BACKGROUND_NAMES,
   PROFILE_BACKGROUNDS,
+  PROFILE_FONT_NAMES,
+  PROFILE_FONTS,
   PROFILE_PRESET_NAMES,
   PROFILE_PRESETS,
   profileLookInputSchema,
@@ -17,25 +19,25 @@ import { contrastRatio, PROFILE_PRESET_TOKENS } from "@/lib/themes/tokens";
 
 describe("parseProfileTheme (reading what's stored)", () => {
   it("reads an empty or missing theme as the default preset", () => {
-    expect(parseProfileTheme({})).toEqual({ preset: "default", background: "preset" });
-    expect(parseProfileTheme(null)).toEqual({ preset: "default", background: "preset" });
-    expect(parseProfileTheme(undefined)).toEqual({ preset: "default", background: "preset" });
+    expect(parseProfileTheme({})).toEqual({ preset: "default", background: "preset", font: "preset" });
+    expect(parseProfileTheme(null)).toEqual({ preset: "default", background: "preset", font: "preset" });
+    expect(parseProfileTheme(undefined)).toEqual({ preset: "default", background: "preset", font: "preset" });
   });
 
   it("reads a saved preset", () => {
-    expect(parseProfileTheme({ preset: "smw" })).toEqual({ preset: "smw", background: "preset" });
+    expect(parseProfileTheme({ preset: "smw" })).toEqual({ preset: "smw", background: "preset", font: "preset" });
   });
 
   it("never fails on junk: unknown presets, wrong types, arrays, strings", () => {
-    expect(parseProfileTheme({ preset: "vaporwave" })).toEqual({ preset: "default", background: "preset" });
-    expect(parseProfileTheme({ preset: 3 })).toEqual({ preset: "default", background: "preset" });
-    expect(parseProfileTheme({ preset: "SMW" })).toEqual({ preset: "default", background: "preset" });
-    expect(parseProfileTheme(["smw"])).toEqual({ preset: "default", background: "preset" });
-    expect(parseProfileTheme("smw")).toEqual({ preset: "default", background: "preset" });
+    expect(parseProfileTheme({ preset: "vaporwave" })).toEqual({ preset: "default", background: "preset", font: "preset" });
+    expect(parseProfileTheme({ preset: 3 })).toEqual({ preset: "default", background: "preset", font: "preset" });
+    expect(parseProfileTheme({ preset: "SMW" })).toEqual({ preset: "default", background: "preset", font: "preset" });
+    expect(parseProfileTheme(["smw"])).toEqual({ preset: "default", background: "preset", font: "preset" });
+    expect(parseProfileTheme("smw")).toEqual({ preset: "default", background: "preset", font: "preset" });
   });
 
   it("ignores keys it doesn't know (a later version's fields)", () => {
-    expect(parseProfileTheme({ preset: "smw", sectionOrder: ["games"], css: "body{}" })).toEqual({ preset: "smw", background: "preset" });
+    expect(parseProfileTheme({ preset: "smw", sectionOrder: ["games"], css: "body{}" })).toEqual({ preset: "smw", background: "preset", font: "preset" });
   });
 });
 
@@ -140,14 +142,14 @@ describe("onAccentFor", () => {
 
 describe("accent in the stored theme", () => {
   it("reads a valid accent, in capitals", () => {
-    expect(parseProfileTheme({ preset: "default", accentColor: "#ff8a80" })).toEqual({ preset: "default", accentColor: "#FF8A80", background: "preset" });
+    expect(parseProfileTheme({ preset: "default", accentColor: "#ff8a80" })).toEqual({ preset: "default", accentColor: "#FF8A80", background: "preset", font: "preset" });
   });
 
   it("drops junk and accents that fail their look, keeping the preset", () => {
-    expect(parseProfileTheme({ preset: "smw", accentColor: "red" })).toEqual({ preset: "smw", background: "preset" });
-    expect(parseProfileTheme({ preset: "smw", accentColor: "#FF0000; background:url(x)" })).toEqual({ preset: "smw", background: "preset" });
-    expect(parseProfileTheme({ preset: "smw", accentColor: MINT })).toEqual({ preset: "smw", background: "preset" });
-    expect(parseProfileTheme({ preset: "default", accentColor: 7 })).toEqual({ preset: "default", background: "preset" });
+    expect(parseProfileTheme({ preset: "smw", accentColor: "red" })).toEqual({ preset: "smw", background: "preset", font: "preset" });
+    expect(parseProfileTheme({ preset: "smw", accentColor: "#FF0000; background:url(x)" })).toEqual({ preset: "smw", background: "preset", font: "preset" });
+    expect(parseProfileTheme({ preset: "smw", accentColor: MINT })).toEqual({ preset: "smw", background: "preset", font: "preset" });
+    expect(parseProfileTheme({ preset: "default", accentColor: 7 })).toEqual({ preset: "default", background: "preset", font: "preset" });
   });
 
   it("saves null or no accent as the look's own; refuses a malformed one", () => {
@@ -193,7 +195,7 @@ describe("background in the stored theme", () => {
   });
 
   it("a dropped accent keeps the background", () => {
-    expect(parseProfileTheme({ preset: "smw", accentColor: "#7CE0C3", background: "grid" })).toEqual({ preset: "smw", background: "grid" });
+    expect(parseProfileTheme({ preset: "smw", accentColor: "#7CE0C3", background: "grid" })).toEqual({ preset: "smw", background: "grid", font: "preset" });
   });
 
   it("saves a known background and refuses others", () => {
@@ -203,11 +205,35 @@ describe("background in the stored theme", () => {
 
   it("stores a chosen background; the look's own isn't stored", () => {
     expect(mergeProfileTheme({ preset: "default" }, { preset: "default", background: "dots" })).toEqual({ preset: "default", background: "dots" });
-    expect(mergeProfileTheme({ preset: "default", background: "dots" }, { preset: "default", background: "preset" })).toEqual({ preset: "default" });
+    expect(mergeProfileTheme({ preset: "default", background: "dots" }, { preset: "default", background: "preset", font: "preset" })).toEqual({ preset: "default" });
     expect(mergeProfileTheme({ preset: "default", background: "dots" }, { preset: "smw" })).toEqual({ preset: "smw" });
   });
 
   it("names every background", () => {
     expect(Object.keys(PROFILE_BACKGROUND_NAMES).sort()).toEqual([...PROFILE_BACKGROUNDS].sort());
+  });
+});
+
+// --- Display font (#30) ----------------------------------------------------------
+
+describe("font in the stored theme", () => {
+  it("reads every font; anything else is the look's own", () => {
+    for (const font of PROFILE_FONTS) expect(parseProfileTheme({ preset: "default", font }).font).toBe(font);
+    expect(parseProfileTheme({ preset: "default" }).font).toBe("preset");
+    expect(parseProfileTheme({ preset: "default", font: "Comic Sans" }).font).toBe("preset");
+  });
+
+  it("saves a known font and refuses others", () => {
+    expect(profileLookInputSchema.parse({ preset: "default", font: "serif" })).toEqual({ preset: "default", font: "serif" });
+    expect(profileLookInputSchema.safeParse({ preset: "default", font: "Comic Sans" }).success).toBe(false);
+  });
+
+  it("stores a chosen font; the look's own isn't stored", () => {
+    expect(mergeProfileTheme({ preset: "default" }, { preset: "default", font: "tech" })).toEqual({ preset: "default", font: "tech" });
+    expect(mergeProfileTheme({ preset: "default", font: "tech" }, { preset: "default", font: "preset" })).toEqual({ preset: "default" });
+  });
+
+  it("names every font", () => {
+    expect(Object.keys(PROFILE_FONT_NAMES).sort()).toEqual([...PROFILE_FONTS].sort());
   });
 });

@@ -30,7 +30,7 @@ export function ProfileHeader({ profile, totals, isOwner = false }: { profile: P
             "-mt-10.5 size-21 rounded-(--avatar-radius,9999px) border-4 border-(--surface) shadow-[0_0_0_1px_var(--border)] sm:-mt-13 sm:size-26",
             "in-data-[preset=smw]:border-3 in-data-[preset=smw]:border-(--border) in-data-[preset=smw]:shadow-[0_4px_0_var(--border)]",
           )}
-          textClassName="text-[32px] sm:text-[40px] in-data-[preset=smw]:text-[22px] sm:in-data-[preset=smw]:text-[28px]"
+          textClassName="text-[calc(32px*var(--initials-scale,1))] sm:text-[calc(40px*var(--initials-scale,1))]"
         />
         <div className="min-w-0 pt-1 sm:pt-3">
           <h1 id="profile-name" className={cn("m-0 text-[calc(26px*var(--display-size,1))] leading-[1.2] tracking-[0.01em] wrap-anywhere sm:text-[calc(32px*var(--display-size,1))]", DISPLAY)}>

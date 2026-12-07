@@ -15,7 +15,10 @@ import {
   onAccentFor,
   PROFILE_BACKGROUND_NAMES,
   PROFILE_BACKGROUNDS,
+  PROFILE_FONT_NAMES,
+  PROFILE_FONTS,
   type ProfileBackground,
+  type ProfileFont,
   PROFILE_PRESET_NAMES,
   PROFILE_PRESETS,
   type ProfilePreset,
@@ -28,7 +31,7 @@ const ERROR_TEXT = "text-[#FF8F85]";
 /** As the other settings inputs. */
 const FIELD = "border-(--border) bg-(--surface-2) text-(--text) focus-visible:border-(--accent) focus-visible:ring-(--accent)/35";
 
-type Look = { preset: ProfilePreset; accentColor: string | null; background: ProfileBackground };
+type Look = { preset: ProfilePreset; accentColor: string | null; background: ProfileBackground; font: ProfileFont };
 
 /** `#RRGGBB` (a missing `#` is added), or null if it isn't a colour yet. */
 function normalizeHex(text: string): string | null {
@@ -44,24 +47,32 @@ function normalizeHex(text: string): string | null {
  * (`preview`, rendered on the server as <ProfileBody>) in the chosen, unsaved
  * look. The accent colour (#28) is refused, never adjusted, if it fails the
  * chosen preset: the reason shows and Save waits. The background pattern
- * (#29) is drawn in the preset's own pattern colour. Font and section order
- * join this panel later and feed the same preview.
+ * (#29) is drawn in the preset's own pattern colour; the display font (#30)
+ * changes titles only. Section order joins this panel later and feeds the
+ * same preview.
  */
 export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ign: string; preview: ReactNode }) {
   const [preset, setPreset] = useState(initial.preset);
   // What's in the hex field; empty = the look's own accent.
   const [accentText, setAccentText] = useState(initial.accentColor ?? "");
   const [background, setBackground] = useState(initial.background);
+  const [font, setFont] = useState(initial.font);
   const [seen, setSeen] = useState(initial);
   const [status, setStatus] = useState<{ kind: "saved" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   // A save refreshes the page: take the server's value.
-  if (initial.preset !== seen.preset || initial.accentColor !== seen.accentColor || initial.background !== seen.background) {
+  if (
+    initial.preset !== seen.preset ||
+    initial.accentColor !== seen.accentColor ||
+    initial.background !== seen.background ||
+    initial.font !== seen.font
+  ) {
     setSeen(initial);
     setPreset(initial.preset);
     setAccentText(initial.accentColor ?? "");
     setBackground(initial.background);
+    setFont(initial.font);
   }
 
   const custom = accentText.trim() !== "";
@@ -69,7 +80,7 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
   const accentError = custom && !accent ? "Use a colour like #7CE0C3." : accent ? accentProblem(preset, accent) : null;
   // Only an accent that passes reaches the preview.
   const previewAccent = accent && !accentError ? { color: accent, onAccent: onAccentFor(accent) } : undefined;
-  const dirty = preset !== initial.preset || (accent ?? null) !== initial.accentColor || (custom && !accent) || background !== initial.background;
+  const dirty = preset !== initial.preset || (accent ?? null) !== initial.accentColor || (custom && !accent) || background !== initial.background || font !== initial.font;
 
   const change = (update: () => void) => {
     setStatus(null);
@@ -78,7 +89,7 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
 
   const save = () =>
     startTransition(async () => {
-      const result = await saveProfileLook({ preset, accentColor: accent, background });
+      const result = await saveProfileLook({ preset, accentColor: accent, background, font });
       setStatus(result.ok ? { kind: "saved", text: "Look saved." } : { kind: "error", text: result.error });
     });
 
@@ -157,7 +168,17 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
           </div>
         </fieldset>
 
-        <LivePreview preset={preset} accent={previewAccent} background={background}>
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className="mb-1 p-0 text-[15px] font-semibold">Display font</legend>
+          <p className="m-0 text-sm text-(--muted)">Your name and the section titles. Everything else keeps the look&apos;s own text.</p>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {PROFILE_FONTS.map((f) => (
+              <FontOption key={f} preset={preset} font={f} checked={font === f} onSelect={() => change(() => setFont(f))} />
+            ))}
+          </div>
+        </fieldset>
+
+        <LivePreview preset={preset} accent={previewAccent} background={background} font={font}>
           {preview}
         </LivePreview>
 
@@ -199,11 +220,13 @@ function LivePreview({
   preset,
   accent,
   background,
+  font,
   children,
 }: {
   preset: ProfilePreset;
   accent?: { color: string; onAccent: string };
   background: ProfileBackground;
+  font: ProfileFont;
   children: ReactNode;
 }) {
   return (
@@ -215,7 +238,7 @@ function LivePreview({
           aria-hidden="true"
           data-preset={preset}
           data-tone={LIGHT_PRESETS.has(preset) ? "light" : "dark"}
-          style={tokensToStyle(profileTokens(preset, { accent, background })) as CSSProperties}
+          style={tokensToStyle(profileTokens(preset, { accent, background, font })) as CSSProperties}
           className="bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) bg-(position:--pattern-position) font-(family-name:--font-body) text-(--text) [zoom:0.8] sm:[zoom:0.55]"
         >
           {/* The site header as it looks on the profile (same .site-header styles, tokens from the preset). */}
@@ -262,6 +285,29 @@ function BackgroundOption({
         style={tokensToStyle(profileTokens(preset, { background })) as CSSProperties}
       />
       <span className="text-[13px] font-semibold">{PROFILE_BACKGROUND_NAMES[background]}</span>
+    </label>
+  );
+}
+
+/** A font tile: "Ag" in the font at the look's display size, weight and case, and its name. */
+function FontOption({ preset, font, checked, onSelect }: { preset: ProfilePreset; font: ProfileFont; checked: boolean; onSelect: () => void }) {
+  return (
+    <label
+      className={cn(
+        "flex cursor-pointer flex-col items-stretch gap-1.5 rounded-[calc(var(--radius-card)*0.6)] border-2 bg-(--surface-2) p-1.5 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--accent)",
+        checked ? "border-(--accent)" : "border-(--border) hover:border-(--muted)",
+      )}
+    >
+      <input type="radio" name="profile-font" value={font} checked={checked} onChange={onSelect} className="sr-only" />
+      <span
+        aria-hidden="true"
+        data-font-sample={font}
+        className="grid h-11 place-items-center rounded-md border border-(--border) bg-(--surface) font-(family-name:--font-display) text-[calc(24px*var(--display-size,1))] leading-none text-(--text) [font-weight:var(--display-weight,700)] [text-transform:var(--display-case,none)]"
+        style={tokensToStyle(profileTokens(preset, { font })) as CSSProperties}
+      >
+        Ag
+      </span>
+      <span className="text-[13px] font-semibold">{PROFILE_FONT_NAMES[font]}</span>
     </label>
   );
 }

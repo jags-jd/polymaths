@@ -10,8 +10,8 @@ import { contrastRatio, PROFILE_PRESET_TOKENS } from "@/lib/themes/tokens";
  *
  * The stored object may be empty, old, or written straight through the API,
  * so reading never fails: anything unknown falls back to the default.
- * Fields: `preset` (#25, #26), `accentColor` (#28), `background` (#29).
- * Font and section order slot in beside them; keys this version doesn't know are kept
+ * Fields: `preset` (#25, #26), `accentColor` (#28), `background` (#29),
+ * `font` (#30). Section order slots in beside them; keys this version doesn't know are kept
  * when saving.
  */
 
@@ -44,6 +44,22 @@ export const PROFILE_BACKGROUND_NAMES: Record<ProfileBackground, string> = {
   grid: "Grid",
   stripes: "Stripes",
   stars: "Stars",
+};
+
+/**
+ * Display fonts for titles (#30; docs/design/profile.html, `[data-font]`).
+ * Body text stays the preset's. "preset" = the preset's own.
+ */
+export const PROFILE_FONTS = ["preset", "rounded", "grotesk", "serif", "tech", "pixel"] as const;
+export type ProfileFont = (typeof PROFILE_FONTS)[number];
+
+export const PROFILE_FONT_NAMES: Record<ProfileFont, string> = {
+  preset: "Look's own",
+  rounded: "Rounded",
+  grotesk: "Grotesk",
+  serif: "Serif",
+  tech: "Tech",
+  pixel: "Pixel",
 };
 
 /** An accent colour: `#RRGGBB`, stored in capitals. */
@@ -89,6 +105,8 @@ export const profileThemeSchema = z.object({
   accentColor: accentColorSchema.optional().catch(undefined),
   /** Unknown or missing: the preset's own. */
   background: z.enum(PROFILE_BACKGROUNDS).catch("preset"),
+  /** Unknown or missing: the preset's own. */
+  font: z.enum(PROFILE_FONTS).catch("preset"),
 });
 
 export type ProfileTheme = z.infer<typeof profileThemeSchema>;
@@ -98,7 +116,7 @@ export function parseProfileTheme(stored: unknown): ProfileTheme {
   const object = typeof stored === "object" && stored !== null && !Array.isArray(stored) ? stored : {};
   const theme = profileThemeSchema.parse(object);
   if (theme.accentColor === undefined || accentProblem(theme.preset, theme.accentColor) === null) return theme;
-  return { preset: theme.preset, background: theme.background };
+  return { preset: theme.preset, background: theme.background, font: theme.font };
 }
 
 /**
@@ -112,6 +130,7 @@ export const profileLookInputSchema = z
     preset: z.enum(PROFILE_PRESETS),
     accentColor: accentColorSchema.nullable().optional(),
     background: z.enum(PROFILE_BACKGROUNDS).optional(),
+    font: z.enum(PROFILE_FONTS).optional(),
   })
   .superRefine((look, ctx) => {
     const problem = look.accentColor ? accentProblem(look.preset, look.accentColor) : null;
@@ -121,12 +140,12 @@ export const profileLookInputSchema = z
 export type ProfileLookInput = z.input<typeof profileLookInputSchema>;
 
 /** The look settings saves as a whole; anything else in the stored object is kept. */
-const LOOK_KEYS = ["preset", "accentColor", "background"] as const;
+const LOOK_KEYS = ["preset", "accentColor", "background", "font"] as const;
 
 /**
  * The object to store: what was stored, with the new look in place of the
  * old. Keys a newer version wrote are kept (a stale tab must not wipe them);
- * a cleared accent and the preset's own background aren't stored.
+ * a cleared accent and the preset's own background and font aren't stored.
  */
 export function mergeProfileTheme(stored: unknown, choice: z.output<typeof profileLookInputSchema>): { [key: string]: unknown } {
   const base = typeof stored === "object" && stored !== null && !Array.isArray(stored) ? { ...(stored as { [key: string]: unknown }) } : {};
@@ -136,6 +155,7 @@ export function mergeProfileTheme(stored: unknown, choice: z.output<typeof profi
     preset: choice.preset,
     ...(choice.accentColor ? { accentColor: choice.accentColor } : {}),
     ...(choice.background && choice.background !== "preset" ? { background: choice.background } : {}),
+    ...(choice.font && choice.font !== "preset" ? { font: choice.font } : {}),
   };
 }
 

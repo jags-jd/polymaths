@@ -1,5 +1,5 @@
 import type { AchievementTier, Game, SkinName, ThemeName } from "@/lib/games/schema";
-import type { ProfileBackground, ProfilePreset } from "@/lib/profiles/theme";
+import type { ProfileBackground, ProfileFont, ProfilePreset } from "@/lib/profiles/theme";
 
 /**
  * Theme tokens — see docs/themes.md. Components only use these CSS variables
@@ -247,6 +247,8 @@ export const PROFILE_TOKEN_NAMES = [
   /** Big numbers (totals, game box percentages). */
   "font-number",
   "avatar-radius",
+  /** Avatar initials size, as a share of the usual (Press Start 2P is wide). */
+  "initials-scale",
   /** The page background pattern (none, or a CSS gradient of our own), its tile size and offset. */
   "pattern-image",
   "pattern-size",
@@ -280,6 +282,7 @@ const DEFAULT_PROFILE_TOKENS: Record<(typeof PROFILE_TOKEN_NAMES)[number], strin
   "display-weight": "700",
   "font-number": "var(--font-display)",
   "avatar-radius": "9999px",
+  "initials-scale": "1",
   "pattern-image": "none",
   "pattern-size": "auto",
   "pattern-position": "0 0",
@@ -340,6 +343,7 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
     "panel-border": "3px",
     "title-shadow": "2px 2px 0 #FFFFFF",
     "avatar-radius": "16px",
+    "initials-scale": "0.7",
     // The preset's own background: the save file's dots.
     "pattern-color": "rgba(232, 170, 40, 0.22)",
     "pattern-image": "radial-gradient(var(--pattern-color) 1.6px, transparent 1.8px)",
@@ -421,20 +425,45 @@ export const PROFILE_PATTERNS: Record<Exclude<ProfileBackground, "preset">, { im
 };
 
 /**
- * The tokens for a profile look: the preset's, with the player's accent (#28)
- * and background pattern (#29) if they chose them. The accent must already
+ * Display fonts a player can pick for titles (#30; docs/design/profile.html,
+ * `[data-font]`): the font with the mockup's size, weight and case for it.
+ * Body text stays the preset's. Press Start 2P is wide and has one weight:
+ * small (0.62×) and 400, never faked bold. Every font is loaded by
+ * app/layout.tsx with `preload: false`, so a page downloads only what it shows.
+ */
+export const PROFILE_DISPLAY_FONTS: Record<Exclude<ProfileFont, "preset">, Record<string, string>> = {
+  rounded: { "font-display": `var(--font-nunito, ${SANS})`, "display-weight": "900", "display-size": "1.05", "display-case": "none", "title-shadow": "none" },
+  grotesk: { "font-display": `var(--font-space-grotesk, ${SANS})`, "display-weight": "700", "display-size": "1", "display-case": "none", "title-shadow": "none" },
+  serif: { "font-display": "var(--font-cinzel, Georgia, serif)", "display-weight": "700", "display-size": "0.92", "display-case": "uppercase", "title-shadow": "none" },
+  tech: { "font-display": `var(--font-rajdhani, ${SANS})`, "display-weight": "700", "display-size": "1.1", "display-case": "uppercase", "title-shadow": "none" },
+  // Keeps the preset's title shadow (as the mockup does); avatar initials shrink as on SMW.
+  pixel: { "font-display": PRESS_START, "display-weight": "400", "display-size": "0.62", "display-case": "none", "initials-scale": "0.7" },
+};
+
+/**
+ * The tokens for a profile look: the preset's, with the player's accent (#28),
+ * background pattern (#29) and display font (#30) if they chose them. The accent must already
  * have passed `accentProblem` (`lib/profiles/theme.ts`); `onAccent` is the
  * text colour on it.
  */
 export function profileTokens(
   preset: ProfilePreset,
-  { accent, background = "preset" }: { accent?: { color: string; onAccent: string }; background?: ProfileBackground } = {},
+  {
+    accent,
+    background = "preset",
+    font = "preset",
+  }: { accent?: { color: string; onAccent: string }; background?: ProfileBackground; font?: ProfileFont } = {},
 ): Record<string, string> {
   const tokens = { ...PROFILE_PRESET_TOKENS[preset] };
   if (accent) Object.assign(tokens, { accent: accent.color, "on-accent": accent.onAccent });
   if (background !== "preset") {
     const pattern = PROFILE_PATTERNS[background];
     Object.assign(tokens, { "pattern-image": pattern.image, "pattern-size": pattern.size, "pattern-position": pattern.position });
+  }
+  if (font !== "preset") {
+    // Numbers aren't titles: they keep the preset's own font.
+    if (tokens["font-number"] === "var(--font-display)") tokens["font-number"] = tokens["font-display"]!;
+    Object.assign(tokens, PROFILE_DISPLAY_FONTS[font]);
   }
   return tokens;
 }
