@@ -12,14 +12,21 @@ import { z } from "zod";
  * beside `preset`; keys this version doesn't know are kept when saving.
  */
 
-/** The six presets are the site's looks; #26 adds yoshi, stellar, souls and square. */
-export const PROFILE_PRESETS = ["default", "smw"] as const;
+/** The six presets are the site's looks (names as in docs/design/profile.html). Stored: never rename one. */
+export const PROFILE_PRESETS = ["default", "smw", "yoshi", "stellar", "souls", "square"] as const;
 export type ProfilePreset = (typeof PROFILE_PRESETS)[number];
 
 export const PROFILE_PRESET_NAMES: Record<ProfilePreset, string> = {
   default: "Default",
   smw: "Super Mario World",
+  yoshi: "Yoshi's Crafted World",
+  stellar: "Stellar Blade",
+  souls: "Elden Ring",
+  square: "FF7 Remake",
 };
+
+/** Presets on a light page; tier colours there need a disc behind them (see Showcase). */
+export const LIGHT_PRESETS: ReadonlySet<ProfilePreset> = new Set(["smw", "yoshi"]);
 
 export const DEFAULT_PRESET: ProfilePreset = "default";
 

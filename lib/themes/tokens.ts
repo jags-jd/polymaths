@@ -186,6 +186,45 @@ export const PROFILE_BOXES: Record<string, ProfileBox> = {
 };
 
 /**
+ * Per-game overrides on top of the theme and accent, for games whose mockup
+ * changes more than the accent (docs/themes.md, "Per-game accents").
+ */
+export const GAME_TOKENS: Record<string, Record<string, string>> = {
+  // Stellar Blade's own palette (Jan, 2026-12-02); see docs/themes.md. Extra keys:
+  // placeholder-tint (how much hue each gallery placeholder takes) and
+  // ring-ornament (a HUD frame around the summary ring).
+  "stellar-blade": {
+    // Coral on plum-black (Jan, 2026-12-02).
+    bg: "#110D12",
+    surface: "#1A1519",
+    "surface-2": "#231C22",
+    border: "#3A2E36",
+    text: "#F3ECEF",
+    muted: "#B6A8B0",
+    accent: "#FF8A80",
+    "on-accent": "#1A0F10",
+    "done-bg": "#2E1A1C",
+    "done-border": "#FF8A80",
+    "header-bg": "#110D12",
+    "header-text": "#F3ECEF",
+    "header-stripe": "#3A2E36",
+    "placeholder-tint": "16%",
+    "ring-ornament": "brackets",
+  },
+  "yoshis-crafted-world": {
+    bg: "#F2F6EC",
+    "surface-2": "#F2F6EC",
+    border: "#DCE6D2",
+    text: "#1C2619",
+    muted: "#4D5A47",
+    "done-bg": "#EEF7E9",
+    "done-border": "#1F7F2D",
+    "header-stripe": "#E5202E",
+    "header-stripe-size": "6px",
+  },
+};
+
+/**
  * Profile presets (phase 0.5 step 5; docs/design/profile.html, `[data-preset]`):
  * a player's profile in one of the site's looks. Each is the theme's tokens
  * plus the profile-only ones below, applied to the whole document like a game
@@ -214,6 +253,14 @@ export const PROFILE_TOKEN_NAMES = [
   /** The three totals under the header. */
   "total-bg",
   "total-text",
+  /** The line under the hero's band (a border shorthand). */
+  "band-rule",
+  /** Body text size on the profile (Elden Ring's Garamond reads larger). */
+  "body-size",
+  /** The site wordmark's case (the display case; game pages leave it alone). */
+  "wordmark-case",
+  /** A pattern over the site header's colour (FF7 Remake's grid), or none. */
+  "header-image",
 ] as const;
 
 const SMW_BROWN = "#6B4700";
@@ -234,7 +281,23 @@ const DEFAULT_PROFILE_TOKENS: Record<(typeof PROFILE_TOKEN_NAMES)[number], strin
   "pattern-size": "auto",
   "total-bg": "var(--surface-2)",
   "total-text": "var(--muted)",
+  "band-rule": "var(--panel-border) solid var(--border)",
+  "body-size": "16px",
+  "wordmark-case": "var(--display-case)",
+  "header-image": "none",
 };
+
+/** FF7 Remake's grid lines, in its mako green (band and header). */
+const MAKO_GRID = (alpha: number, size: number) =>
+  `linear-gradient(rgba(79, 224, 176, ${alpha}) 1px, transparent 1px) 0 0 / ${size}px ${size}px, linear-gradient(90deg, rgba(79, 224, 176, ${alpha}) 1px, transparent 1px) 0 0 / ${size}px ${size}px`;
+
+/** Keys in GAME_TOKENS that only a checklist uses. */
+const CHECKLIST_ONLY = new Set(["placeholder-tint", "ring-ornament"]);
+
+/** A game's own overrides without the keys only its checklist uses. */
+function gamePalette(slug: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(GAME_TOKENS[slug] ?? {}).filter(([key]) => !CHECKLIST_ONLY.has(key)));
+}
 
 export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>> = {
   default: { ...THEMES.default, ...DEFAULT_PROFILE_TOKENS },
@@ -277,6 +340,50 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
     "pattern-size": "14px 14px",
     "total-bg": "#FAD27A",
     "total-text": "#1B1F4A",
+  },
+  yoshi: {
+    // Felt greens on white, Yoshi's red stripe ([data-preset="yoshi"]).
+    ...THEMES.nintendo,
+    ...DEFAULT_PROFILE_TOKENS,
+    ...gamePalette("yoshis-crafted-world"),
+    surface: "#FFFFFF",
+    "surface-2": "#EEF7E9",
+    accent: "#1F7F2D",
+    "on-accent": "#FFFFFF",
+    "header-bg": "#1F7F2D",
+    "header-text": "#FFFFFF",
+    "radius-card": "24px",
+    "shadow-card": "0 2px 0 #DCE6D2",
+    "display-size": "1.05",
+    "display-weight": "900",
+    band: "radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.25) 0 7px, transparent 8px), radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.2) 0 10px, transparent 11px), radial-gradient(circle at 45% 80%, rgba(255, 255, 255, 0.18) 0 5px, transparent 6px), #2E9A3C",
+    "band-rule": "6px solid #E5202E",
+  },
+  stellar: {
+    // Coral on plum-black, as on the Stellar Blade checklist.
+    ...THEMES.default,
+    ...DEFAULT_PROFILE_TOKENS,
+    ...gamePalette("stellar-blade"),
+    band: "linear-gradient(120deg, #3A1A22, #1A1519 65%)",
+  },
+  souls: {
+    // Gold leaf on black: Cinzel titles, Garamond text a size up, an ornament under the name.
+    ...THEMES.souls,
+    ...DEFAULT_PROFILE_TOKENS,
+    "display-size": "0.92",
+    "avatar-radius": "3px",
+    band: "radial-gradient(ellipse at 50% 120%, #4A3A1E, #15130F 70%)",
+    "body-size": "17px",
+  },
+  square: {
+    // Mako green on blue-black, a grid in the band and the header.
+    ...THEMES.square,
+    ...DEFAULT_PROFILE_TOKENS,
+    "header-stripe-size": "2px",
+    "display-size": "1.1",
+    "avatar-radius": "8px",
+    band: `${MAKO_GRID(0.12, 22)}, linear-gradient(135deg, #0F2A26, #121A22 70%)`,
+    "header-image": MAKO_GRID(0.07, 16),
   },
 };
 
@@ -336,45 +443,6 @@ export function mixHex(a: string, b: string, weight: number): string {
   const channel = (shift: number) => Math.round(((pa >> shift) & 255) * weight + ((pb >> shift) & 255) * (1 - weight));
   return `#${[16, 8, 0].map((s) => channel(s).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
 }
-
-/**
- * Per-game overrides on top of the theme and accent, for games whose mockup
- * changes more than the accent (docs/themes.md, "Per-game accents").
- */
-export const GAME_TOKENS: Record<string, Record<string, string>> = {
-  // Stellar Blade's own palette (Jan, 2026-12-02); see docs/themes.md. Extra keys:
-  // placeholder-tint (how much hue each gallery placeholder takes) and
-  // ring-ornament (a HUD frame around the summary ring).
-  "stellar-blade": {
-    // Coral on plum-black (Jan, 2026-12-02).
-    bg: "#110D12",
-    surface: "#1A1519",
-    "surface-2": "#231C22",
-    border: "#3A2E36",
-    text: "#F3ECEF",
-    muted: "#B6A8B0",
-    accent: "#FF8A80",
-    "on-accent": "#1A0F10",
-    "done-bg": "#2E1A1C",
-    "done-border": "#FF8A80",
-    "header-bg": "#110D12",
-    "header-text": "#F3ECEF",
-    "header-stripe": "#3A2E36",
-    "placeholder-tint": "16%",
-    "ring-ornament": "brackets",
-  },
-  "yoshis-crafted-world": {
-    bg: "#F2F6EC",
-    "surface-2": "#F2F6EC",
-    border: "#DCE6D2",
-    text: "#1C2619",
-    muted: "#4D5A47",
-    "done-bg": "#EEF7E9",
-    "done-border": "#1F7F2D",
-    "header-stripe": "#E5202E",
-    "header-stripe-size": "6px",
-  },
-};
 
 /** The tokens for a game: theme, then the game's accent, its own overrides, then its skin. */
 /**

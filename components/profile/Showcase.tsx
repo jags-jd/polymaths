@@ -188,7 +188,7 @@ function SpoilerHero({ card, onReveal }: { card: ShowcaseCard; onReveal: () => v
       className={cn(HERO, "w-full cursor-pointer border-(--border) bg-(--surface-2) text-left text-(--muted) outline-offset-2 hover:border-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)")}
     >
       <AchievementBadge name="spoiler" className="absolute top-5 right-5 size-16 sm:top-6 sm:right-7 sm:size-20" />
-      <span className="m-0 font-(family-name:--font-display) text-[calc(24px*var(--display-size,1))] [font-weight:var(--display-weight,700)] text-(--text) sm:text-[calc(30px*var(--display-size,1))]">Spoiler</span>
+      <span className="m-0 font-(family-name:--font-display) text-[calc(24px*var(--display-size,1))] [font-weight:var(--display-weight,700)] [text-transform:var(--display-case,none)] text-(--text) sm:text-[calc(30px*var(--display-size,1))]">Spoiler</span>
       <span className="mt-2 text-sm sm:text-[15px]">
         {TIER_WORD[card.tier]} · {card.gameTitle} · tap to reveal
       </span>
@@ -200,7 +200,7 @@ function SpoilerHero({ card, onReveal }: { card: ShowcaseCard; onReveal: () => v
 
 // Super Mario World: brown frames on the save file's cream (docs/design/profile.html, `.trophy`).
 const TROPHY =
-  "flex min-h-[122px] w-full flex-col gap-1.5 rounded-xl border bg-(--surface-2) p-3.5 in-data-[preset=smw]:border-3 in-data-[preset=smw]:border-(--border)! in-data-[preset=smw]:bg-(--surface)";
+  "flex min-h-[122px] w-full flex-col gap-1.5 rounded-[min(12px,var(--radius-card))] border bg-(--surface-2) p-3.5 in-data-[preset=smw]:border-3 in-data-[preset=smw]:border-(--border)! in-data-[preset=smw]:bg-(--surface)";
 
 function Trophy({ card }: { card: ShowcaseCard }) {
   const tier = TIER_COLORS[card.tier];
@@ -211,12 +211,12 @@ function Trophy({ card }: { card: ShowcaseCard }) {
       style={{ "--tier": tier, "--tier-ink": TIER_INK, borderColor: `color-mix(in srgb, ${tier} 55%, var(--border))` } as CSSProperties}
     >
       {/* On a light preset the tier colours are too faint as lines: a tier disc with a dark glyph instead (SMW mockup). */}
-      <span className="self-start text-(--tier) in-data-[preset=smw]:rounded-full in-data-[preset=smw]:bg-(--tier) in-data-[preset=smw]:p-1.5 in-data-[preset=smw]:text-(--tier-ink)">
-        <AchievementBadge name={card.badge} className="block size-[26px] in-data-[preset=smw]:size-5" />
+      <span className="self-start text-(--tier) in-data-[tone=light]:rounded-full in-data-[tone=light]:bg-(--tier) in-data-[tone=light]:p-1.5 in-data-[tone=light]:text-(--tier-ink)">
+        <AchievementBadge name={card.badge} className="block size-[26px] in-data-[tone=light]:size-5" />
       </span>
       <h3 className="m-0 text-sm leading-[1.3] font-bold">{card.name}</h3>
       <p className="mt-auto mb-0 text-xs text-(--muted)">
-        <span className="font-bold text-(--tier) in-data-[preset=smw]:text-(--text)">{TIER_WORD[card.tier]}</span> · {card.gameTitle}
+        <span className="font-bold text-(--tier) in-data-[tone=light]:text-(--text)">{TIER_WORD[card.tier]}</span> · {card.gameTitle}
       </p>
     </article>
   );

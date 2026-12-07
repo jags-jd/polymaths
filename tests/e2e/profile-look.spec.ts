@@ -58,6 +58,35 @@ test("a player picks the Super Mario World look and their profile shows it", asy
   await visitor.close();
 });
 
+test("settings offers all six looks, and Elden Ring's has its own touches", async ({ page, context, browser }) => {
+  const player = await createOnboardedUser("Tarnished One");
+  await signInAs(context, player);
+
+  await page.goto("/settings/profile");
+  const look = page.getByRole("region", { name: "Look" });
+  for (const name of ["Default", "Super Mario World", "Yoshi's Crafted World", "Stellar Blade", "Elden Ring", "FF7 Remake"]) {
+    await expect(look.getByRole("radio", { name })).toHaveCount(1);
+  }
+  await look.getByText("Elden Ring").click();
+  await look.getByRole("button", { name: "Save look" }).click();
+  await expect(look.getByRole("status")).toContainText("Look saved.");
+
+  const visitor = await browser.newPage();
+  await visitor.goto(`/u/${player.ign}`);
+  const name = visitor.getByRole("heading", { level: 1, name: "Tarnished One" });
+  await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "souls");
+  await expect(name).toHaveCSS("font-family", /Cinzel/);
+  await expect(name).toHaveCSS("text-transform", "uppercase");
+  await expect(visitor.locator("header.site-header a").first()).toHaveCSS("text-transform", "uppercase");
+  // The ornament under the name.
+  await expect(visitor.locator("main svg[viewBox='0 0 150 10']")).toBeVisible();
+
+  // The Elden Ring checklist keeps its own header: the preset's wordmark case stays on profiles.
+  await visitor.goto("/games/elden-ring");
+  await expect(visitor.locator("header.site-header a").first()).toHaveCSS("text-transform", "none");
+  await visitor.close();
+});
+
 test("a stored theme it doesn't know shows the default look instead of failing", async ({ page }) => {
   const player = await createOnboardedUser("Odd Theme");
   // Written straight through the API (the column only requires an object).
