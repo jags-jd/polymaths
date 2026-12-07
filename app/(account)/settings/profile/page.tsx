@@ -4,17 +4,24 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { ProfileSettingsForm } from "@/components/settings/ProfileSettingsForm";
+import { ShowcaseEditor, type EditorItem } from "@/components/settings/ShowcaseEditor";
 import { ThemeStyle } from "@/components/themes/ThemeStyle";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
+import { defaultShowcase } from "@/lib/games/achievements";
+import { listGames } from "@/lib/games/load";
 import { formatChangeDate, nextIgnChangeAt } from "@/lib/profiles/ign-change";
+import { getShowcaseRows } from "@/lib/profiles/queries";
+import { earnedForShowcase, progressBySlug, resolveShowcase } from "@/lib/profiles/showcase";
+import { getPlayerProgressRows } from "@/lib/progress/queries";
 
 export const metadata: Metadata = { title: "Settings · Polymaths", robots: { index: false } };
 
 /**
  * Profile settings — docs/spec.md ("Settings") and
  * docs/decisions/2026-12-03-public-profiles-scope.md. Phase 0.5, step 3:
- * display name, IGN (once per 30 days), bio, and the photo option. The
- * showcase (step 4) and profile themes with a live preview (step 5) join it.
+ * display name, IGN (once per 30 days), bio, and the photo option. Step 4:
+ * the showcase (its own panel and save). Profile themes with a live preview
+ * (step 5) join it.
  * In the profile's default look, so the preview will sit naturally here.
  */
 export default function ProfileSettingsPage() {
@@ -38,6 +45,25 @@ async function Settings() {
   // Worked out here, not in the browser, so server and client render the same lock.
   const ignLockedUntil = nextIgnChangeAt(profile.ignChangedAt);
 
+  // The showcase: what the profile shows now, and everything earned to choose from.
+  const [rows, showcaseRows] = await Promise.all([getPlayerProgressRows(user.id), getShowcaseRows(user.id)]);
+  const games = listGames();
+  const progress = progressBySlug(rows);
+  const shown = resolveShowcase(games, progress, showcaseRows);
+  const earned = defaultShowcase(earnedForShowcase(games, progress), Number.POSITIVE_INFINITY);
+  const items: EditorItem[] = earned.map(({ game, achievement }) => ({
+    id: achievement.id,
+    name: achievement.name,
+    tier: achievement.tier,
+    badge: achievement.badge,
+    gameTitle: game.title,
+  }));
+  const initialShowcase = {
+    featured: shown.filter((s) => s.featured).map((s) => s.achievement.id),
+    shelf: shown.filter((s) => !s.featured).map((s) => s.achievement.id),
+  };
+  const chosen = showcaseRows.length > 0;
+
   return (
     <main className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 pt-6 pb-12 sm:gap-5 sm:pt-8">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -51,6 +77,13 @@ async function Settings() {
         // While initials are on no photo is stored, so preview the sign-in one.
         photoUrl={profile.avatarUrl ?? user.providerAvatarUrl}
         ignLockedUntil={ignLockedUntil ? formatChangeDate(ignLockedUntil) : null}
+      />
+      <ShowcaseEditor
+        items={items}
+        initial={initialShowcase}
+        chosen={chosen}
+        version={JSON.stringify([chosen, initialShowcase, items.length])}
+        ign={profile.ign}
       />
     </main>
   );

@@ -264,11 +264,19 @@ Rules:
 | `user_id` | uuid | |
 | `achievement_id` | text | an achievement ID from the game data (see below) |
 | `position` | smallint | 1–12 |
-| `featured` | boolean | in the hero carousel; at most 4 per player (checked in the server action) |
+| `featured` | boolean | in the hero carousel; featured rows come first (`position` ≤ 4, a check constraint), so at most 4 |
 
-PK `(user_id, achievement_id)`, unique `(user_id, position)`. An achievement can only be chosen if it's earned (checked in the server action). If it later stops being earned, the row stays but the profile hides it. With no rows, the profile shows the player's best 12 earned achievements, the best one featured. See `docs/decisions/2026-12-03-profile-achievements.md`.
+PK `(user_id, achievement_id)`, unique `(user_id, position)`. Public read, owner insert/delete, no update: settings replace the whole list through `replace_showcase(items jsonb)` (one transaction, `security invoker`, so RLS applies). An achievement can only be chosen if it's earned (`checkShowcaseChoice` in the `saveShowcase` action; the database doesn't know the game data). If it later stops being earned, the row stays but the profile hides it until it's earned again. A row for a ladder step shows the highest step earned in that ladder. With no rows, the profile shows the player's best 12 earned achievements, the best one featured. Rules in `lib/profiles/showcase.ts`; see `docs/decisions/2026-12-03-profile-achievements.md`.
 
-**Achievements in the game data (phase 0.5, shape to be written in the showcase step):** each game gets an `achievements` list, hand-picked, with permanent IDs. Each has a name, a tier (`bronze | silver | gold | platinum`, platinum only for 100%), a "why it counts" line, and one of four conditions: a specific entry complete; a count of matched trackables (the stat/auto-goal filters) at or above a threshold, in ladders where only the highest earned step shows; an area reached (at least one tick in a section); the game finished (a story entry) or at 100%. Achievements are derived from progress and never saved; an achievement pointing at a spoiler is a spoiler.
+**Achievements in the game data** (`data/games/<slug>/achievements.ts`, Zod `achievementSchema` in `lib/games/schema.ts`, worked out in `lib/games/achievements.ts`): hand-picked, permanent IDs with the game's prefix (never renamed or reused; `retired: true` to drop one). Each has `name`, `tier` (`bronze | silver | gold | platinum`), optional `why` (shown under the name), a `badge` (one of our own icons) and one condition in `when`:
+
+- `{ done: id }`: an entry, one trackable, or a whole-game goal is complete.
+- `{ count: { match, section?, count? }, atLeast, ladder? }`: matched trackables (or their units) counted like an automatic goal. Steps sharing a `ladder` must count the same thing; only the highest earned step shows.
+- `{ reached: { section, group? } }`: at least one tick in a section, or in one `Entry.group` of it.
+- `{ complete: true }`: the whole game at 100%. Always platinum.
+- `{ all: true }`: every other non-platinum achievement in the game. Always platinum; only in games without a platinum trophy (Jan, 2026-12-07).
+
+Platinum is only for `complete`, `all`, or a `done` on the game's own platinum trophy (a check with the `trophy` icon; `data:validate` checks it). Achievements are derived from progress and never saved. An achievement is a spoiler when what it points at is (its entry, a spoiler section it reaches, or a count inside a spoiler section); 100% and `all` never are.
 
 ### `follows`
 

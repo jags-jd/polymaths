@@ -50,7 +50,7 @@ test("a player edits their name, bio and photo option, and the profile shows the
   await expect(mainImages(page)).toHaveCount(0);
 
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByRole("status")).toContainText("Saved.");
+  await expect(page.locator("form").getByRole("status")).toContainText("Saved.");
   // The saved (tidied) name is shown, and the header follows at once.
   await expect(page.getByLabel("Display name")).toHaveValue("Renamed Player");
 
@@ -58,7 +58,7 @@ test("a player edits their name, bio and photo option, and the profile shows the
   const { data } = await admin.from("profiles").select("display_name, bio, use_initials, avatar_url").eq("id", player.id).single();
   expect(data).toEqual({ display_name: "Renamed Player", bio: "Hunting every Dragon Coin.\nOne world at a time.", use_initials: true, avatar_url: null });
 
-  await page.getByRole("status").getByRole("link", { name: "View my profile" }).click();
+  await page.locator("form").getByRole("status").getByRole("link", { name: "View my profile" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Renamed Player" })).toBeVisible();
   await expect(page.getByRole("region", { name: "About" }).getByText("One world at a time.")).toBeVisible();
   // Initials, no photo, in the profile and in the header.
@@ -89,7 +89,7 @@ test("changing the IGN moves the profile and locks the IGN for 30 days", async (
   const newIgn = uniqueIgn();
   await ign.fill(newIgn);
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByRole("status")).toContainText("Saved.");
+  await expect(page.locator("form").getByRole("status")).toContainText("Saved.");
   await expect(page.getByText(/You changed your IGN recently\. You can change it again on \w+ \d+, \d{4}\./)).toBeVisible();
   await expect(ign).toHaveAttribute("readonly", "");
 

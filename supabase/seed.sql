@@ -4238,3 +4238,16 @@ values
   ('00000000-0000-4000-8000-000000000004', 'super-mario-world', 'smw-valley-of-bowser-2-secret-exit', 1, '2026-11-30T20:00:00.000Z'),
   ('00000000-0000-4000-8000-000000000004', 'super-mario-world', 'smw-valley-fortress-exit', 1, '2026-11-30T20:00:00.000Z'),
   ('00000000-0000-4000-8000-000000000004', 'super-mario-world', 'smw-gnarly-dragon-coins#4', 1, '2026-11-30T20:00:00.000Z');
+
+-- Professor Quillsworth the Completionist: chosen showcase
+insert into public.showcase (user_id, achievement_id, position, featured)
+values
+  ('00000000-0000-4000-8000-000000000003', 'er-ach-malenia', 1, true),
+  ('00000000-0000-4000-8000-000000000003', 'er-ach-100-percent', 2, true),
+  ('00000000-0000-4000-8000-000000000003', 'ycw-ach-100-percent', 3, true),
+  ('00000000-0000-4000-8000-000000000003', 'er-ach-promised-consort-radahn', 4, true),
+  ('00000000-0000-4000-8000-000000000003', 'er-ach-bosses-50', 5, false),
+  ('00000000-0000-4000-8000-000000000003', 'er-ach-platinum-trophy', 6, false),
+  ('00000000-0000-4000-8000-000000000003', 'ycw-ach-every-red-coin-set', 7, false),
+  ('00000000-0000-4000-8000-000000000003', 'ycw-ach-beat-kamek', 8, false),
+  ('00000000-0000-4000-8000-000000000003', 'er-ach-reached-haligtree', 9, false);

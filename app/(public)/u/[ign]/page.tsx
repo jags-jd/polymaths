@@ -5,20 +5,22 @@ import { Suspense } from "react";
 import { GameBoxes } from "@/components/profile/GameBoxes";
 import { Panel } from "@/components/profile/Panel";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
+import { Showcase } from "@/components/profile/Showcase";
 import { ThemeStyle } from "@/components/themes/ThemeStyle";
 import { getSessionUser } from "@/lib/auth/session";
 import { listGames } from "@/lib/games/load";
 import { summarizeGames } from "@/lib/games/my-games";
-import { getProfileByIgn } from "@/lib/profiles/queries";
+import { getProfileByIgn, getShowcaseRows } from "@/lib/profiles/queries";
+import { progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
 import { playingSince, profileGameOrder, profileTotals } from "@/lib/profiles/summary";
 import { getPlayerProgressRows } from "@/lib/progress/queries";
 
 /**
  * Public profile — docs/spec.md ("Profile") and
  * docs/decisions/2026-12-03-public-profiles-scope.md, built to
- * docs/design/profile.html in its default look. Phase 0.5, step 2: header,
- * games and about. The showcase (step 4) goes above the games; profile
- * themes (step 5) replace the default look; social pieces are phase 0.6.
+ * docs/design/profile.html in its default look: header, showcase (step 4,
+ * docs/decisions/2026-12-03-profile-achievements.md), games and about.
+ * Profile themes (step 5) replace the default look; social pieces are phase 0.6.
  *
  * Everything depends on the IGN, read at request time, so the page streams
  * behind <Suspense> (Cache Components).
@@ -51,13 +53,34 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
   const profile = await getProfileByIgn((await params).ign);
   if (!profile) notFound();
 
-  const [rows, viewer] = await Promise.all([getPlayerProgressRows(profile.id), getSessionUser()]);
+  const [rows, showcaseRows, viewer] = await Promise.all([getPlayerProgressRows(profile.id), getShowcaseRows(profile.id), getSessionUser()]);
   const { started } = summarizeGames(listGames(), rows);
   const games = profileGameOrder(started);
+  const isOwner = viewer?.id === profile.id;
+
+  // Spoilers follow the viewer's progress, never the owner's (scope decision).
+  const viewerRows = viewer && !isOwner ? await getPlayerProgressRows(viewer.id) : [];
+  const cards = showcaseCards(
+    resolveShowcase(
+      games.map((g) => g.game),
+      progressBySlug(rows),
+      showcaseRows,
+    ),
+    { isOwner, progressBySlug: progressBySlug(viewerRows) },
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-4 pb-12 sm:gap-5 sm:pt-5">
-      <ProfileHeader profile={profile} totals={profileTotals(started)} isOwner={viewer?.id === profile.id} />
+      <ProfileHeader profile={profile} totals={profileTotals(started)} isOwner={isOwner} />
+      <Panel id="profile-showcase" title="Showcase" count={cards.length > 0 ? `${cards.length} ${cards.length === 1 ? "achievement" : "achievements"}` : undefined}>
+        {cards.length > 0 ? (
+          <Showcase cards={cards} />
+        ) : (
+          <p className="m-0 text-(--muted)">
+            {isOwner ? "Your best achievements show here as you earn them." : `${profile.displayName} hasn't earned an achievement yet.`}
+          </p>
+        )}
+      </Panel>
       <Panel id="profile-games" title="Games" count={games.length}>
         {games.length > 0 ? (
           <GameBoxes ign={profile.ign} ownerName={profile.displayName} games={games} />

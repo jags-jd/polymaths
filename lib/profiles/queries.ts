@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import type { ShowcaseRow } from "@/lib/profiles/showcase";
 import { IGN_MAX, IGN_MIN, IGN_PATTERN } from "@/lib/safety/profile-fields";
 import { createClient } from "@/lib/supabase/server";
 
@@ -43,3 +44,15 @@ export const getProfileByIgn = cache(async (ign: string): Promise<PublicProfile 
     createdAt: data.created_at,
   };
 });
+
+/** A player's chosen showcase rows (public read), in position order. Empty until they choose. */
+export async function getShowcaseRows(userId: string): Promise<ShowcaseRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("showcase")
+    .select("achievement_id, position, featured")
+    .eq("user_id", userId)
+    .order("position");
+  if (error) throw new Error(`Could not load showcase: ${error.message}`);
+  return data;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { contrastRatio, GAME_TOKENS, gameTokens, PROFILE_BOXES, SKIN_TOKENS, THEMES, tokensToCss } from "@/lib/themes/tokens";
+import { contrastRatio, GAME_TOKENS, gameTokens, mixHex, PROFILE_BOXES, profileHero, SKIN_TOKENS, THEMES, TIER_COLORS, TIER_INK, tokensToCss } from "@/lib/themes/tokens";
 import { games } from "@/data/games/registry";
 
 describe("contrastRatio", () => {
@@ -98,5 +98,28 @@ describe("PROFILE_BOXES", () => {
   it.each(Object.entries(PROFILE_BOXES))("%s keeps white text readable", (_slug, box) => {
     expect(contrastRatio("#FFFFFF", box.empty)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio("#FFFFFF", box.fill)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("achievement tiers", () => {
+  const surface2 = THEMES.default["surface-2"];
+  it.each(Object.entries(TIER_COLORS))("%s is readable as small text on the profile and as a pill", (_tier, color) => {
+    expect(contrastRatio(color, surface2)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(TIER_INK, color)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Featured cards: white text and the tier word over the game's colours (both ends of the gradient).
+  it.each(games.map((g) => [g.slug, profileHero(g)] as const))("%s featured card keeps text readable", (_slug, hero) => {
+    for (const bg of [hero.mid, hero.deep]) {
+      expect(contrastRatio("#FFFFFF", bg)).toBeGreaterThanOrEqual(4.5);
+      for (const tier of Object.values(TIER_COLORS)) expect(contrastRatio(tier, bg)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+describe("mixHex", () => {
+  it("mixes like color-mix in srgb", () => {
+    expect(mixHex("#FFFFFF", "#000000", 0.5)).toBe("#808080");
+    expect(mixHex("#D3202A", "#2A0E10", 1)).toBe("#D3202A");
   });
 });
