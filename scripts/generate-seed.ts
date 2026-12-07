@@ -18,6 +18,7 @@ import { pipId } from "../lib/games/ids";
 import { earnedAchievements } from "../lib/games/achievements";
 import { sectionTrackables, toProgressMap } from "../lib/games/progress";
 import type { Game } from "../lib/games/schema";
+import { profileLookInputSchema, type ProfileLookInput } from "../lib/profiles/theme";
 
 type SeedPlayer = {
   n: number;
@@ -29,10 +30,13 @@ type SeedPlayer = {
   games: Record<string, number>;
   /** A chosen showcase (achievement IDs, featured first); none = the default. Each must be earned. */
   showcase?: { featured: string[]; shelf: string[] };
+  /** The profile's look (`profiles.theme`); none = the default. Checked against the schema. */
+  theme?: ProfileLookInput;
 };
 
 // Kiko matches docs/design/profile.html. The others cover the edge cases:
-// one game, a long display name, no bio, a finished big game, nothing started.
+// one game, a long display name, no bio, a finished big game, nothing started,
+// a non-default profile look.
 const PLAYERS: SeedPlayer[] = [
   {
     n: 1,
@@ -70,6 +74,8 @@ const PLAYERS: SeedPlayer[] = [
     bio: "Here for the costumes.",
     joined: "2026-11-28T12:00:00Z",
     games: { "yoshis-crafted-world": 0.74, "super-mario-world": 0.3 },
+    // A profile in the Super Mario World preset.
+    theme: { preset: "smw" },
   },
   {
     n: 5,
@@ -153,9 +159,12 @@ const out: string[] = [
       ` '{"provider":"email","providers":["email"]}', ${sql(JSON.stringify({ full_name: p.displayName }))}, ${sql(p.joined)}, ${sql(p.joined)}, '', '', '', '')`,
   ).join(",\n") + ";",
   "",
-  "insert into public.profiles (id, display_name, ign, bio, created_at, updated_at)",
+  "insert into public.profiles (id, display_name, ign, bio, theme, created_at, updated_at)",
   "values",
-  PLAYERS.map((p) => `  ('${userId(p.n)}', ${sql(p.displayName)}, ${sql(p.ign)}, ${sql(p.bio)}, ${sql(p.joined)}, ${sql(p.joined)})`).join(",\n") + ";",
+  PLAYERS.map(
+    (p) =>
+      `  ('${userId(p.n)}', ${sql(p.displayName)}, ${sql(p.ign)}, ${sql(p.bio)}, ${sql(JSON.stringify(p.theme ? profileLookInputSchema.parse(p.theme) : {}))}, ${sql(p.joined)}, ${sql(p.joined)})`,
+  ).join(",\n") + ";",
 ];
 
 const CHUNK = 500;

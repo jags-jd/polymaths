@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+
+import { admin, canUseLocalSupabase, createOnboardedUser, deleteTestUsers, signInAs, SKIP_REASON } from "./support/local-supabase";
+
+/**
+ * Profile looks, phase 0.5 step 5 (#25) — docs/decisions/2026-12-03-public-profiles-scope.md,
+ * "Profile themes": a player picks a preset in settings and their public profile
+ * (and the site header on it) takes that look, for everyone.
+ */
+
+test.skip(!canUseLocalSupabase, SKIP_REASON);
+test.afterAll(deleteTestUsers);
+
+const SMW_HEADER_RED = "rgb(211, 32, 42)";
+const DEFAULT_HEADER = "rgb(15, 17, 23)";
+
+test("a player picks the Super Mario World look and their profile shows it", async ({ page, context, browser }) => {
+  const player = await createOnboardedUser("Look Player");
+  await signInAs(context, player);
+
+  await page.goto("/settings/profile");
+  const look = page.getByRole("region", { name: "Look" });
+  const save = look.getByRole("button", { name: "Save look" });
+  await expect(look.getByRole("radio", { name: "Default" })).toBeChecked();
+  // Nothing to save until something changes.
+  await expect(save).toBeDisabled();
+
+  await look.getByText("Super Mario World").click();
+  await expect(look.getByRole("radio", { name: "Super Mario World" })).toBeChecked();
+  await save.click();
+  await expect(look.getByRole("status")).toContainText("Look saved.");
+
+  // Stored as structured options, nothing else.
+  const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
+  expect(data?.theme).toEqual({ preset: "smw" });
+
+  // Settings itself keeps the default look.
+  await expect(page.locator("header.site-header")).toHaveCSS("background-color", DEFAULT_HEADER);
+
+  // A signed-out visitor sees the profile, and the header, in the preset.
+  const visitor = await browser.newPage();
+  await visitor.goto(`/u/${player.ign}`);
+  await expect(visitor.getByRole("heading", { level: 1, name: "Look Player" })).toBeVisible();
+  await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "smw");
+  await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", SMW_HEADER_RED);
+  // Super Mario World's fixed fonts: Press Start 2P for titles, Pixelify Sans for the rest.
+  await expect(visitor.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /Press Start 2P/);
+  await expect(visitor.getByText(`@${player.ign}`, { exact: true })).toHaveCSS("font-family", /Pixelify Sans/);
+
+  // Back to the default look.
+  await page.reload();
+  await look.getByText("Default").click();
+  await save.click();
+  await expect(look.getByRole("status")).toContainText("Look saved.");
+  await visitor.reload();
+  await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "default");
+  await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", DEFAULT_HEADER);
+  await visitor.close();
+});
+
+test("a stored theme it doesn't know shows the default look instead of failing", async ({ page }) => {
+  const player = await createOnboardedUser("Odd Theme");
+  // Written straight through the API (the column only requires an object).
+  await admin.from("profiles").update({ theme: { preset: "vaporwave", css: "body{display:none}" } }).eq("id", player.id);
+
+  await page.goto(`/u/${player.ign}`);
+  await expect(page.getByRole("heading", { level: 1, name: "Odd Theme" })).toBeVisible();
+  await expect(page.locator("[data-preset]")).toHaveAttribute("data-preset", "default");
+});

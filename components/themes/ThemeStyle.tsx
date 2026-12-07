@@ -1,5 +1,6 @@
 import type { Game } from "@/lib/games/schema";
-import { gameTokens, tokensToCss } from "@/lib/themes/tokens";
+import type { ProfilePreset } from "@/lib/profiles/theme";
+import { gameTokens, profileTokens, tokensToCss } from "@/lib/themes/tokens";
 
 /**
  * Applies a game's theme tokens to the whole document (including the site
@@ -9,4 +10,12 @@ import { gameTokens, tokensToCss } from "@/lib/themes/tokens";
  */
 export function ThemeStyle({ game }: { game: Pick<Game, "theme" | "accent" | "skin"> }) {
   return <style>{tokensToCss(gameTokens(game))}</style>;
+}
+
+/**
+ * The same for a player's profile preset. The preset is a name the theme
+ * schema already checked; its tokens are our own constants.
+ */
+export function ProfileThemeStyle({ preset }: { preset: ProfilePreset }) {
+  return <style>{tokensToCss(profileTokens(preset))}</style>;
 }

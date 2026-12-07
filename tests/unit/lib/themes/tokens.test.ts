@@ -1,6 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { contrastRatio, GAME_TOKENS, gameTokens, mixHex, PROFILE_BOXES, profileHero, SKIN_TOKENS, THEMES, TIER_COLORS, TIER_INK, tokensToCss } from "@/lib/themes/tokens";
+import { PROFILE_PRESETS } from "@/lib/profiles/theme";
+import {
+  contrastRatio,
+  GAME_TOKENS,
+  gameTokens,
+  mixHex,
+  PROFILE_BOXES,
+  PROFILE_TOKEN_NAMES,
+  profileHero,
+  profileTokens,
+  SKIN_TOKENS,
+  THEMES,
+  TIER_COLORS,
+  TIER_INK,
+  tokensToCss,
+} from "@/lib/themes/tokens";
 import { games } from "@/data/games/registry";
 
 describe("contrastRatio", () => {
@@ -21,6 +36,30 @@ describe.each(Object.entries(THEMES))("theme %s", (_name, t) => {
     ["header-text", "header-bg", t["header-text"], t["header-bg"]],
   ])("%s on %s is at least 4.5:1", (_a, _b, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+// Profile presets (phase 0.5 step 5): the same rules for every colour pair a
+// profile draws, plus the panel titles and the totals.
+describe.each(PROFILE_PRESETS.map((p) => [p, profileTokens(p)] as const))("profile preset %s", (_preset, t) => {
+  it("defines every profile token", () => {
+    for (const name of PROFILE_TOKEN_NAMES) expect(t[name], name).toBeTruthy();
+  });
+
+  it.each([
+    ["text", "bg"],
+    ["text", "surface"],
+    ["text", "surface-2"],
+    ["muted", "surface"],
+    ["muted", "surface-2"],
+    ["on-accent", "accent"],
+    ["accent", "surface"],
+    ["header-text", "header-bg"],
+    ["panel-head-text", "panel-head-bg"],
+    ["total-text", "total-bg"],
+  ])("%s on %s is at least 4.5:1", (fg, bg) => {
+    const resolve = (v: string): string => (v.startsWith("var(--") ? resolve(t[v.slice(6, v.indexOf(")"))]!) : v === "transparent" ? t.surface! : v);
+    expect(contrastRatio(resolve(t[fg]!), resolve(t[bg]!))).toBeGreaterThanOrEqual(4.5);
   });
 });
 

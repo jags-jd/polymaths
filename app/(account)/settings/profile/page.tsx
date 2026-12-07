@@ -3,9 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { ProfileLookEditor } from "@/components/settings/ProfileLookEditor";
 import { ProfileSettingsForm } from "@/components/settings/ProfileSettingsForm";
 import { ShowcaseEditor, type EditorItem } from "@/components/settings/ShowcaseEditor";
-import { ThemeStyle } from "@/components/themes/ThemeStyle";
+import { ProfileThemeStyle } from "@/components/themes/ThemeStyle";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
 import { defaultShowcase } from "@/lib/games/achievements";
 import { listGames } from "@/lib/games/load";
@@ -20,14 +21,15 @@ export const metadata: Metadata = { title: "Settings · Polymaths", robots: { in
  * Profile settings — docs/spec.md ("Settings") and
  * docs/decisions/2026-12-03-public-profiles-scope.md. Phase 0.5, step 3:
  * display name, IGN (once per 30 days), bio, and the photo option. Step 4:
- * the showcase (its own panel and save). Profile themes with a live preview
- * (step 5) join it.
- * In the profile's default look, so the preview will sit naturally here.
+ * the showcase (its own panel and save). Step 5: the profile's look (its own
+ * panel and save); the live preview, accent, background, font and section
+ * order join it (#27–#31).
+ * Always in the profile's default look, whatever preset the player chose.
  */
 export default function ProfileSettingsPage() {
   return (
     <>
-      <ThemeStyle game={{ theme: "default" }} />
+      <ProfileThemeStyle preset="default" />
       <div className="flex-1 bg-(--bg) font-(family-name:--font-body) text-(--text)">
         <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
           <Settings />
@@ -78,6 +80,7 @@ async function Settings() {
         photoUrl={profile.avatarUrl ?? user.providerAvatarUrl}
         ignLockedUntil={ignLockedUntil ? formatChangeDate(ignLockedUntil) : null}
       />
+      <ProfileLookEditor initial={{ preset: profile.theme.preset }} ign={profile.ign} />
       <ShowcaseEditor
         items={items}
         initial={initialShowcase}

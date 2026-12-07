@@ -7,8 +7,10 @@ import { z } from "zod";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
 import { listGames } from "@/lib/games/load";
 import { checkShowcaseChoice, progressBySlug } from "@/lib/profiles/showcase";
+import { mergeProfileTheme, profileLookInputSchema } from "@/lib/profiles/theme";
 import { getPlayerProgressRows } from "@/lib/progress/queries";
 import { profileSettingsSchema } from "@/lib/safety/profile-fields";
+import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 export type SettingsValues = { displayName: string; ign: string; bio: string; useInitials: boolean };
@@ -118,6 +120,42 @@ export async function saveShowcase(choice: unknown): Promise<ShowcaseSaveResult>
     console.error(JSON.stringify({ event: "showcase.save_failed", code: error.code }));
     return { ok: false, error: "We couldn't save your showcase. Please try again." };
   }
+  refresh();
+  return { ok: true };
+}
+
+export type LookSaveResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Saves the profile's look from /settings/profile (phase 0.5 step 5). The
+ * choice is checked strictly (an unknown preset is refused, not fixed), then
+ * merged into the stored theme so keys this version doesn't know survive.
+ * RLS limits the update to the player's own row.
+ */
+export async function saveProfileLook(choice: unknown): Promise<LookSaveResult> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/settings/profile");
+
+  const parsed = profileLookInputSchema.safeParse(choice);
+  if (!parsed.success) return { ok: false, error: "That look isn't available. Pick one of the presets." };
+
+  const supabase = await createClient();
+  const { data: current, error: readError } = await supabase.from("profiles").select("theme").eq("id", user.id).maybeSingle();
+  if (readError) {
+    console.error(JSON.stringify({ event: "look.read_failed", code: readError.code }));
+    return { ok: false, error: "We couldn't save your look. Please try again." };
+  }
+  if (!current) redirect("/onboarding");
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ theme: mergeProfileTheme(current.theme, parsed.data) as { [key: string]: Json } })
+    .eq("id", user.id);
+  if (error) {
+    console.error(JSON.stringify({ event: "look.save_failed", code: error.code }));
+    return { ok: false, error: "We couldn't save your look. Please try again." };
+  }
+  // Settings and the profile show the saved look at once.
   refresh();
   return { ok: true };
 }
