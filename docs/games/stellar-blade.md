@@ -96,3 +96,42 @@ Research 2026-11-19; every list was read from these pages, not written from memo
 8. **Spoilers:** only Strange Signal is blurred among quests and requests. Lost Ark (Mann) and Let There Be Light Again were suggested as possible spoilers; not blurred.
 9. **Scarlet & Volt requests:** free or paid NIKKE DLC? Sources disagree; the group is titled "NIKKE collab".
 10. **Platinum:** probably doesn't need the two New Game+ trophies (separate group), but no source says so.
+
+## Achievements
+
+Hand-picked profile achievements in `data/games/stellar-blade/achievements.ts` (rules: `docs/decisions/2026-12-03-profile-achievements.md`). Reviewed by Jan on 2026-12-07. Hardest first within each tier. Ladders: **nano-suits** (30 / 60 / 115) and **endings** (1 / 3); the profile shows only the highest step earned.
+
+| Name | Tier | Condition (plain words) | Spoiler? | Why |
+| ---- | ---- | ----------------------- | -------- | --- |
+| Stellar Blade 100% | platinum | The whole game at 100% | No | Everything |
+| Platinum trophy | platinum | "Platinum trophy" ticked | No | The trophy list, done |
+| Every Nano Suit | gold | All 115 Nano Suits owned (ladder step 3) | No | New Game+ and update suits included |
+| Scarlet defeated | gold | Scarlet (Extra Bosses) ticked | No | Boss Challenge extra boss |
+| Mann defeated | gold | Mann (Extra Bosses) ticked | No | Boss Challenge extra boss |
+| Every boss defeated | gold | All 21 bosses ticked | No | Needs both final bosses, so both routes |
+| Every ending | gold | All 3 endings seen (ladder step 2) | No | Three routes |
+| Every side quest | gold | The automatic "Every side quest" goal (35) | No | Missable after the point of no return |
+| Can Collector | gold | The automatic "Can Collector" goal (49 cans) | No | Big category |
+| New Game+ finished | gold | "Finish New Game+" ticked | No | The story, twice |
+| Own 60 Nano Suits | silver | 60 Nano Suits owned (ladder step 2) | No | Mid ladder step |
+| Every Bulletin Board request | silver | The automatic "Every Bulletin Board request" goal (30) | No | Missable |
+| Every fish caught | silver | All 25 fish ticked | No | Includes the Fantastic Bait fish |
+| Meticulous Explorer | silver | The automatic "Meticulous Explorer" goal (every camp) | No | 89 camps |
+| Every skill learned | silver | "Every skill learned" ticked | No | The whole skill tree |
+| 200 Data Bank entries | silver | "200 Data Bank entries" ticked (the trophy; 321 entries exist) | No | Memorysticks, documents and passcodes |
+| Raven defeated | silver | Raven ticked | **Yes** (Raven is a spoiler entry) | Late-game boss |
+| Behemoth defeated | silver | Behemoth ticked | No | Optional hard boss |
+| Story complete | silver | At least 1 ending seen (ladder step 1) | No (counts endings, names none) | Credits rolled |
+| Own 30 Nano Suits | bronze | 30 Nano Suits owned (ladder step 1) | No | Matches the Nano Suit Collector trophy |
+| 300 Perfect Parries | bronze | "300 Perfect Parries" ticked | No | Combat skill |
+
+**Decisions (Jan, 2026-12-07)**
+
+1. **Story complete = any ending seen**, not a final boss or EVE Protocol (open question 2: EVE Protocol may be route-only). Counting endings keeps it spoiler-free.
+2. **Nano Suit ladder 30 / 60 / 115** (bronze / silver / gold). The suit total may be off by one (open question 4).
+3. **Scarlet stays** (gold) although she needs the paid NIKKE DLC.
+4. **The game's platinum trophy is platinum tier**, next to 100% (a rule for every game: see the decision doc's 2026-12-07 update).
+5. **Every boss (21) needs both final bosses** (route-dependent). No lower bosses step.
+6. **Raven and Behemoth** are the only single-boss picks (silver).
+7. **Added:** Every skill learned and 200 Data Bank entries (silver). **Left out:** cans ladder below 49, other combat feats, 200 boxes, Secret Garden, Strange Signal, Lily's bar, and any "reached" area (sections here are categories, not places).
+8. **Side quests gold, requests silver:** both lock at the point of no return; side quests are the longer list.

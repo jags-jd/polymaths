@@ -1,5 +1,7 @@
 import type { Game } from "@/lib/games/schema";
 
+import achievements from "./achievements";
+
 /**
  * Yoshi's Crafted World (Nintendo Switch, 2019). Generated from the researched
  * tables; sources, counts, single-source items and open questions are in
@@ -1330,6 +1332,7 @@ const game = {
     { label: "Costumes", match: { entryKind: "costume" }, count: "completed" },
     { label: "Worlds", match: { section: true }, count: "completed" },
   ],
+  achievements,
 } satisfies Game;
 
 export default game;

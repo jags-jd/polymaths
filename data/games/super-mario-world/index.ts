@@ -1,5 +1,7 @@
 import type { Game } from "@/lib/games/schema";
 
+import achievements from "./achievements";
+
 /**
  * Super Mario World (SNES, 1990): the original release, not the GBA remake.
  * Sources, counts per world, single-source items and open questions are in
@@ -783,6 +785,7 @@ const game = {
     { label: "Koopalings", match: { entryKind: "castle", idSuffix: "-exit" }, count: "completed" },
     { label: "Worlds", match: { section: true }, count: "completed" },
   ],
+  achievements,
 } satisfies Game;
 
 export default game;

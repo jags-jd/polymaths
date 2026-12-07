@@ -1,5 +1,7 @@
 import type { Game } from "@/lib/games/schema";
 
+import achievements from "./achievements";
+
 /**
  * Final Fantasy VII Remake Intergrade (PS5, PC): the base game and Episode
  * INTERmission. Generated once from the researched tables; this file is now
@@ -1406,6 +1408,7 @@ const game = {
     { label: "Summons", match: { icon: "summon" }, count: "completed" },
     { label: "Manuscripts", match: { icon: "manuscript" }, count: "completed" },
   ],
+  achievements,
 } satisfies Game;
 
 export default game;

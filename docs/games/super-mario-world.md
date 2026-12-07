@@ -94,3 +94,38 @@ Walkthrough counts are the coins a page *describes*; a walkthrough can skip one,
 6. **Colored Yoshis** (Star World) aren't tracked. Add as checks?
 7. **Spoilers:** decided (Jan, 2026-12-02): the **Special Zone** section is a spoiler, so its eight course names stay blurred until revealed or completed. Nothing else is.
 8. **Sunken Ghost Ship's world:** in Valley of Bowser (Thonky; needed for the 11 exits). MW notes a Shogakukan guide puts it in Chocolate Island.
+
+## Achievements
+
+Profile achievements in `data/games/super-mario-world/achievements.ts` (rules: `docs/decisions/2026-12-03-profile-achievements.md`). Reviewed by Jan on 2026-12-07. Listed in file order: hardest first within each tier. Three ladders show only their highest earned step: **exits** (50 / 75 / 96), **dragon-coins** (100 / 200 / 250) and **bowser** (1 / 2 doors).
+
+| Name | Tier | Condition | Spoiler? | Why |
+| ---- | ---- | --------- | -------- | --- |
+| Super Mario World 100% | Platinum | Whole game at 100% | No | Everything done |
+| Every achievement | Platinum | Every other (non-platinum) achievement here earned | No | Every Super Mario World achievement |
+| All 250 Dragon Coins | Gold | 250 Dragon Coins (pip units) — ladder top | No | Every Dragon Coin |
+| All 96 exits | Gold | All 96 exits (IDs ending `-exit`) — ladder top | No | Every exit |
+| Cleared the Special Zone | Gold | All 8 exits in Special Zone | Yes (counts in the Special Zone) | Secret world, every course |
+| All 24 secret exits | Gold | All 24 secret exits (icon `key`) | No | Every secret exit |
+| Cleared Star World | Gold | All 10 exits in Star World | No | All 10 Star World exits |
+| All 7 3-Up Moons | Gold | All 7 3-Up Moons | No | Every hidden moon |
+| Beat Bowser both ways | Gold | Both Bowser doors (Front Door and Back Door) — ladder top | No | Front Door and Back Door |
+| 200 Dragon Coins | Silver | 200 Dragon Coins — ladder step | No | Dragon Coin hunter |
+| Reached the Special Zone | Silver | Any tick in Special Zone | Yes (spoiler section) | Secret world |
+| 75 exits | Silver | 75 exits — ladder step | No | Exit hunter |
+| Beat Bowser | Silver | Beat Bowser (Front Door) or (Back Door) — ladder step | No | Story finished |
+| All 7 Koopalings | Silver | All 7 Koopaling castles beaten | No | Every castle |
+| 100 Dragon Coins | Bronze | 100 Dragon Coins — ladder step | No | Dragon Coin collector |
+| 50 exits | Bronze | 50 exits — ladder step | No | Over half the exits |
+| All 4 Reznor fortresses | Bronze | All 4 fortress exits (Vanilla, Forest, Chocolate, Valley) | No | Every fortress |
+| Reached Star World | Bronze | Any tick in Star World | No | Secret world |
+| Pressed all four switches | Bronze | The "Press all four switches" goal (automatic) | No | Every Switch Palace |
+
+**Decisions (Jan, 2026-12-07)**
+
+1. **"Beat Bowser" is either door** (at least 1 of the two `bowser-door` checks), so a Back Door clear also counts as finishing the story. Step 2 of the same ladder is "Beat Bowser both ways" (gold).
+2. **Cleared the Special Zone counts its 8 exits inside the section** (so it stays a spoiler), not the "Clear the Special Zone" goal, which isn't a spoiler entry.
+3. **The Dragon Coin ladder tops at 250**, the tracked total. If the three missing levels' coins are added later (open question 1), "All N Dragon Coins" for the new total is a new achievement with a new ID.
+4. **All 24 secret exits and All 96 exits both stay**, though they overlap: secret exits are the harder half.
+5. **Tiers:** secret exits, moons and Star World cleared are gold; Reached Star World is bronze (it comes early); Koopalings and "Beat Bowser" silver.
+6. **Added:** All 4 Reznor fortresses (bronze). **Left out:** "Reached Valley of Bowser", single Koopalings and single Star World levels.

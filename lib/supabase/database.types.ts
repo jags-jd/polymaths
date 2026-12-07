@@ -39,13 +39,35 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"showcase": {
+                  Row: {
+                    "achievement_id": string,"featured": boolean,"position": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "achievement_id": string,"featured"?: boolean,"position": number,"user_id": string
+                  }
+                  Update: {
+                    "achievement_id"?: string,"featured"?: boolean,"position"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "showcase_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "replace_showcase":
+{ Args: { "items": Json }; Returns: undefined
+                           }
           }
           Enums: {
             [_ in never]: never

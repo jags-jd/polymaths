@@ -1,5 +1,7 @@
 import type { Game } from "@/lib/games/schema";
 
+import achievements from "./achievements";
+
 /**
  * Elden Ring + Shadow of the Erdtree (2022, 2024). Generated from the researched
  * tables; sources, counts, single-source items and open questions are in
@@ -22,6 +24,7 @@ const game = {
         { id: "er-great-rune", name: "Restore a Great Rune", kind: "milestone", note: "Trophy: Great Rune.", trackables: [{ id: "er-milestone-great-rune", kind: "check", label: "Done", icon: "mission" }] },
         { id: "er-god-slaying-armament", name: "Upgrade any armament to its highest stage", kind: "milestone", note: "Trophy: God-Slaying Armament.", trackables: [{ id: "er-milestone-god-slaying-armament", kind: "check", label: "Done", icon: "mission" }] },
         { id: "er-erdtree-aflame", name: "Set the Erdtree aflame", kind: "milestone", note: "Trophy: Erdtree Aflame.", spoiler: true, trackables: [{ id: "er-milestone-erdtree-aflame", kind: "check", label: "Done", icon: "mission" }] },
+        { id: "er-platinum-trophy", name: "Platinum trophy", kind: "milestone", note: "Trophy: Elden Ring (earn every other trophy).", trackables: [{ id: "er-milestone-platinum-trophy", kind: "check", label: "Earned", icon: "trophy" }] },
       ],
     },
     {
@@ -683,6 +686,7 @@ const game = {
     { label: "Armor sets", match: { entryKind: "armor" }, count: "completed" },
     { label: "Questlines", match: { entryKind: "questline" }, count: "completed" },
   ],
+  achievements,
 } satisfies Game;
 
 export default game;

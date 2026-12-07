@@ -314,7 +314,9 @@ _Update this section after every meaningful session._
 
 **Next session goal:** merge the step 3 PR (apply its migration to staging, then prod, with `db:push:*`), then phase 0.5 step 4: achievements + showcase (schema, a hand-picked list per game for Jan to review, carousel, drag zones; `@dnd-kit` approved). Optionally re-run `/impeccable critique` on the Elden Ring boss row and the Stellar Blade page to compare with the 2026-12-02 scores (27/40 and 25/40).
 
-**In flight:** phase 0.5 step 3 (`feature/profile-settings`), PR open. Its migration (`profile_settings`) is applied locally only.
+**In flight:** phase 0.5 step 4 on `feature/profile-showcase` (uncommitted). Done: achievement schema + derivation (`lib/games/achievements.ts`), `showcase` migration + pgTAP, and the five achievement lists, **reviewed by Jan 2026-12-07** (each `docs/games/<slug>.md`, "Achievements"). Not yet: carousel, shelf, drag zones, E2E. Check that step 3's `profile_settings` migration reached staging and prod.
+
+**Platinum rule (Jan, 2026-12-07):** platinum = 100%, **or** the game's own platinum trophy (a `done` on a `trophy` check: SB, FF7R, and Elden Ring, which gained an "Earned" platinum-trophy check, 551 units), **or**, only in games without one, `{ all: true }` (every other non-platinum achievement: SMW, Yoshi). See the update in `docs/decisions/2026-12-03-profile-achievements.md`.
 
 **Phase 0.5 step 3 (in review):**
 
