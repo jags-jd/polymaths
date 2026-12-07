@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { ProfileBody } from "@/components/profile/ProfileBody";
+import { profileParts } from "@/components/profile/ProfileBody";
 import { ProfileLookEditor } from "@/components/settings/ProfileLookEditor";
 import { ProfileSettingsForm } from "@/components/settings/ProfileSettingsForm";
 import { ShowcaseEditor, type EditorItem } from "@/components/settings/ShowcaseEditor";
@@ -81,15 +81,14 @@ async function Settings() {
     ),
     { isOwner: false, progressBySlug: new Map() },
   );
-  const preview = (
-    <ProfileBody
-      profile={{ ign: profile.ign, displayName: profile.displayName, bio: profile.bio, avatarUrl: profile.shownAvatarUrl, createdAt: profile.createdAt }}
-      totals={profileTotals(started)}
-      games={startedGames}
-      cards={previewCards}
-      isOwner={false}
-    />
-  );
+  // In parts, so the preview can put the sections in the chosen, unsaved order.
+  const preview = profileParts({
+    profile: { ign: profile.ign, displayName: profile.displayName, bio: profile.bio, avatarUrl: profile.shownAvatarUrl, createdAt: profile.createdAt },
+    totals: profileTotals(started),
+    games: startedGames,
+    cards: previewCards,
+    isOwner: false,
+  });
 
   return (
     <main className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 pt-6 pb-12 sm:gap-5 sm:pt-8">
@@ -105,7 +104,7 @@ async function Settings() {
         photoUrl={profile.avatarUrl ?? user.providerAvatarUrl}
         ignLockedUntil={ignLockedUntil ? formatChangeDate(ignLockedUntil) : null}
       />
-      <ProfileLookEditor initial={{ preset: profile.theme.preset, accentColor: profile.theme.accentColor ?? null, background: profile.theme.background, font: profile.theme.font }} ign={profile.ign} preview={preview} />
+      <ProfileLookEditor initial={{ preset: profile.theme.preset, accentColor: profile.theme.accentColor ?? null, background: profile.theme.background, font: profile.theme.font, sectionOrder: profile.theme.sectionOrder }} ign={profile.ign} preview={preview} />
       <ShowcaseEditor
         items={items}
         initial={initialShowcase}

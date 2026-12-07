@@ -3,7 +3,7 @@
 > This file is read by Claude Code at the start of every session.
 > Update it after every meaningful change. Don't trust memory — trust this file.
 
-**Last updated:** 2026-12-07 (phase 0.5 step 5: #25–#29 merged, #30 in progress)
+**Last updated:** 2026-12-07 (phase 0.5 step 5: #25–#29 merged, #30 merged (#39), #31 in review)
 **Owner:** Jan
 **Status:** Phase 0.4 done (#20). Phase 0.5 (public profiles): step 1 mockup (#21), step 2 profile page (#22), step 3 settings (#23) and step 4 achievements + showcase (#24) merged; step 5 (profile themes) ticketed as #25–#31. Discord sign-in deferred (see Current build state)
 
@@ -312,9 +312,11 @@ _Update this section after every meaningful session._
 - **SMW panels** run edge to edge: gold only behind the title bar (2026-11-17).
 - **Site header: minimal** — 48px bar, checkmark mark + wordmark, avatar or Sign in pill, 1040px wide, themed by `--header-*` (2026-11-17).
 
-**Next session goal:** phase 0.5 step 5, profile themes: start with #25 (preset tracer, unblocked), then the frontier (#26 and #27 in parallel; #28–#31 after #27, #28 also after #26). Optionally re-run `/impeccable critique` on the Elden Ring boss row and the Stellar Blade page to compare with the 2026-12-02 scores (27/40 and 25/40).
+**Next session goal:** merge #31 (section order), which finishes phase 0.5 step 5; then phase 0.6 (social). Optionally re-run `/impeccable critique` on the Elden Ring boss row and the Stellar Blade page to compare with the 2026-12-02 scores (27/40 and 25/40).
 
-**In flight:** #30 (display font) on `feature/profile-display-font`: `theme.font` (`PROFILE_FONTS`; look's own not stored), `PROFILE_DISPLAY_FONTS` (font + the mockup's size, weight, case, title shadow; titles only, numbers keep the preset's font), `initials-scale` token (SMW and Pixel 0.7; replaces the SMW-only avatar rule), font tiles in `ProfileLookEditor`. No font loading change (Nunito was already loaded). Next: #31.
+**In flight:** #31 (section order) on `feature/profile-section-order`: `theme.sectionOrder` (`PROFILE_SECTIONS`; default showcase, games, bio not stored; `normalizeSectionOrder` drops unknowns and appends missing), `profileParts` + `OrderedProfile` (real DOM order on the page and in the preview), `SectionOrderList` (dnd-kit + up/down buttons) in `ProfileLookEditor`. The save message is `#look-status` (dnd-kit adds its own `role="status"`).
+
+**Shipped in #39 (#30, merged 2026-12-07):** display font: `theme.font` (`PROFILE_FONTS`; look's own not stored), `PROFILE_DISPLAY_FONTS` (font + the mockup's size, weight, case, title shadow; titles only, numbers keep the preset's font), `initials-scale` token (SMW and Pixel 0.7; replaces the SMW-only avatar rule), font tiles in `ProfileLookEditor`. No font loading change (Nunito was already loaded).
 
 **Shipped in #38 (#29, merged 2026-12-07):** background pattern: `theme.background` (`PROFILE_BACKGROUNDS`), `PROFILE_PATTERNS` (CSS gradients in each preset's `pattern-color`, plus `pattern-position`).
 
@@ -355,7 +357,7 @@ _Update this section after every meaningful session._
 - **Other players' checklists:** `/u/[ign]/games/[slug]`, same layouts and skins, read-only, also for unstarted games (0%). Spoilers follow the **viewer's** progress and reveals, never the owner's.
 - **Showcase = achievements** (`docs/decisions/2026-12-03-profile-achievements.md`, replaces "pin any entry/section/game"): hand-picked per game in its data (a thing done, a count reached in ladders, a late area reached, game finished / 100%), tiers bronze–platinum (platinum = 100% only), derived from progress, never saved, no dates until 0.6, spoiler if its target is. Up to 12, up to 4 featured. Layout = **trophy case**: a full-width hero carousel (one at a time, in each game's look, never auto-advances, CSS scroll-snap, no package) above a trophy shelf. Settings: "Featured" and "Shelf" drag zones (`@dnd-kit/core` + `@dnd-kit/sortable`, approved). Default: best achievement featured, next 11 on the shelf.
 - **Games section = fill-up boxes:** a box per started game in its colours, filling from the bottom, crown at 100%.
-- **Themes:** all five settings; the 6 presets are the site's looks (default, SMW, Yoshi, Stellar Blade, Elden Ring, FF7R); a failing accent is refused, never adjusted; section order = bio, showcase, games (0.6 appends the rest); live preview in settings. Visual details are decided at mockup review.
+- **Themes:** all five settings; the 6 presets are the site's looks (default, SMW, Yoshi, Stellar Blade, Elden Ring, FF7R); a failing accent is refused, never adjusted; section order covers bio, showcase and games (default showcase, games, bio as in the spec and mockup; 0.6 appends the rest); live preview in settings. Visual details are decided at mockup review.
 - **Avatar:** Google photo refreshed on every sign-in, initials fallback, "Use initials instead of my photo" option.
 - **IGN changes:** once per 30 days (`ign_changed_at`), no redirect, old IGN free at once.
 - **Steps (one PR each):** (1) mockup → (2) profile page + read-only checklist + seed → (3) settings → (4) achievements + showcase (schema, a hand-picked list per game for Jan to review, carousel, drag zones) → (5) themes.

@@ -28,7 +28,7 @@ test("a player picks the Super Mario World look and their profile shows it", asy
   await look.getByText("Super Mario World").click();
   await expect(look.getByRole("radio", { name: "Super Mario World" })).toBeChecked();
   await save.click();
-  await expect(look.getByRole("status")).toContainText("Look saved.");
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
 
   // Stored as structured options, nothing else.
   const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
@@ -51,7 +51,7 @@ test("a player picks the Super Mario World look and their profile shows it", asy
   await page.reload();
   await look.getByText("Default").click();
   await save.click();
-  await expect(look.getByRole("status")).toContainText("Look saved.");
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
   await visitor.reload();
   await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "default");
   await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", DEFAULT_HEADER);
@@ -69,7 +69,7 @@ test("settings offers all six looks, and Elden Ring's has its own touches", asyn
   }
   await look.getByText("Elden Ring").click();
   await look.getByRole("button", { name: "Save look" }).click();
-  await expect(look.getByRole("status")).toContainText("Look saved.");
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
 
   const visitor = await browser.newPage();
   await visitor.goto(`/u/${player.ign}`);
@@ -114,7 +114,7 @@ test("the live preview follows the choice before Save; the profile changes only 
 
   // Saved: the profile matches the preview.
   await look.getByRole("button", { name: "Save look" }).click();
-  await expect(look.getByRole("status")).toContainText("Look saved.");
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
   await visitor.reload();
   await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "smw");
   await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", SMW_HEADER_RED);
@@ -152,7 +152,7 @@ test("an accent that fails contrast is refused, never adjusted; one that passes 
   await expect(previewAvatar).toHaveCSS("background-color", "rgb(255, 138, 128)");
   await expect(previewAvatar).toHaveCSS("color", "rgb(0, 0, 0)");
   await save.click();
-  await expect(look.getByRole("status")).toContainText("Look saved.");
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
   const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
   expect(data?.theme).toEqual({ preset: "default", accentColor: "#FF8A80" });
 
@@ -168,7 +168,7 @@ test("an accent that fails contrast is refused, never adjusted; one that passes 
   await look.getByRole("button", { name: "Use the look's own" }).click();
   await expect(hex).toHaveValue("");
   await save.click();
-  await expect(look.getByRole("status")).toContainText("Look saved.");
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
   const after = await admin.from("profiles").select("theme").eq("id", player.id).single();
   expect(after.data?.theme).toEqual({ preset: "yoshi" });
 });
@@ -196,7 +196,7 @@ test("a background pattern shows in the preview, then behind the profile once sa
   await expect(profileBackground).toHaveCSS("background-image", "none");
 
   await look.getByRole("button", { name: "Save look" }).click();
-  await expect(look.getByRole("status")).toContainText("Look saved.");
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
   const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
   expect(data?.theme).toEqual({ preset: "default", background: "grid" });
 
@@ -226,7 +226,7 @@ test("a display font changes the titles, in the preview and then on the profile;
   await expect(look.getByRole("heading", { name: "Look" })).not.toHaveCSS("font-family", /Cinzel/);
 
   await look.getByRole("button", { name: "Save look" }).click();
-  await expect(look.getByRole("status")).toContainText("Look saved.");
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
   const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
   expect(data?.theme).toEqual({ preset: "default", font: "serif" });
 
@@ -237,6 +237,47 @@ test("a display font changes the titles, in the preview and then on the profile;
   await expect(visitor.getByRole("heading", { level: 2, name: "Showcase" })).toHaveCSS("font-family", /Cinzel/);
   // Body text keeps the default look's Inter.
   await expect(visitor.getByText(`@${player.ign}`, { exact: true })).toHaveCSS("font-family", /Inter/);
+  await visitor.close();
+});
+
+test("sections are reordered with the keyboard; the preview and then the profile follow", async ({ page, context, browser }) => {
+  const player = await createOnboardedUser("Order Player");
+  await signInAs(context, player);
+
+  await page.goto("/settings/profile");
+  const look = page.getByRole("region", { name: "Look" });
+  const list = look.getByRole("list", { name: "Section order" });
+  const listOrder = () => list.locator("li[data-section]").evaluateAll((items) => items.map((li) => li.getAttribute("data-section")));
+  const previewTitles = () => look.locator("[data-profile-preview] h2").allTextContents();
+  await expect.poll(listOrder).toEqual(["showcase", "games", "bio"]);
+
+  // Keyboard drag: pick up About, move it up twice, drop it (dnd-kit re-measures after each move).
+  await list.getByRole("button", { name: "Drag About" }).focus();
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(150);
+  await page.keyboard.press("ArrowUp");
+  await page.waitForTimeout(150);
+  await page.keyboard.press("ArrowUp");
+  await page.waitForTimeout(150);
+  await page.keyboard.press("Space");
+  await expect.poll(listOrder).toEqual(["bio", "showcase", "games"]);
+  await expect.poll(previewTitles).toEqual(["About", "Showcase", "Games"]);
+
+  // The arrow buttons work too.
+  await list.getByRole("button", { name: "Move Games up" }).click();
+  await expect.poll(listOrder).toEqual(["bio", "games", "showcase"]);
+  await expect(list.getByRole("button", { name: "Move About up" })).toBeDisabled();
+
+  await look.getByRole("button", { name: "Save look" }).click();
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
+  const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
+  expect(data?.theme).toEqual({ preset: "default", sectionOrder: ["bio", "games", "showcase"] });
+
+  // The profile renders them in that order (DOM order, so reading order matches).
+  const visitor = await browser.newPage();
+  await visitor.goto(`/u/${player.ign}`);
+  await expect(visitor.getByRole("heading", { level: 1, name: "Order Player" })).toBeVisible();
+  expect(await visitor.locator("main h2").allTextContents()).toEqual(["About", "Games", "Showcase"]);
   await visitor.close();
 });
 

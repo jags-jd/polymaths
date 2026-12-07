@@ -74,7 +74,7 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
     <div data-preset={profile.theme.preset} data-tone={LIGHT_PRESETS.has(profile.theme.preset) ? "light" : "dark"} className="contents">
     <ProfileThemeStyle theme={profile.theme} />
     <main className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 pt-4 pb-12 text-(length:--body-size) sm:gap-5 sm:pt-5">
-      <ProfileBody profile={profile} totals={profileTotals(started)} games={games} cards={cards} isOwner={isOwner} />
+      <ProfileBody profile={profile} totals={profileTotals(started)} games={games} cards={cards} isOwner={isOwner} order={profile.theme.sectionOrder} />
     </main>
     </div>
   );

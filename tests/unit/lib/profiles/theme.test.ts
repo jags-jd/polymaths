@@ -5,6 +5,7 @@ import {
   accentContrast,
   accentProblem,
   mergeProfileTheme,
+  normalizeSectionOrder,
   onAccentFor,
   parseProfileTheme,
   PROFILE_BACKGROUND_NAMES,
@@ -13,31 +14,35 @@ import {
   PROFILE_FONTS,
   PROFILE_PRESET_NAMES,
   PROFILE_PRESETS,
+  PROFILE_SECTION_NAMES,
+  PROFILE_SECTIONS,
   profileLookInputSchema,
 } from "@/lib/profiles/theme";
 import { contrastRatio, PROFILE_PRESET_TOKENS } from "@/lib/themes/tokens";
 
+const DEFAULT_ORDER = ["showcase", "games", "bio"];
+
 describe("parseProfileTheme (reading what's stored)", () => {
   it("reads an empty or missing theme as the default preset", () => {
-    expect(parseProfileTheme({})).toEqual({ preset: "default", background: "preset", font: "preset" });
-    expect(parseProfileTheme(null)).toEqual({ preset: "default", background: "preset", font: "preset" });
-    expect(parseProfileTheme(undefined)).toEqual({ preset: "default", background: "preset", font: "preset" });
+    expect(parseProfileTheme({})).toEqual({ preset: "default", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
+    expect(parseProfileTheme(null)).toEqual({ preset: "default", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
+    expect(parseProfileTheme(undefined)).toEqual({ preset: "default", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
   });
 
   it("reads a saved preset", () => {
-    expect(parseProfileTheme({ preset: "smw" })).toEqual({ preset: "smw", background: "preset", font: "preset" });
+    expect(parseProfileTheme({ preset: "smw" })).toEqual({ preset: "smw", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
   });
 
   it("never fails on junk: unknown presets, wrong types, arrays, strings", () => {
-    expect(parseProfileTheme({ preset: "vaporwave" })).toEqual({ preset: "default", background: "preset", font: "preset" });
-    expect(parseProfileTheme({ preset: 3 })).toEqual({ preset: "default", background: "preset", font: "preset" });
-    expect(parseProfileTheme({ preset: "SMW" })).toEqual({ preset: "default", background: "preset", font: "preset" });
-    expect(parseProfileTheme(["smw"])).toEqual({ preset: "default", background: "preset", font: "preset" });
-    expect(parseProfileTheme("smw")).toEqual({ preset: "default", background: "preset", font: "preset" });
+    expect(parseProfileTheme({ preset: "vaporwave" })).toEqual({ preset: "default", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
+    expect(parseProfileTheme({ preset: 3 })).toEqual({ preset: "default", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
+    expect(parseProfileTheme({ preset: "SMW" })).toEqual({ preset: "default", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
+    expect(parseProfileTheme(["smw"])).toEqual({ preset: "default", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
+    expect(parseProfileTheme("smw")).toEqual({ preset: "default", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
   });
 
   it("ignores keys it doesn't know (a later version's fields)", () => {
-    expect(parseProfileTheme({ preset: "smw", sectionOrder: ["games"], css: "body{}" })).toEqual({ preset: "smw", background: "preset", font: "preset" });
+    expect(parseProfileTheme({ preset: "smw", topEight: ["kiko_plays"], css: "body{}" })).toEqual({ preset: "smw", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
   });
 });
 
@@ -56,9 +61,9 @@ describe("profileLookInputSchema (saving from settings)", () => {
 
 describe("mergeProfileTheme", () => {
   it("puts the choice on top of what's stored and keeps keys it doesn't know", () => {
-    expect(mergeProfileTheme({ preset: "default", sectionOrder: ["games", "bio"] }, { preset: "smw" })).toEqual({
+    expect(mergeProfileTheme({ preset: "default", topEight: ["kiko_plays"] }, { preset: "smw" })).toEqual({
       preset: "smw",
-      sectionOrder: ["games", "bio"],
+      topEight: ["kiko_plays"],
     });
   });
 
@@ -142,14 +147,14 @@ describe("onAccentFor", () => {
 
 describe("accent in the stored theme", () => {
   it("reads a valid accent, in capitals", () => {
-    expect(parseProfileTheme({ preset: "default", accentColor: "#ff8a80" })).toEqual({ preset: "default", accentColor: "#FF8A80", background: "preset", font: "preset" });
+    expect(parseProfileTheme({ preset: "default", accentColor: "#ff8a80" })).toEqual({ preset: "default", accentColor: "#FF8A80", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
   });
 
   it("drops junk and accents that fail their look, keeping the preset", () => {
-    expect(parseProfileTheme({ preset: "smw", accentColor: "red" })).toEqual({ preset: "smw", background: "preset", font: "preset" });
-    expect(parseProfileTheme({ preset: "smw", accentColor: "#FF0000; background:url(x)" })).toEqual({ preset: "smw", background: "preset", font: "preset" });
-    expect(parseProfileTheme({ preset: "smw", accentColor: MINT })).toEqual({ preset: "smw", background: "preset", font: "preset" });
-    expect(parseProfileTheme({ preset: "default", accentColor: 7 })).toEqual({ preset: "default", background: "preset", font: "preset" });
+    expect(parseProfileTheme({ preset: "smw", accentColor: "red" })).toEqual({ preset: "smw", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
+    expect(parseProfileTheme({ preset: "smw", accentColor: "#FF0000; background:url(x)" })).toEqual({ preset: "smw", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
+    expect(parseProfileTheme({ preset: "smw", accentColor: MINT })).toEqual({ preset: "smw", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
+    expect(parseProfileTheme({ preset: "default", accentColor: 7 })).toEqual({ preset: "default", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
   });
 
   it("saves null or no accent as the look's own; refuses a malformed one", () => {
@@ -171,14 +176,14 @@ describe("accent in the stored theme", () => {
   });
 
   it("merging stores a chosen accent and removes a cleared one, keeping unknown keys", () => {
-    expect(mergeProfileTheme({ preset: "default", sectionOrder: ["bio"] }, { preset: "default", accentColor: "#FF8A80" })).toEqual({
+    expect(mergeProfileTheme({ preset: "default", topEight: ["kiko_plays"] }, { preset: "default", accentColor: "#FF8A80" })).toEqual({
       preset: "default",
       accentColor: "#FF8A80",
-      sectionOrder: ["bio"],
+      topEight: ["kiko_plays"],
     });
-    expect(mergeProfileTheme({ preset: "default", accentColor: "#FF8A80", sectionOrder: ["bio"] }, { preset: "smw", accentColor: null })).toEqual({
+    expect(mergeProfileTheme({ preset: "default", accentColor: "#FF8A80", topEight: ["kiko_plays"] }, { preset: "smw", accentColor: null })).toEqual({
       preset: "smw",
-      sectionOrder: ["bio"],
+      topEight: ["kiko_plays"],
     });
     expect(mergeProfileTheme({ preset: "default", accentColor: "#FF8A80" }, { preset: "default" })).toEqual({ preset: "default" });
   });
@@ -195,7 +200,7 @@ describe("background in the stored theme", () => {
   });
 
   it("a dropped accent keeps the background", () => {
-    expect(parseProfileTheme({ preset: "smw", accentColor: "#7CE0C3", background: "grid" })).toEqual({ preset: "smw", background: "grid", font: "preset" });
+    expect(parseProfileTheme({ preset: "smw", accentColor: "#7CE0C3", background: "grid" })).toEqual({ preset: "smw", background: "grid", font: "preset", sectionOrder: DEFAULT_ORDER });
   });
 
   it("saves a known background and refuses others", () => {
@@ -235,5 +240,58 @@ describe("font in the stored theme", () => {
 
   it("names every font", () => {
     expect(Object.keys(PROFILE_FONT_NAMES).sort()).toEqual([...PROFILE_FONTS].sort());
+  });
+});
+
+// --- Section order (#31) ---------------------------------------------------------
+
+describe("normalizeSectionOrder", () => {
+  it("defaults to showcase, games, about", () => {
+    expect(normalizeSectionOrder(undefined)).toEqual(["showcase", "games", "bio"]);
+    expect(normalizeSectionOrder([])).toEqual(["showcase", "games", "bio"]);
+    expect(PROFILE_SECTIONS).toEqual(["showcase", "games", "bio"]);
+  });
+
+  it("keeps a full saved order", () => {
+    expect(normalizeSectionOrder(["bio", "games", "showcase"])).toEqual(["bio", "games", "showcase"]);
+  });
+
+  it("appends sections missing from a saved order, in the default order (how 0.6's sections arrive)", () => {
+    expect(normalizeSectionOrder(["bio"])).toEqual(["bio", "showcase", "games"]);
+    expect(normalizeSectionOrder(["games", "bio"])).toEqual(["games", "bio", "showcase"]);
+  });
+
+  it("drops unknown sections and duplicates", () => {
+    expect(normalizeSectionOrder(["topEight", "bio", "bio", "activity", "games", 3, null])).toEqual(["bio", "games", "showcase"]);
+  });
+
+  it("never fails on junk", () => {
+    for (const junk of [null, "bio", 7, { bio: 1 }, [[]]]) expect(normalizeSectionOrder(junk)).toEqual(["showcase", "games", "bio"]);
+  });
+});
+
+describe("section order in the stored theme", () => {
+  it("reads a saved order, normalised", () => {
+    expect(parseProfileTheme({ preset: "default", sectionOrder: ["bio"] }).sectionOrder).toEqual(["bio", "showcase", "games"]);
+    expect(parseProfileTheme({ preset: "default", sectionOrder: "bio" }).sectionOrder).toEqual(DEFAULT_ORDER);
+  });
+
+  it("saving refuses unknown sections, and normalises the rest", () => {
+    expect(profileLookInputSchema.safeParse({ preset: "default", sectionOrder: ["bio", "topEight"] }).success).toBe(false);
+    expect(profileLookInputSchema.parse({ preset: "default", sectionOrder: ["bio", "bio"] }).sectionOrder).toEqual(["bio", "showcase", "games"]);
+  });
+
+  it("stores a changed order; the default isn't stored", () => {
+    expect(mergeProfileTheme({ preset: "default" }, { preset: "default", sectionOrder: ["bio", "showcase", "games"] })).toEqual({
+      preset: "default",
+      sectionOrder: ["bio", "showcase", "games"],
+    });
+    expect(mergeProfileTheme({ preset: "default", sectionOrder: ["bio", "showcase", "games"] }, { preset: "default", sectionOrder: ["showcase", "games", "bio"] })).toEqual({
+      preset: "default",
+    });
+  });
+
+  it("names every section", () => {
+    expect(Object.keys(PROFILE_SECTION_NAMES).sort()).toEqual([...PROFILE_SECTIONS].sort());
   });
 });

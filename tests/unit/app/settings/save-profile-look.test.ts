@@ -66,10 +66,10 @@ describe("saveProfileLook", () => {
   });
 
   it("saves an accent that passes, in capitals, for the player's own row", async () => {
-    stored = { preset: "default", sectionOrder: ["bio"] };
+    stored = { preset: "default", topEight: ["kiko_plays"] };
     expect(await saveProfileLook({ preset: "default", accentColor: "#ff8a80" })).toEqual({ ok: true });
     expect(updates()).toEqual([
-      { op: "update", table: "profiles", payload: { theme: { preset: "default", accentColor: "#FF8A80", sectionOrder: ["bio"] } }, filters: [["id", "user-1"]] },
+      { op: "update", table: "profiles", payload: { theme: { preset: "default", accentColor: "#FF8A80", topEight: ["kiko_plays"] } }, filters: [["id", "user-1"]] },
     ]);
   });
 
