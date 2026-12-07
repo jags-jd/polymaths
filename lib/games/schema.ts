@@ -190,6 +190,67 @@ export const statDefSchema = z
     }
   });
 
+// --- Achievements --------------------------------------------------------------
+
+/**
+ * Profile achievements — docs/decisions/2026-12-03-profile-achievements.md.
+ * Hand-picked per game, worked out from progress, never saved. IDs are
+ * permanent (the showcase stores them), like item IDs.
+ */
+export const ACHIEVEMENT_TIERS = ["bronze", "silver", "gold", "platinum"] as const;
+/** Our own badge icons (components/profile/AchievementBadge.tsx). */
+export const ACHIEVEMENT_BADGES = [
+  "crown", "skull", "swords", "flag", "shield", "star", "flower", "suit", "seed", "exit",
+  "credits", "coin", "gem", "book", "music", "key", "heart", "trophy", "map", "fish",
+] as const;
+
+/**
+ * The decision's four kinds (a thing done, a count reached, an area reached,
+ * 100%) plus `all`: every other achievement in the game (Jan, 2026-12-07).
+ */
+export const achievementConditionSchema = z.union([
+  /** An entry (or a single trackable, or a whole-game goal) is complete. "Story finished" is one of these. */
+  z.strictObject({ done: id }),
+  /** At least `atLeast` matched trackables (or units), counted like an automatic goal. Steps of one ladder share `ladder`. */
+  z.strictObject({
+    count: z.strictObject({
+      match: z.union([trackableMatchSchema, z.array(trackableMatchSchema).min(1)]),
+      section: id.optional(),
+      count: z.enum(["units", "completed"]).optional(),
+    }),
+    atLeast: z.int().min(1),
+    /** Ladder name, e.g. "bosses": only the highest earned step shows. */
+    ladder: iconKey.optional(),
+  }),
+  /** At least one tick in a section, or in one `Entry.group` of it (Elden Ring regions). */
+  z.strictObject({ reached: z.strictObject({ section: id, group: text.optional() }) }),
+  /** The whole game at 100%. Always platinum. */
+  z.strictObject({ complete: z.literal(true) }),
+  /** Every other (non-platinum) achievement in this game. Always platinum; only in games without a platinum trophy. */
+  z.strictObject({ all: z.literal(true) }),
+]);
+
+export const achievementSchema = z
+  .strictObject({
+    id,
+    name: text,
+    tier: z.enum(ACHIEVEMENT_TIERS),
+    /** Why it counts, under the name on a featured card ("Late-game boss"). */
+    why: text.optional(),
+    badge: z.enum(ACHIEVEMENT_BADGES),
+    when: achievementConditionSchema,
+    retired: z.boolean().optional(),
+  })
+  .refine((a) => !("complete" in a.when || "all" in a.when) || a.tier === "platinum", {
+    path: ["tier"],
+    message: "100% (`complete`) and every achievement (`all`) are always platinum",
+  })
+  // A platinum `done` must be the game's platinum trophy: data:validate checks the target.
+  .refine((a) => a.tier !== "platinum" || "complete" in a.when || "all" in a.when || "done" in a.when, {
+    path: ["tier"],
+    message: "Platinum is only for 100%, every achievement (`all`), or the game's platinum trophy (`done`)",
+  });
+
 // --- Game ----------------------------------------------------------------------
 
 export const gameSchema = z
@@ -205,6 +266,8 @@ export const gameSchema = z
     sections: z.array(sectionSchema).min(1, "A game needs at least one section"),
     goals: z.array(entrySchema).optional(),
     stats: z.array(statDefSchema),
+    /** Hand-picked, hardest first within each tier (the default showcase uses that order). */
+    achievements: z.array(achievementSchema).optional(),
   })
   .superRefine((game, ctx) => {
     for (const { id: itemId, path } of collectIds(game)) {
@@ -255,17 +318,21 @@ export type EntryGroup = z.infer<typeof entryGroupSchema>;
 export type Section = z.infer<typeof sectionSchema>;
 export type StatDef = z.infer<typeof statDefSchema>;
 export type Game = z.infer<typeof gameSchema>;
+export type Achievement = z.infer<typeof achievementSchema>;
+export type AchievementCondition = z.infer<typeof achievementConditionSchema>;
+export type AchievementTier = Achievement["tier"];
+export type AchievementBadge = Achievement["badge"];
 export type ThemeName = Game["theme"];
 export type SkinName = NonNullable<Game["skin"]>;
 
 type IdAt = { id: string; path: (string | number)[] };
 
 /**
- * Every ID in a game (sections, groups, entries, trackables, goals) with its
- * path, for the prefix and uniqueness checks. Takes the unrefined shape so it
- * can run inside the schema's own refinement.
+ * Every ID in a game (sections, groups, entries, trackables, goals,
+ * achievements) with its path, for the prefix and uniqueness checks. Takes the
+ * unrefined shape so it can run inside the schema's own refinement.
  */
-export function collectIds(game: Pick<Game, "sections" | "goals">): IdAt[] {
+export function collectIds(game: Pick<Game, "sections" | "goals" | "achievements">): IdAt[] {
   const out: IdAt[] = [];
   const addEntry = (entry: Entry, path: (string | number)[]) => {
     out.push({ id: entry.id, path: [...path, "id"] });
@@ -280,6 +347,7 @@ export function collectIds(game: Pick<Game, "sections" | "goals">): IdAt[] {
     });
   });
   game.goals?.forEach((entry, e) => addEntry(entry, ["goals", e]));
+  game.achievements?.forEach((a, i) => out.push({ id: a.id, path: ["achievements", i, "id"] }));
   return out;
 }
 

@@ -1,5 +1,7 @@
 import type { Game } from "@/lib/games/schema";
 
+import achievements from "./achievements";
+
 /**
  * Stellar Blade (PS5, PC, 2024). Generated from the researched tables;
  * sources, counts, single-source items and open questions are in
@@ -470,6 +472,7 @@ const game = {
     { label: "Cans", match: { entryKind: "can" }, count: "completed" },
     { label: "Nano Suits", match: { entryKind: "suit" }, count: "completed" },
   ],
+  achievements,
 } satisfies Game;
 
 export default game;

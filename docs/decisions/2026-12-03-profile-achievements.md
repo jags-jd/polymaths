@@ -18,7 +18,7 @@ The showcase shows **achievements**: brag-worthy milestones hand-picked per game
   3. **An area reached**: "Reached Star World". "Reached" means at least one tick in that area. Only late or secret areas get one.
   4. **The game finished**: the story (credits) and, separately, 100%.
 - Achievements are **derived from progress, never saved**, using the same filters as stats and automatic goals. No new trackable kind.
-- **Tiers:** bronze, silver, gold, platinum. Platinum is only for 100% of a game.
+- **Tiers:** bronze, silver, gold, platinum. Platinum is only for 100% of a game. *(Widened 2026-12-07: see Update below.)*
 - **Ladders:** count achievements come in steps (for example 25 / 50 / 100 / all bosses); the profile shows only the highest step earned in each ladder.
 - **Losing one:** if progress drops below it, it disappears (worked out live) and comes back when earned again; the player's chosen order is kept.
 - **Spoilers:** an achievement is a spoiler when what it points at is a spoiler, and stays hidden ("Spoiler · Gold · Elden Ring · tap to reveal") for viewers who haven't completed or revealed it.
@@ -34,6 +34,16 @@ The showcase shows **achievements**: brag-worthy milestones hand-picked per game
 
 **Games layout (fill-up boxes, Games C)**
 - One box per started game, in the game's colours, filling from the bottom like a meter, with a big % and "341 of 550". Finished games get a crown. 4 across on desktop, 2 on phones. Each box links to `/u/[ign]/games/[slug]`.
+
+## Update (Jan, 2026-12-07): platinum
+
+Reviewing the lists, Jan widened platinum, for every game:
+
+- **100%** stays platinum.
+- **The game's own platinum trophy** (its PlayStation/Steam trophy list complete) is platinum, not gold, in games whose data tracks it (Stellar Blade, FF7 Remake Intergrade): a `done` on a trophy check (icon `trophy`).
+- **In games without a platinum trophy**, earning **every Polymaths achievement** for that game is platinum instead: a fifth condition, `{ all: true }`, which needs every other live achievement that isn't platinum. One per game at most, never a spoiler.
+
+`data:validate` checks that a platinum `done` points at a trophy check, and that `all` only appears in games without a platinum trophy achievement.
 
 ## Consequences
 - New game data: `achievements` per game, validated by Zod and `data:validate` (filters must match something; IDs unique and permanent). Each game needs an achievements pass, reviewed by Jan.

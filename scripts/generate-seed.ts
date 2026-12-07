@@ -15,7 +15,8 @@ import { join } from "node:path";
 
 import { games } from "../data/games/registry";
 import { pipId } from "../lib/games/ids";
-import { sectionTrackables } from "../lib/games/progress";
+import { earnedAchievements } from "../lib/games/achievements";
+import { sectionTrackables, toProgressMap } from "../lib/games/progress";
 import type { Game } from "../lib/games/schema";
 
 type SeedPlayer = {
@@ -26,6 +27,8 @@ type SeedPlayer = {
   joined: string;
   /** Rough share of each game's units to tick (1 = everything). */
   games: Record<string, number>;
+  /** A chosen showcase (achievement IDs, featured first); none = the default. Each must be earned. */
+  showcase?: { featured: string[]; shelf: string[] };
 };
 
 // Kiko matches docs/design/profile.html. The others cover the edge cases:
@@ -54,6 +57,11 @@ const PLAYERS: SeedPlayer[] = [
     bio: "",
     joined: "2026-11-21T07:05:00Z",
     games: { "elden-ring": 1, "yoshis-crafted-world": 1, "super-mario-world": 0.12, "stellar-blade": 0.3, "final-fantasy-vii-remake-intergrade": 0.05 },
+    // A chosen showcase with a carousel and spoilers; "50 bosses" shows as its highest earned step.
+    showcase: {
+      featured: ["er-ach-malenia", "er-ach-100-percent", "ycw-ach-100-percent", "er-ach-promised-consort-radahn"],
+      shelf: ["er-ach-bosses-50", "er-ach-platinum-trophy", "ycw-ach-every-red-coin-set", "ycw-ach-beat-kamek", "er-ach-reached-haligtree"],
+    },
   },
   {
     n: 4,
@@ -171,6 +179,31 @@ for (const player of PLAYERS) {
       );
     }
   }
+}
+
+// Chosen showcases, checked against the seed's own progress so the seed never pins what isn't earned.
+for (const player of PLAYERS) {
+  if (!player.showcase) continue;
+  const earned = new Set(
+    Object.entries(player.games).flatMap(([slug, share]) => {
+      const game = games.find((g) => g.slug === slug)!;
+      const progress = toProgressMap(playerRows(player, game, share));
+      // Any step of an earned ladder counts as earned (it shows as the highest step).
+      return earnedAchievements(game, progress).flatMap((a) => {
+        const ladder = "count" in a.when ? a.when.ladder : undefined;
+        return ladder ? (game.achievements ?? []).filter((b) => "count" in b.when && b.when.ladder === ladder).map((b) => b.id) : [a.id];
+      });
+    }),
+  );
+  const ids = [...player.showcase.featured, ...player.showcase.shelf];
+  for (const id of ids) if (!earned.has(id)) throw new Error(`${player.ign} hasn't earned showcase achievement ${id}`);
+  out.push(
+    "",
+    `-- ${player.displayName}: chosen showcase`,
+    "insert into public.showcase (user_id, achievement_id, position, featured)",
+    "values",
+    ids.map((id, i) => `  ('${userId(player.n)}', ${sql(id)}, ${i + 1}, ${i < player.showcase!.featured.length})`).join(",\n") + ";",
+  );
 }
 
 const file = join(__dirname, "..", "supabase", "seed.sql");

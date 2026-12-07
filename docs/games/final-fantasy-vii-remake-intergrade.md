@@ -129,3 +129,37 @@ Fandom's FF wiki (HTTP 402), Game8, GameSpot, TrueAchievements and progameguides
 6. **Side-quest monsters** (Cerulean Drake, Hedgehog Pie King, Tonberry and others) aren't tracked as bosses; their quests are. Add later if wanted (needs a research pass).
 7. **Bonus summons on PC:** only one source says PC unlocks Chocobo Chick, Cactuar and Carbuncle automatically.
 8. **Moogle Medals:** left out (no fixed total).
+
+## Achievements
+
+Profile achievements in `data/games/final-fantasy-vii-remake-intergrade/achievements.ts` (rules: `docs/decisions/2026-12-03-profile-achievements.md`). Reviewed by Jan on 2026-12-07. Hardest first within each tier. Spoilers are inherited from what each one points at.
+
+| Name | Tier | Condition (plain words) | Spoiler? | Why |
+| ---- | ---- | ----------------------- | -------- | --- |
+| Midgar at 100% | platinum | The whole game at 100% | No | Every last thing done |
+| Platinum Trophy | platinum | Whole Game › Mastery › "Earn the platinum trophy" ticked | No | The game's own platinum |
+| Every boss | gold | All 32 boss cards defeated (ladder "bosses") | No | All 32, Weiss included |
+| Weiss the Immaculate | gold | Weiss the Immaculate defeated (Ch 17 simulator, Hard) | Yes | The hardest fight in the game |
+| Every manuscript | gold | All 74 manuscripts (ladder "manuscripts") | No | All 74, most on Hard |
+| Pride and Joy Prototype | gold | Pride and Joy Prototype defeated (Top Secrets, Hard) | Yes | Top Secrets on Hard |
+| Hardened Veteran | gold | The Hardened Veteran goal (all 18 chapters on Hard) | No | Every chapter on Hard |
+| The Road to Revenge | gold | The Road to Revenge goal (both INTERmission chapters on Hard) | No | INTERmission on Hard |
+| Pride and Joy Mk 0.5 | gold | Pride and Joy Mk 0.5 defeated (INTERmission Top Secrets, Hard) | No | INTERmission's Top Secrets on Hard |
+| Destiny's Crossroads | silver | Chapter 18 cleared | No | Story finished |
+| Covert Ops | silver | INTERmission Chapter 2 cleared | No | Episode INTERmission finished |
+| 40 manuscripts | silver | 40 manuscripts (ladder "manuscripts") | No | Deep into Hard mode |
+| Intelligence Agent | silver | The Intelligence Agent goal (all 20 Battle Intel reports) | No | Every Battle Intel report |
+| Best in the Business | silver | The Best in the Business goal (all 26 side quests) | No | Every side quest |
+| Dressed to the Nines | silver | The Dressed to the Nines goal (all 9 bridal candidates) | No | All nine bridal candidates |
+| Disc Jockey | silver | The Disc Jockey goal (all 31 music discs) | No | Every music disc |
+| Fort Condor grandmaster | bronze | Chadley beaten at Fort Condor | No | Beat Chadley at Fort Condor |
+| 16 bosses | bronze | 16 boss cards defeated (ladder "bosses") | No | Half of every boss |
+
+**Decisions (Jan, 2026-12-07)**
+
+- **Story finished = Chapter 18 cleared**, named after the chapter ("Destiny's Crossroads") so it isn't a spoiler; no Sephiroth achievement. INTERmission: "Covert Ops" cleared, not Nero.
+- **The platinum trophy is platinum tier** (a rule for every game: see the decision doc's 2026-12-07 update).
+- **Every boss and Weiss both stay:** Weiss on its own is the famous brag.
+- **Ladders as drafted:** bosses 16 (bronze) / 32 (gold); manuscripts 40 (silver) / 74 (gold).
+- **Left out:** Malboro on its own, every weapon (30), every summon (10), the Corneo Colosseum on its own, Shinra Box Buster and the mini-games.
+- **Fort Condor grandmaster stays** (bronze).

@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
+import { listGames } from "@/lib/games/load";
+import { checkShowcaseChoice, progressBySlug } from "@/lib/profiles/showcase";
+import { getPlayerProgressRows } from "@/lib/progress/queries";
 import { profileSettingsSchema } from "@/lib/safety/profile-fields";
 import { createClient } from "@/lib/supabase/server";
 
@@ -88,4 +91,33 @@ export async function updateProfileSettings(previous: SettingsState, formData: F
 
 function httpsUrl(url: string | null): string | null {
   return url?.startsWith("https://") ? url : null;
+}
+
+export type ShowcaseSaveResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Saves the showcase from /settings/profile: the whole list at once, through
+ * `replace_showcase` (one transaction, runs as the player, RLS applies). The
+ * database doesn't know the game data, so this checks first that every
+ * achievement exists and is earned. An empty list goes back to the default
+ * (your best automatically).
+ */
+export async function saveShowcase(choice: unknown): Promise<ShowcaseSaveResult> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/settings/profile");
+
+  const rows = await getPlayerProgressRows(user.id);
+  const checked = checkShowcaseChoice(listGames(), progressBySlug(rows), choice);
+  if (!checked.ok) return checked;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("replace_showcase", {
+    items: checked.items.map((item) => ({ achievement_id: item.id, featured: item.featured })),
+  });
+  if (error) {
+    console.error(JSON.stringify({ event: "showcase.save_failed", code: error.code }));
+    return { ok: false, error: "We couldn't save your showcase. Please try again." };
+  }
+  refresh();
+  return { ok: true };
 }

@@ -144,3 +144,36 @@ Researched 2026-11-18. Every value comes from a fetched page; the full per-cours
 3. **Request order within a course** follows the wiki's table; no source gives the in-game order.
 
 Resolved with Jan (2026-11-18): keep the boss challenges and Sprout ticks; blur Hidden Hills too.
+
+## Achievements
+
+Hand-picked profile achievements (`data/games/yoshis-crafted-world/achievements.ts`), following `docs/decisions/2026-12-03-profile-achievements.md`. Reviewed by Jan on 2026-12-07. Every count is the game data's own total; flowers are counted like the Sundream Stone goal (all 693).
+
+| Name | Tier | Condition (plain words) | Spoiler? | Why |
+| ---- | ---- | ----------------------- | -------- | --- |
+| 100% Yoshi's Crafted World | Platinum | The whole game at 100% | No | Everything, everywhere |
+| Every achievement | Platinum | Every other (non-platinum) achievement here earned | No | Every Yoshi's Crafted World achievement |
+| Every Smiley Flower | Gold | All 693 Smiley Flowers (flowers ladder, top step) | No | All 693 flowers |
+| Every boss challenge | Gold | All 18 boss challenges (3 per boss, 6 bosses) | No | All 18 boss challenges |
+| Every costume | Gold | All 170 costumes owned (costumes ladder, top step) | No | All 170 costumes |
+| Every craft request | Gold | All 121 craft requests (crafts ladder, top step) | No | All 121 crafts |
+| Every Red Coin set | Gold | All 43 Red Coin meters full (20 each) | No | All 20 Red Coins in all 43 courses |
+| Found every Sprout | Gold | The Blockafeller costume goal (Sprout found in every course) | No | Blockafeller costume |
+| Beat Kamek Kerfuffle | Gold | Kamek Kerfuffle beaten | Yes (Hidden Hills) | Secret post-game boss |
+| Cleared every level | Gold | The Kamek costume goal (every course and boss level cleared) | No | Kamek costume |
+| Reached Hidden Hills | Silver | Any tick in Hidden Hills | Yes (Hidden Hills) | Secret post-game world |
+| Every Poochy Pup course | Silver | All 40 courses: the 3 pups found and "All pups within time" (80 trackables) | No | All pups, in time, in all 40 courses |
+| 100 costumes | Silver | 100 costumes owned (costumes ladder) | No | Big costume collection |
+| Beat The Great King Bowser | Silver | The Great King Bowser beaten (Green Dream Gem) | Yes (Shadowville) | Story finished |
+| 500 Smiley Flowers | Bronze | 500 Smiley Flowers (flowers ladder; from the mockup) | No | Flower collector |
+| 250 Smiley Flowers | Bronze | 250 Smiley Flowers (flowers ladder) | No | Flower collector |
+| 60 craft requests | Bronze | 60 craft requests (crafts ladder) | No | Half the crafts |
+| 50 costumes | Bronze | 50 costumes owned (costumes ladder) | No | Costume collector |
+
+**Decisions (Jan, 2026-12-07)**
+
+- **Story finished = beating The Great King Bowser** (silver). No "Reached Shadowville": it would sit right next to it.
+- **Ladders stay as drafted:** flowers 250 / 500 / 693, costumes 50 / 100 / 170, crafts 60 / 121.
+- **"Every costume" isn't a spoiler** although it counts The Great King Bowser costume: count achievements are spoilers only when they count inside a spoiler section.
+- **Added:** Every Red Coin set (gold) and Every Poochy Pup course (silver, pups and time). **Left out:** every 20-hearts finish, every 100-coins clear, score/race flowers, beating each of the other four bosses, "every boss beaten" (all part of the 693 flowers or easier than what's listed).
+- **Tiers:** "Cleared every level" and "Beat Kamek Kerfuffle" gold (post-game), "Every boss challenge" gold (timed and no-damage runs).

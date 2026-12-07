@@ -12,7 +12,7 @@ import { entryRuns } from "@/lib/games/visibility";
 
 const SECTIONS = [
   // [section id, units]
-  ["er-milestones", 4],
+  ["er-milestones", 5],
   ["er-bosses", 168],
   ["er-endings", 6],
   ["er-questlines", 34],
@@ -49,7 +49,7 @@ describe("Elden Ring data", () => {
     const totals = Object.fromEntries(gameStats(game as Game, EMPTY_PROGRESS).map((s) => [s.label, s.total]));
     expect(totals).toEqual({ Bosses: 219, "Legendary items": 30, "Spirit ashes": 84, "Armor sets": 156, Questlines: 48 });
     // 549 section units + 1 goal
-    expect(gameProgress(game as Game, EMPTY_PROGRESS).total).toBe(550);
+    expect(gameProgress(game as Game, EMPTY_PROGRESS).total).toBe(551);
   });
 
   it("keeps every boss fight separate, repeat bosses included", () => {

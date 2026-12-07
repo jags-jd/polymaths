@@ -25,7 +25,7 @@ Data: `data/games/elden-ring/index.ts`, generated from the research tables (the 
 
 | Section | Layout | Entries | Units | Notes |
 | ------- | ------ | ------- | ----- | ----- |
-| Milestones | `rows` | 4 | 4 | Roundtable Hold, Great Rune, God-Slaying Armament, Erdtree Aflame (spoiler) |
+| Milestones | `rows` | 5 | 5 | Roundtable Hold, Great Rune, God-Slaying Armament, Erdtree Aflame (spoiler), Platinum trophy (added 2026-12-07) |
 | Bosses | `rows` | 168 | 168 | 23 regions; 28 spoilers under three "Hidden" headings |
 | Endings | `rows` | 6 | 6 | all spoilers |
 | Questlines | `rows` | 34 | 34 | 16 spoilers |
@@ -41,7 +41,7 @@ Data: `data/games/elden-ring/index.ts`, generated from the research tables (the 
 | DLC Spirit Ashes | `gallery` | 20 | 20 | |
 | DLC Armor Sets | `gallery` | 30 | 30 | |
 | Goals | — | 1 | 1 | automatic: Legendary Ashen Remains (6) |
-| **Total** | | | **550** | 549 in sections + 1 goal |
+| **Total** | | | **551** | 550 in sections + 1 goal |
 
 Stat tiles: Bosses 219, Legendary items 30, Spirit ashes 84, Armor sets 156, Questlines 48.
 
@@ -121,3 +121,48 @@ None. Every row is in at least two sources. Weakest: Witch-Hunter Jerren, War Co
 10. **Age of Order:** Goldmask's questline only (wiki.gg) or Goldmask and Corhyn (Fextralife)?
 11. ~~**Spoiler breadth.**~~ Resolved (Jan, 2026-12-02): keep it. Anything whose name or note points at a blurred place or boss stays blurred (31 base and 7 DLC armor sets, 15 spirit ashes, 5 legendary talismans, 2 armaments, Midra).
 12. **Art:** galleries use placeholders; portraits are allowed in the personal phase.
+
+## Achievements
+
+Profile achievements in `data/games/elden-ring/achievements.ts` (rules: `docs/decisions/2026-12-03-profile-achievements.md`). Reviewed by Jan on 2026-12-07. 28 in all, hardest first within each tier. Counts come from the game data; tiers and "why" are judgement calls. Ladders: **bosses** (base game, 50 / 100 / 168), **dlc-bosses** (25 / 51), **armor** (50 / 156), **spirit-ashes** (40 / 84).
+
+| Name | Tier | Condition (plain words) | Spoiler? | Why |
+| ---- | ---- | ----------------------- | -------- | --- |
+| Elden Ring 100% | Platinum | The whole game at 100% | No | Everything done |
+| Platinum trophy | Platinum | Milestones › "Platinum trophy" ticked | No | The game's own platinum |
+| All 168 base game bosses felled | Gold | 168 boss entries in Bosses (ladder "bosses") | No | Every base game boss |
+| All 156 armor sets | Gold | 156 armor sets, base + DLC (ladder "armor") | No | Every armor set |
+| All 48 questlines | Gold | 48 questlines, base + DLC | No | Every questline |
+| All 6 endings | Gold | All 6 ending entries done | No | Every ending |
+| All 51 Shadow of the Erdtree bosses felled | Gold | 51 boss entries in DLC Bosses (ladder "dlc-bosses") | No | Every DLC boss |
+| All 84 spirit ashes | Gold | 84 spirit ashes, base + DLC (ladder "spirit-ashes") | No | Every spirit ash |
+| Felled Promised Consort Radahn | Gold | `er-promised-consort-radahn` done | Yes | Shadow of the Erdtree's final boss |
+| Felled Malenia, Blade of Miquella | Gold | `er-malenia-blade-of-miquella` done | Yes | Late-game boss |
+| All 30 legendary items | Gold | 30 trackables with the `legendary` icon | No | Every legendary item |
+| 50 Scadutree Fragments | Gold | Scadutree Fragments meter full (50) | No | Scadutree Blessing maxed |
+| 30 Golden Seeds | Gold | Golden Seeds meter full (30) | No | Flasks fully upgraded |
+| 100 bosses felled | Silver | 100 boss entries in Bosses (ladder "bosses") | No | Base game boss ladder |
+| 25 Shadow of the Erdtree bosses felled | Silver | 25 boss entries in DLC Bosses (ladder "dlc-bosses") | No | DLC boss ladder |
+| Felled Dragonlord Placidusax | Silver | `er-dragonlord-placidusax` done | Yes | Hidden boss |
+| Felled Messmer the Impaler | Silver | `er-messmer-the-impaler` done | No | Shadow Keep's lord |
+| Felled Bayle the Dread | Silver | `er-bayle-the-dread` done | No | Optional DLC boss |
+| Reached Enir-Ilim | Silver | Any tick in the Enir-Ilim group of DLC Bosses | Yes | The DLC's final area |
+| Reached Crumbling Farum Azula | Silver | Any tick in the Crumbling Farum Azula group of Bosses | Yes | Late-game area |
+| Reached Miquella's Haligtree | Silver | Any tick in the "Miquella's Haligtree / Elphael" group of Bosses | Yes | Hidden region |
+| Felled Radagon of the Golden Order / Elden Beast | Silver | `er-radagon-of-the-golden-order` done | Yes | Story finished |
+| Felled Starscourge Radahn | Silver | `er-starscourge-radahn` done | No | Famous demigod fight |
+| 50 armor sets | Silver | 50 armor sets (ladder "armor") | No | Armor ladder |
+| 50 bosses felled | Bronze | 50 boss entries in Bosses (ladder "bosses") | No | Base game boss ladder |
+| 40 spirit ashes | Bronze | 40 spirit ashes (ladder "spirit-ashes") | No | Spirit ash ladder |
+| Felled Godrick the Grafted | Bronze | `er-godrick-the-grafted` done | No | The first shardbearer |
+| Felled Margit, the Fell Omen | Bronze | `er-margit-the-fell-omen` done | No | The first wall |
+
+**Decisions (Jan, 2026-12-07)**
+
+- **Platinum trophy added to the data** (Milestones, one check, icon `trophy`) so it can be the platinum achievement (rule: the decision doc's 2026-12-07 update). The game total goes from 550 to 551.
+- **Two boss ladders**, one per part: base game 50 / 100 / 168 and DLC 25 / 51. "100 bosses" is silver (it was gold out of 219).
+- **Story finished = Radagon / Elden Beast** (silver), not an ending: an ending tick names which ending. "All 6 endings" stays gold and isn't blurred (the Endings section isn't a spoiler section, only its entries).
+- **Bosses picked:** Malenia and Promised Consort Radahn gold; Placidusax, Messmer, Bayle, Starscourge Radahn and Radagon / Elden Beast silver; Godrick and Margit bronze. Left out: Mohg, Maliketh, Godfrey / Hoarah Loux, Rellana, Midra, Fire Giant.
+- **Added:** 50 Scadutree Fragments (gold) and Reached Crumbling Farum Azula (silver, spoiler).
+- **"30 Golden Seeds"** is the meter's 30, not every seed in the game (open question 1).
+- **Left out:** the Legendary Ashen Remains goal (covered by "All 30 legendary items"), map fragments, Sacred Tears, reached-area badges for the Consecrated Snowfield and the underground regions.

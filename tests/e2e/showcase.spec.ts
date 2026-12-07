@@ -1,0 +1,86 @@
+import { expect, test } from "@playwright/test";
+
+import { admin, canUseLocalSupabase, createOnboardedUser, deleteTestUsers, signInAs, SKIP_REASON } from "./support/local-supabase";
+
+/**
+ * The profile showcase, phase 0.5 step 4 — docs/decisions/2026-12-03-profile-achievements.md:
+ * the default (best achievement featured), a chosen showcase as a carousel
+ * that only moves when asked, and spoilers that follow the VIEWER.
+ */
+
+test.skip(!canUseLocalSupabase, SKIP_REASON);
+test.afterAll(deleteTestUsers);
+
+const ER = "elden-ring";
+const GODRICK = "er-boss-godrick-the-grafted"; // bronze
+const MARGIT = "er-boss-margit-the-fell-omen"; // bronze
+const PLACIDUSAX = "er-boss-dragonlord-placidusax"; // silver, a spoiler entry
+
+async function tick(userId: string, ...itemIds: string[]) {
+  const { error } = await admin.from("progress").insert(itemIds.map((item_id) => ({ user_id: userId, game_slug: ER, item_id, value: 1 })));
+  if (error) throw error;
+}
+
+async function choose(userId: string, featured: string[], shelf: string[]) {
+  const rows = [...featured, ...shelf].map((achievement_id, i) => ({ user_id: userId, achievement_id, position: i + 1, featured: i < featured.length }));
+  const { error } = await admin.from("showcase").insert(rows);
+  if (error) throw error;
+}
+
+test("with nothing chosen, the best achievement is featured and the rest sit on the shelf", async ({ page }) => {
+  const owner = await createOnboardedUser("Default Owner");
+  await tick(owner.id, GODRICK, MARGIT);
+
+  await page.goto(`/u/${owner.ign}`);
+  const showcase = page.getByRole("region", { name: "Showcase" });
+  await expect(showcase.getByText("2 achievements")).toBeVisible();
+  const featured = showcase.getByRole("region", { name: "Featured achievements" });
+  await expect(featured.getByRole("heading", { name: "Felled Godrick the Grafted" })).toBeVisible();
+  // One featured: no carousel controls.
+  await expect(featured.getByRole("button", { name: "Next featured achievement" })).toHaveCount(0);
+  await expect(showcase.getByRole("list", { name: "Shelf" }).getByRole("heading", { name: "Felled Margit, the Fell Omen" })).toBeVisible();
+});
+
+test("a chosen showcase is a carousel; spoilers stay hidden from visitors until revealed", async ({ page }) => {
+  const owner = await createOnboardedUser("Carousel Owner");
+  await tick(owner.id, GODRICK, MARGIT, PLACIDUSAX);
+  await choose(owner.id, ["er-ach-placidusax", "er-ach-godrick"], ["er-ach-margit"]);
+
+  await page.goto(`/u/${owner.ign}`);
+  const featured = page.getByRole("region", { name: "Featured achievements" });
+  await expect(featured.getByText("1 / 2")).toBeVisible();
+  // A signed-out visitor hasn't beaten Placidusax: the first card is a spoiler.
+  await expect(featured.getByRole("button", { name: "Spoiler, Silver, Elden Ring. Reveal" })).toBeVisible();
+  await expect(page.getByText("Felled Dragonlord Placidusax")).toHaveCount(0);
+
+  await featured.getByRole("button", { name: "Next featured achievement" }).click();
+  await expect(featured.getByText("2 / 2")).toBeVisible();
+  await expect(featured.getByRole("heading", { name: "Felled Godrick the Grafted" })).toBeInViewport();
+  await expect(featured.getByRole("button", { name: "Next featured achievement" })).toBeDisabled();
+
+  // Arrow keys move it too.
+  await featured.getByRole("button", { name: "Previous featured achievement" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
+  await expect(featured.getByText("1 / 2")).toBeVisible();
+
+  // It never moves by itself.
+  await page.waitForTimeout(1500);
+  await expect(featured.getByText("1 / 2")).toBeVisible();
+
+  await featured.getByRole("button", { name: "Spoiler, Silver, Elden Ring. Reveal" }).click();
+  await expect(featured.getByRole("heading", { name: "Felled Dragonlord Placidusax" })).toBeVisible();
+});
+
+test("the owner sees their own spoilers; a player with nothing earned gets a plain line", async ({ page, context }) => {
+  const owner = await createOnboardedUser("Spoiler Owner");
+  await tick(owner.id, PLACIDUSAX);
+  await signInAs(context, owner);
+
+  await page.goto(`/u/${owner.ign}`);
+  await expect(page.getByRole("region", { name: "Featured achievements" }).getByRole("heading", { name: "Felled Dragonlord Placidusax" })).toBeVisible();
+
+  const empty = await createOnboardedUser("Empty Shelf");
+  await page.goto(`/u/${empty.ign}`);
+  await expect(page.getByRole("region", { name: "Showcase" }).getByText("Empty Shelf hasn't earned an achievement yet.")).toBeVisible();
+});

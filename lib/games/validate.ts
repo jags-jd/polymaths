@@ -1,5 +1,6 @@
 import type { z } from "zod";
 
+import { countMatchTotal, findDoneTarget, otherAchievements, reachedEntries, type DoneTarget } from "@/lib/games/achievements";
 import { autoGoalValue } from "@/lib/games/progress";
 import { artManifestSchema, collectIds, gameSchema, type Entry, type Game } from "@/lib/games/schema";
 
@@ -59,6 +60,8 @@ export function validateRegistry(registry: RegistryInput, fileExists: (publicPat
       }
     }
 
+    problems.push(...achievementProblems(game).map((p) => `${label}: ${p}`));
+
     const artResult = artManifestSchema.safeParse(raw.art);
     if (!artResult.success) {
       problems.push(...formatIssues(`${label} art`, artResult.error));
@@ -77,6 +80,60 @@ export function validateRegistry(registry: RegistryInput, fileExists: (publicPat
   });
 
   return problems;
+}
+
+/**
+ * Achievements must point at real things and be reachable
+ * (docs/decisions/2026-12-03-profile-achievements.md, "Consequences").
+ */
+export function achievementProblems(game: Game): string[] {
+  const problems: string[] = [];
+  const ladders = new Map<string, { spec: string; steps: Set<number> }>();
+  for (const a of game.achievements ?? []) {
+    const at = `achievement "${a.id}"`;
+    const when = a.when;
+    if ("done" in when) {
+      const target = findDoneTarget(game, when.done);
+      if (!target) problems.push(`${at} points at "${when.done}", which isn't an entry or trackable`);
+      else if (target.entry.retired || target.trackable?.retired) problems.push(`${at} points at retired "${when.done}"`);
+      else if (a.tier === "platinum" && !isTrophy(target)) problems.push(`${at} is platinum, but "${when.done}" isn't a trophy check (icon "trophy")`);
+    } else if ("all" in when) {
+      if (otherAchievements(game).length === 0) problems.push(`${at} needs every other achievement, but there are none`);
+    } else if ("reached" in when) {
+      const area = reachedEntries(game, when.reached);
+      if (!area) problems.push(`${at} reaches section "${when.reached.section}", which doesn't exist`);
+      else if (area.entries.length === 0) problems.push(`${at} reaches group "${when.reached.group}", which has no entries in "${when.reached.section}"`);
+    } else if ("count" in when) {
+      if (when.count.section && !game.sections.some((s) => s.id === when.count.section)) {
+        problems.push(`${at} counts in section "${when.count.section}", which doesn't exist`);
+      }
+      const total = countMatchTotal(game, a);
+      if (total === 0) problems.push(`${at} counts something that matches nothing`);
+      else if (when.atLeast > total) problems.push(`${at} needs ${when.atLeast}, but only ${total} can be counted`);
+      if (when.ladder) {
+        const spec = JSON.stringify(when.count);
+        const ladder = ladders.get(when.ladder) ?? { spec, steps: new Set<number>() };
+        if (ladder.spec !== spec) problems.push(`${at} is in ladder "${when.ladder}" but counts something different from its other steps`);
+        if (ladder.steps.has(when.atLeast)) problems.push(`${at} repeats step ${when.atLeast} of ladder "${when.ladder}"`);
+        ladder.steps.add(when.atLeast);
+        ladders.set(when.ladder, ladder);
+      }
+    }
+  }
+  // `all` is platinum only where the game has no platinum trophy achievement (Jan, 2026-12-07).
+  const live = (game.achievements ?? []).filter((a) => !a.retired);
+  const alls = live.filter((a) => "all" in a.when);
+  if (alls.length > 1) problems.push(`more than one "every achievement" achievement: ${alls.map((a) => a.id).join(", ")}`);
+  if (alls.length > 0 && live.some((a) => a.tier === "platinum" && "done" in a.when)) {
+    problems.push(`achievement "${alls[0].id}" (every achievement) is only for games without a platinum trophy achievement`);
+  }
+  return problems;
+}
+
+/** A platinum trophy: a check with the trophy icon, or an entry made of just one. */
+function isTrophy(target: DoneTarget): boolean {
+  const trackables = target.trackable ? [target.trackable] : target.entry.trackables;
+  return trackables.length === 1 && trackables[0].kind === "check" && trackables[0].icon === "trophy";
 }
 
 function allEntries(game: Game): Entry[] {

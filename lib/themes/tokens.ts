@@ -1,4 +1,4 @@
-import type { Game, SkinName, ThemeName } from "@/lib/games/schema";
+import type { AchievementTier, Game, SkinName, ThemeName } from "@/lib/games/schema";
 
 /**
  * Theme tokens — see docs/themes.md. Components only use these CSS variables
@@ -193,6 +193,50 @@ export const PROFILE_CROWN = "#F0C75E";
 /** Fallback for a game without an entry: its header colour on the default background. */
 export function profileBox(game: Pick<Game, "slug" | "theme" | "accent" | "skin">): ProfileBox {
   return PROFILE_BOXES[game.slug] ?? { fill: gameTokens(game).accent, empty: THEMES.default.bg };
+}
+
+/**
+ * Achievement tiers (docs/design/profile-options.html, `--bronze` … `--plat`).
+ * Used for the tier word, trophy frames and badges, on the profile's
+ * `surface-2` and on every game's featured card; `TIER_INK` is the text on a
+ * tier pill. Contrast-tested.
+ */
+export const TIER_COLORS: Record<AchievementTier, string> = {
+  bronze: "#D29A62",
+  silver: "#C3CCD6",
+  gold: "#F0C75E",
+  platinum: "#9FE3F0",
+};
+export const TIER_INK = "#17130A";
+
+/**
+ * A featured achievement card in its game's look (Jan, 2026-12-03: "Elden Ring
+ * gold and Cinzel, Super Mario World red and pixel font"). The background runs
+ * from the game's box colour (`mid`) into its dark (`deep`); text is white.
+ * `pixel` titles use Press Start 2P, which must stay small (CLAUDE.md gotchas).
+ */
+export type ProfileHero = { mid: string; deep: string; border: string; font: string; uppercase: boolean; pixel: boolean };
+
+export function profileHero(game: Pick<Game, "slug" | "theme" | "accent" | "skin">): ProfileHero {
+  const box = profileBox(game);
+  const tokens = gameTokens(game);
+  const pixel = tokens["font-pixel"];
+  return {
+    mid: mixHex(box.fill, box.empty, 0.45),
+    deep: box.empty,
+    border: mixHex(box.fill, "#000000", 0.55),
+    font: pixel ?? tokens["font-display"]!,
+    uppercase: tokens["display-case"] === "uppercase",
+    pixel: pixel !== undefined,
+  };
+}
+
+/** `a` mixed into `b` (weight of `a`, 0–1), in sRGB like `color-mix(in srgb, …)`. */
+export function mixHex(a: string, b: string, weight: number): string {
+  const pa = Number.parseInt(a.slice(1), 16);
+  const pb = Number.parseInt(b.slice(1), 16);
+  const channel = (shift: number) => Math.round(((pa >> shift) & 255) * weight + ((pb >> shift) & 255) * (1 - weight));
+  return `#${[16, 8, 0].map((s) => channel(s).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
 }
 
 /**

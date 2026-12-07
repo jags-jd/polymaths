@@ -27,7 +27,7 @@ test("boss rows, ash tiles and meters save and survive a reload", async ({ page,
   const user = await createOnboardedUser("Tarnished Tester");
   await signInAs(context, user);
   await page.goto(PAGE);
-  await expect(page.getByText("0 of 550 done. 550 to go.")).toBeVisible();
+  await expect(page.getByText("0 of 551 done. 551 to go.")).toBeVisible();
 
   // Bosses sit under their region's sub-heading.
   await expect(page.locator("#er-bosses").getByRole("heading", { level: 3, name: /Limgrave/ })).toBeVisible();
@@ -36,7 +36,7 @@ test("boss rows, ash tiles and meters save and survive a reload", async ({ page,
   await button(page, "Lone Wolf Ashes: Obtained").click();
   await button(page, "Sacred Tears: Found 3 of 12").click();
   await expect(button(page, "Margit, the Fell Omen: Defeated")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("2 of 550 done. 548 to go.")).toBeVisible();
+  await expect(page.getByText("2 of 551 done. 549 to go.")).toBeVisible();
   // Wait for the saves to land before reloading (a reload cancels saves in flight).
   await expect.poll(() => rows(user.id)).toEqual([
     { item_id: "er-ash-lone-wolf", value: 1 },
