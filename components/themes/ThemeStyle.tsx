@@ -17,6 +17,6 @@ export function ThemeStyle({ game }: { game: Pick<Game, "theme" | "accent" | "sk
  * already checked; its tokens are our own constants. The accent, if any, is a
  * `#RRGGBB` that passed the schema and the contrast check (never raw CSS).
  */
-export function ProfileThemeStyle({ theme }: { theme: Pick<ProfileTheme, "preset" | "accentColor"> }) {
-  return <style>{tokensToCss(profileTokens(theme.preset, themeAccent(theme)))}</style>;
+export function ProfileThemeStyle({ theme }: { theme: Pick<ProfileTheme, "preset" | "accentColor"> & Partial<Pick<ProfileTheme, "background">> }) {
+  return <style>{tokensToCss(profileTokens(theme.preset, { accent: themeAccent(theme), background: theme.background }))}</style>;
 }

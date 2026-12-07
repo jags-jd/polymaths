@@ -13,6 +13,9 @@ import {
   accentProblem,
   LIGHT_PRESETS,
   onAccentFor,
+  PROFILE_BACKGROUND_NAMES,
+  PROFILE_BACKGROUNDS,
+  type ProfileBackground,
   PROFILE_PRESET_NAMES,
   PROFILE_PRESETS,
   type ProfilePreset,
@@ -25,7 +28,7 @@ const ERROR_TEXT = "text-[#FF8F85]";
 /** As the other settings inputs. */
 const FIELD = "border-(--border) bg-(--surface-2) text-(--text) focus-visible:border-(--accent) focus-visible:ring-(--accent)/35";
 
-type Look = { preset: ProfilePreset; accentColor: string | null };
+type Look = { preset: ProfilePreset; accentColor: string | null; background: ProfileBackground };
 
 /** `#RRGGBB` (a missing `#` is added), or null if it isn't a colour yet. */
 function normalizeHex(text: string): string | null {
@@ -40,22 +43,25 @@ function normalizeHex(text: string): string | null {
  * preset's own tokens. Below, a live preview (#27): the player's real profile
  * (`preview`, rendered on the server as <ProfileBody>) in the chosen, unsaved
  * look. The accent colour (#28) is refused, never adjusted, if it fails the
- * chosen preset: the reason shows and Save waits. Background, font and section
- * order join this panel later and feed the same preview.
+ * chosen preset: the reason shows and Save waits. The background pattern
+ * (#29) is drawn in the preset's own pattern colour. Font and section order
+ * join this panel later and feed the same preview.
  */
 export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ign: string; preview: ReactNode }) {
   const [preset, setPreset] = useState(initial.preset);
   // What's in the hex field; empty = the look's own accent.
   const [accentText, setAccentText] = useState(initial.accentColor ?? "");
+  const [background, setBackground] = useState(initial.background);
   const [seen, setSeen] = useState(initial);
   const [status, setStatus] = useState<{ kind: "saved" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   // A save refreshes the page: take the server's value.
-  if (initial.preset !== seen.preset || initial.accentColor !== seen.accentColor) {
+  if (initial.preset !== seen.preset || initial.accentColor !== seen.accentColor || initial.background !== seen.background) {
     setSeen(initial);
     setPreset(initial.preset);
     setAccentText(initial.accentColor ?? "");
+    setBackground(initial.background);
   }
 
   const custom = accentText.trim() !== "";
@@ -63,7 +69,7 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
   const accentError = custom && !accent ? "Use a colour like #7CE0C3." : accent ? accentProblem(preset, accent) : null;
   // Only an accent that passes reaches the preview.
   const previewAccent = accent && !accentError ? { color: accent, onAccent: onAccentFor(accent) } : undefined;
-  const dirty = preset !== initial.preset || (accent ?? null) !== initial.accentColor || (custom && !accent);
+  const dirty = preset !== initial.preset || (accent ?? null) !== initial.accentColor || (custom && !accent) || background !== initial.background;
 
   const change = (update: () => void) => {
     setStatus(null);
@@ -72,7 +78,7 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
 
   const save = () =>
     startTransition(async () => {
-      const result = await saveProfileLook({ preset, accentColor: accent });
+      const result = await saveProfileLook({ preset, accentColor: accent, background });
       setStatus(result.ok ? { kind: "saved", text: "Look saved." } : { kind: "error", text: result.error });
     });
 
@@ -141,7 +147,17 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
           </p>
         </fieldset>
 
-        <LivePreview preset={preset} accent={previewAccent}>
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className="mb-1 p-0 text-[15px] font-semibold">Background</legend>
+          <p className="m-0 text-sm text-(--muted)">Behind your profile, in the look&apos;s own colours.</p>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {PROFILE_BACKGROUNDS.map((b) => (
+              <BackgroundOption key={b} preset={preset} background={b} checked={background === b} onSelect={() => change(() => setBackground(b))} />
+            ))}
+          </div>
+        </fieldset>
+
+        <LivePreview preset={preset} accent={previewAccent} background={background}>
           {preview}
         </LivePreview>
 
@@ -179,7 +195,17 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
  * focus, no clicks, and (with aria-hidden) nothing read twice by screen
  * readers; the outer box still scrolls. Zoomed out on desktop so the whole width fits.
  */
-function LivePreview({ preset, accent, children }: { preset: ProfilePreset; accent?: { color: string; onAccent: string }; children: ReactNode }) {
+function LivePreview({
+  preset,
+  accent,
+  background,
+  children,
+}: {
+  preset: ProfilePreset;
+  accent?: { color: string; onAccent: string };
+  background: ProfileBackground;
+  children: ReactNode;
+}) {
   return (
     <figure className="m-0 flex flex-col gap-2">
       <figcaption className="text-sm text-(--muted)">Preview: how visitors will see your profile. Nothing changes until you save.</figcaption>
@@ -189,8 +215,8 @@ function LivePreview({ preset, accent, children }: { preset: ProfilePreset; acce
           aria-hidden="true"
           data-preset={preset}
           data-tone={LIGHT_PRESETS.has(preset) ? "light" : "dark"}
-          style={tokensToStyle(profileTokens(preset, accent)) as CSSProperties}
-          className="bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) font-(family-name:--font-body) text-(--text) [zoom:0.8] sm:[zoom:0.55]"
+          style={tokensToStyle(profileTokens(preset, { accent, background })) as CSSProperties}
+          className="bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) bg-(position:--pattern-position) font-(family-name:--font-body) text-(--text) [zoom:0.8] sm:[zoom:0.55]"
         >
           {/* The site header as it looks on the profile (same .site-header styles, tokens from the preset). */}
           <div className="site-header">
@@ -206,6 +232,37 @@ function LivePreview({ preset, accent, children }: { preset: ProfilePreset; acce
         </div>
       </div>
     </figure>
+  );
+}
+
+/** A background tile: the pattern on the chosen preset's page colour, and its name. */
+function BackgroundOption({
+  preset,
+  background,
+  checked,
+  onSelect,
+}: {
+  preset: ProfilePreset;
+  background: ProfileBackground;
+  checked: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <label
+      className={cn(
+        "flex cursor-pointer flex-col items-stretch gap-1.5 rounded-[calc(var(--radius-card)*0.6)] border-2 bg-(--surface-2) p-1.5 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--accent)",
+        checked ? "border-(--accent)" : "border-(--border) hover:border-(--muted)",
+      )}
+    >
+      <input type="radio" name="profile-background" value={background} checked={checked} onChange={onSelect} className="sr-only" />
+      <span
+        aria-hidden="true"
+        data-background-swatch={background}
+        className="block h-11 rounded-md border border-(--border) bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) bg-(position:--pattern-position)"
+        style={tokensToStyle(profileTokens(preset, { background })) as CSSProperties}
+      />
+      <span className="text-[13px] font-semibold">{PROFILE_BACKGROUND_NAMES[background]}</span>
+    </label>
   );
 }
 
