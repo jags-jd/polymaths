@@ -7,7 +7,7 @@ import type { ArtManifest } from "@/lib/games/schema";
 const art: ArtManifest = {
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
-    file: "cover.jpg",
+    file: "cover-4c43b71ede.jpg",
     alt: "Yoshi's Crafted World cover art: Yoshi in a cardboard world",
     source: "https://en.wikipedia.org/wiki/File:Yoshi%27s_Crafted_World.jpg",
     owner: "Nintendo",
