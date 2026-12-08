@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  refusedAccent,
   ACCENT_MIN_CONTRAST,
   accentContrast,
   accentProblem,
@@ -294,5 +295,21 @@ describe("section order in the stored theme", () => {
 
   it("names every section", () => {
     expect(Object.keys(PROFILE_SECTION_NAMES).sort()).toEqual([...PROFILE_SECTIONS].sort());
+  });
+});
+
+describe("refusedAccent", () => {
+  it("finds a saved accent its saved look refuses (mint on the white Default look)", () => {
+    expect(refusedAccent({ preset: "default", accentColor: "#7ce0c3" })).toBe("#7CE0C3");
+    // …which reads as the look's own.
+    expect(parseProfileTheme({ preset: "default", accentColor: "#7CE0C3" }).accentColor).toBeUndefined();
+  });
+
+  it("is null for an accent that passes, no accent, or junk", () => {
+    expect(refusedAccent({ preset: "stellar", accentColor: "#7CE0C3" })).toBeNull();
+    expect(refusedAccent({ preset: "default", accentColor: FOREST })).toBeNull();
+    expect(refusedAccent({ preset: "default" })).toBeNull();
+    expect(refusedAccent({ preset: "default", accentColor: "red" })).toBeNull();
+    expect(refusedAccent(null)).toBeNull();
   });
 });

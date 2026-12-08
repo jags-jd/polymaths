@@ -290,3 +290,45 @@ test("a stored theme it doesn't know shows the default look instead of failing",
   await expect(page.getByRole("heading", { level: 1, name: "Odd Theme" })).toBeVisible();
   await expect(page.locator("[data-preset]")).toHaveAttribute("data-preset", "default");
 });
+
+test("a saved accent the look now refuses is explained in settings, with ways out", async ({ page, context }) => {
+  const player = await createOnboardedUser("Mint Player");
+  // Mint was fine on the old dark Default look; on the white one it's too faint.
+  await admin.from("profiles").update({ theme: { preset: "default", accentColor: "#7CE0C3" } }).eq("id", player.id);
+  await signInAs(context, player);
+
+  // The profile quietly shows the look's own ink…
+  await page.goto(`/u/${player.ign}`);
+  await expect(page.getByRole("link", { name: "Edit profile" })).toHaveCSS("background-color", "rgb(24, 24, 27)");
+
+  // …and settings says why, offering the looks it still works on.
+  await page.goto("/settings/profile");
+  const look = page.getByRole("region", { name: "Look" });
+  const note = look.getByRole("note", { name: "Your saved accent" });
+  await expect(note).toContainText(/#7CE0C3 no longer shows: it's too faint on the Default look \(\d\.\d:1/);
+  await expect(note.getByRole("button", { name: "Keep it on Default" })).toHaveCount(0);
+
+  await note.getByRole("button", { name: "Keep it on Stellar Blade" }).click();
+  await expect(note).toBeHidden();
+  await expect(look.getByLabel("Hex")).toHaveValue("#7CE0C3");
+  await look.getByRole("button", { name: "Save look" }).click();
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
+  const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
+  expect(data?.theme).toEqual({ preset: "stellar", accentColor: "#7CE0C3" });
+  await expect(note).toBeHidden();
+});
+
+test("Save look clears a refused accent for the look's own", async ({ page, context }) => {
+  const player = await createOnboardedUser("Clear Player");
+  await admin.from("profiles").update({ theme: { preset: "default", accentColor: "#7CE0C3" } }).eq("id", player.id);
+  await signInAs(context, player);
+
+  await page.goto("/settings/profile");
+  const look = page.getByRole("region", { name: "Look" });
+  await expect(look.getByRole("note", { name: "Your saved accent" })).toBeVisible();
+  await look.getByRole("button", { name: "Save look" }).click();
+  await expect(look.locator("#look-status")).toContainText("Look saved.");
+  const { data } = await admin.from("profiles").select("theme").eq("id", player.id).single();
+  expect(data?.theme).toEqual({ preset: "default" });
+  await expect(look.getByRole("note", { name: "Your saved accent" })).toBeHidden();
+});

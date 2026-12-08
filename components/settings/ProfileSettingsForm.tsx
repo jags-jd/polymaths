@@ -17,8 +17,8 @@ import { cn } from "@/lib/utils";
 
 /** Inputs in the profile's tokens (the default look is dark). */
 const FIELD = "border-(--border) bg-(--surface-2) text-(--text) focus-visible:border-(--accent) focus-visible:ring-(--accent)/35";
-/** shadcn's destructive red is too dark on the default surface; this passes 4.5:1. */
-const ERROR_TEXT = "text-[#FF8F85]";
+/** Error text on the white settings page (2026-12-08): passes 4.5:1 on `surface` and `surface-2`. */
+const ERROR_TEXT = "text-[#B42318]";
 
 /**
  * The settings form (phase 0.5, step 3). Fields are controlled and the form

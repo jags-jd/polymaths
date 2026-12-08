@@ -152,6 +152,18 @@ export function parseProfileTheme(stored: unknown): ProfileTheme {
 }
 
 /**
+ * A saved accent the saved look refuses (it reads as the look's own, see
+ * parseProfileTheme), or null. Happens when a look changes under a player:
+ * the Default look turned white on 2026-12-08, so pale accents chosen on the
+ * old dark one stopped showing. Settings says so instead of staying silent.
+ */
+export function refusedAccent(stored: unknown): string | null {
+  const object = typeof stored === "object" && stored !== null && !Array.isArray(stored) ? stored : {};
+  const theme = profileThemeSchema.parse(object);
+  return theme.accentColor !== undefined && accentProblem(theme.preset, theme.accentColor) !== null ? theme.accentColor : null;
+}
+
+/**
  * Saving from settings: strict. Unknown values and unknown keys are refused,
  * not fixed, and so is an accent that fails the chosen preset (the server
  * checks again whatever the form did). `accentColor` null or absent: the

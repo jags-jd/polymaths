@@ -14,4 +14,5 @@
 ## Consequences
 
 - The `stellar` profile preset keeps its look: it's built on `DARK_DEFAULT` (the old dark default) plus `STELLAR_PALETTE`. `square` stays as a profile preset.
-- A player's custom accent on the Default look is measured against the white cards now. A pale one that passed on dark (e.g. mint) fails and is dropped on read, so their profile shows the ink accent until they pick another. No such accents are known to exist.
+- A player's custom accent on the Default look is measured against the white cards now. A pale one that passed on dark (e.g. mint) fails, so their profile shows the ink accent. It stays stored, and **settings says so** (Jan, 2026-12-08): the Look panel names the colour and why it's refused, and offers "Keep it on …" for every look it still passes on, "Pick a darker colour", or Save look for the look's own (which clears it). Never adjusted (#28). `refusedAccent` in `lib/profiles/theme.ts`, `MyProfile.refusedAccent`, `RefusedAccentNotice` in `ProfileLookEditor`.
+- Settings error text is `#B42318` (the old `#FF8F85` was made for the dark page).
