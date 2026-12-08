@@ -321,6 +321,8 @@ _Update this section after every meaningful session._
 
 **Loading skeletons (2026-12-08, `feature/loading-skeletons`):** every `<Suspense>` fallback is now a skeleton in the page's shape and theme ("style A", Jan): `components/loading/` (see `docs/themes.md`, "Loading skeletons"). `/u/[ign]/games/[slug]` reads the URL first (`PlayerGameShell`), so its game theme and skeleton show before the database answers. E2E `tests/e2e/loading.spec.ts`. `home.spec.ts` counts updated for Donkey Kong Bananza (6 games; it failed on `main` since #44).
 
+**Profile box covers (2026-12-08, `feature/profile-box-covers`, Jan):** the profile's Games boxes show the game's cover, greyed, with the full-colour cover filling from the bottom to the % (`GameBoxes.tsx`; see `docs/themes.md`, "Cover art"). No cover → the old `PROFILE_BOXES` box.
+
 **Earlier (`fix/theme-leak-and-home`, Jan's fix pass before 0.6, 2026-12-07):**
 
 - **Theme leak fixed:** a page's theme `<style>` kept styling `:root` after you navigated away (the hidden page stays mounted). `components/themes/PageStyle.tsx` switches it off when the page is hidden; E2E `tests/e2e/theme-navigation.spec.ts`.

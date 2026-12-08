@@ -1,20 +1,28 @@
 import Link from "next/link";
 
+import { CoverArt } from "@/components/games/CoverArt";
+import { getCover } from "@/lib/games/load";
 import { isComplete } from "@/lib/games/progress";
 import type { GameSummary } from "@/lib/games/my-games";
 import { PROFILE_CROWN, profileBox } from "@/lib/themes/tokens";
 
+/** The boxes are 2 columns on phones, 4 from `sm` in a ~1040px page. */
+const SIZES = "(min-width: 640px) 240px, 50vw";
+
 /**
  * "Games" on a profile (docs/design/profile.html, `.boxes`; Jan chose the
- * fill-up boxes on 2026-12-03): one box per started game in its own colours,
- * filling from the bottom with progress, a crown at 100%. Each opens the
- * player's read-only checklist.
+ * fill-up boxes on 2026-12-03): one box per started game, filling from the
+ * bottom with progress, a crown at 100%. Each opens the player's read-only
+ * checklist. With a cover (Jan, 2026-12-08) the box is the cover: greyed and
+ * dimmed, with the full-colour cover rising from the bottom as the fill.
+ * Without one it falls back to the game's own colours (`PROFILE_BOXES`).
  */
 export function GameBoxes({ ign, ownerName, games }: { ign: string; ownerName: string; games: readonly GameSummary[] }) {
   return (
     <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-4 sm:gap-3.5">
       {games.map(({ game, progress }) => {
         const box = profileBox(game);
+        const cover = getCover(game);
         const complete = isComplete(progress);
         return (
           <li key={game.slug}>
@@ -24,14 +32,37 @@ export function GameBoxes({ ign, ownerName, games }: { ign: string; ownerName: s
               className="relative isolate flex aspect-3/4 flex-col justify-between overflow-hidden rounded-[calc(var(--radius-card)*0.75)] border border-(--border) p-3.5 in-data-[preset=smw]:border-3 text-white no-underline outline-offset-2 hover:outline-3 hover:outline-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)"
               style={{ background: box.empty }}
             >
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 -z-10 before:absolute before:inset-x-0 before:-top-px before:h-0.5 before:bg-white/65"
-                style={{
-                  height: `${progress.percent}%`,
-                  background: `linear-gradient(180deg, ${box.fill}, color-mix(in srgb, ${box.fill} 60%, #000))`,
-                }}
-              />
+              {cover ? (
+                <>
+                  {/* The whole cover, greyed and dimmed: what's still to do. */}
+                  <CoverArt game={game} cover={cover} sizes={SIZES} className="absolute! inset-0 -z-30 brightness-[.45] grayscale" />
+                  {/* The same cover in full colour, rising from the bottom with progress. */}
+                  <CoverArt
+                    game={game}
+                    cover={cover}
+                    sizes={SIZES}
+                    className="absolute! inset-0 -z-20"
+                    style={{ clipPath: `inset(${100 - progress.percent}% 0 0 0)` }}
+                  />
+                  {/* Shade top and bottom so the title and numbers stay readable. */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#000b_0%,#0000_32%,#0000_55%,#000c_100%)]"
+                  />
+                  {progress.percent > 0 && progress.percent < 100 && (
+                    <span aria-hidden="true" className="absolute inset-x-0 -z-10 h-0.5 bg-white/75" style={{ bottom: `${progress.percent}%` }} />
+                  )}
+                </>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 -z-10 before:absolute before:inset-x-0 before:-top-px before:h-0.5 before:bg-white/65"
+                  style={{
+                    height: `${progress.percent}%`,
+                    background: `linear-gradient(180deg, ${box.fill}, color-mix(in srgb, ${box.fill} 60%, #000))`,
+                  }}
+                />
+              )}
               {complete && (
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="absolute top-3 right-3 size-6 drop-shadow-[0_1px_2px_#000a]" fill={PROFILE_CROWN}>
                   <path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7zm2 13h14v2H5z" />

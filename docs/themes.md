@@ -103,6 +103,8 @@ Every game has box art for the home page's Spotlight and shelf (`docs/decisions/
 
 `components/games/CoverArt.tsx` draws the frame (`next/image`); without a cover it shows the themed placeholder (initials + "Image" in the game's header colours). The progress line, % ring and badge use the game's `PROFILE_BOXES` colour.
 
+The profile's **Games** boxes (`components/profile/GameBoxes.tsx`) use the cover too (Jan, 2026-12-08): the whole cover greyed and dimmed, with a full-colour copy clipped from the bottom to the game's % (`clip-path: inset(…)`), a white line at the fill edge, and a dark shade top and bottom for the title and numbers. A game without a cover keeps the old fill-up box in its `PROFILE_BOXES` colours.
+
 **Cover tool:** run `pnpm dev` and open `/dev/covers`. Pick a game (games without a cover say "(no cover)").
 
 - **Add or replace the image:** drop a PNG, JPEG, WebP or AVIF (under 5 MB) on the drop zone or click to choose; the previews show it at once, before anything is saved. Fill in **Where it came from** (alt text, source URL, owner, license: the art policy; only `original` art may skip the source).
