@@ -7,7 +7,7 @@ import type { ArtManifest } from "@/lib/games/schema";
 const art: ArtManifest = {
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
-    file: "cover-74916acfd8.jpg",
+    file: "cover-6b65cc6132.webp",
     alt: "Super Mario World box art: Mario riding Yoshi",
     source: "https://en.wikipedia.org/wiki/File:Super_Mario_World_Coverart.png",
     owner: "Nintendo",

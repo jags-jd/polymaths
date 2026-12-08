@@ -10,6 +10,7 @@ import { coverCropSchema, normalizeCrop, type CoverCrop } from "@/lib/games/cove
 import { addCoverToRegistry, buildCoverItem, coverDetailsSchema, coverFileName, setArtCover } from "@/lib/games/cover-image";
 import { COVER_IMAGE_MAX_BYTES, COVER_IMAGE_TYPES } from "@/lib/games/import";
 import { getGame } from "@/lib/games/load";
+import { optimizeCover } from "@/lib/games/optimize-cover";
 import type { ArtItem } from "@/lib/games/schema";
 import { validateRegistry } from "@/lib/games/validate";
 
@@ -19,9 +20,10 @@ export type SaveCoverResult =
 
 /**
  * The cover tool's Save (/dev/covers): adds or replaces a game's cover image
- * (`public/games/<slug>/cover-<hash>.<ext>`), its art.ts `cover` entry (where it
+ * (`public/games/<slug>/cover-<hash>.webp`), its art.ts `cover` entry (where it
  * came from), and its crop (`cover.json`, plus the registry line for a game's
- * first cover). The files then go through a PR like any other content change.
+ * first cover). Whatever was dropped is saved as a small WebP (`optimizeCover`).
+ * The files then go through a PR like any other content change.
  * Only under `pnpm dev`: a deployed site never writes files.
  *
  * Form fields: `slug`, `crop` (JSON), `alt`, `source`, `owner`, `license`, and
@@ -61,8 +63,14 @@ export async function saveCover(form: FormData): Promise<SaveCoverResult> {
     const ext = COVER_IMAGE_TYPES[image.type as keyof typeof COVER_IMAGE_TYPES];
     if (!ext) return fail(`Use a PNG, JPEG, WebP or AVIF image (got ${image.type || "an unknown type"}).`);
     if (image.size > COVER_IMAGE_MAX_BYTES) return fail("Keep the image under 5 MB (a small copy is plenty).");
-    const bytes = Buffer.from(await image.arrayBuffer());
-    upload = { file: coverFileName(createHash("sha256").update(bytes).digest("hex"), ext), bytes };
+    // Saved small: WebP, at most 1000px (lib/games/optimize-cover.ts).
+    let bytes: Buffer;
+    try {
+      bytes = (await optimizeCover(Buffer.from(await image.arrayBuffer()))).bytes;
+    } catch {
+      return fail("That image couldn't be read. Try another copy (PNG, JPEG, WebP or AVIF).");
+    }
+    upload = { file: coverFileName(createHash("sha256").update(bytes).digest("hex"), "webp"), bytes };
   } else if (!previous) {
     return fail(`${game.title} has no cover yet: choose an image.`);
   }

@@ -7,7 +7,7 @@ import type { ArtManifest } from "@/lib/games/schema";
 const art: ArtManifest = {
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
-    file: "cover.png",
+    file: "cover-ec0b10fb0e.webp",
     alt: "Final Fantasy VII Remake cover art: Cloud facing Shinra headquarters",
     source: "https://en.wikipedia.org/wiki/File:FFVIIRemake.png",
     owner: "Square Enix",
