@@ -46,6 +46,14 @@ test("a player picks the Yoshi look and their profile shows it", async ({ page, 
   await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "yoshi");
   await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", WHITE_HEADER);
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /Nunito/);
+  // Cardboard craft (Jan, 2026-12-08): a cut-paper hillside in the band, no red rule under it,
+  // stitched panels and section titles on green felt labels.
+  await expect(visitor.locator("[data-pf-scene='sun']")).toBeVisible();
+  await expect(visitor.locator("[data-pf-scene='sun']").locator("xpath=..")).toHaveCSS("border-bottom-style", "none");
+  const panel = visitor.locator("[data-pf='panel']").filter({ has: visitor.getByRole("heading", { level: 2, name: "Showcase" }) });
+  expect(await panel.evaluate((el) => getComputedStyle(el, "::after").borderTopStyle)).toBe("dashed");
+  await expect(panel.locator("[data-pf='label']")).toHaveCSS("background-color", "rgb(46, 125, 50)");
+  await expect(panel.locator("[data-pf='label']")).toHaveCSS("color", "rgb(255, 255, 255)");
 
   // Back to the default look.
   await page.reload();
@@ -55,6 +63,8 @@ test("a player picks the Yoshi look and their profile shows it", async ({ page, 
   await visitor.reload();
   await expect(visitor.locator("[data-preset]")).toHaveAttribute("data-preset", "default");
   await expect(visitor.locator("header.site-header")).toHaveCSS("background-color", WHITE_HEADER);
+  // The default look draws no scene and no stitching.
+  await expect(visitor.locator("[data-pf-scene='sun']")).toBeHidden();
   await visitor.close();
 });
 

@@ -11,8 +11,13 @@ import { cn } from "@/lib/utils";
  * overlapping it, display name and IGN, and three totals. No follower counts
  * or Follow button until phase 0.6. The owner gets "Edit profile".
  * Styled by the profile preset's tokens; Super Mario World adds chunky brown
- * frames (`[data-preset="smw"]`), Elden Ring an ornament under the name.
+ * frames (`[data-preset="smw"]`), Elden Ring an ornament under the name,
+ * Yoshi a cut-paper hillside in the band and stitched felt (`BAND_SCENE` and
+ * `data-pf`, styled in app/globals.css).
  */
+/** The Yoshi band's cut-paper pieces, back to front (app/globals.css, `[data-pf-scene]`). */
+const BAND_SCENE = ["sun", "cloud-1", "cloud-2", "hill-1", "hill-2", "hill-3", "flower-1", "flower-2", "flower-3", "flower-4", "ground"] as const;
+
 export function ProfileHeader({ profile, totals, isOwner = false }: { profile: Pick<PublicProfile, "ign" | "displayName" | "avatarUrl">; totals: ProfileTotals; isOwner?: boolean }) {
   const items = [
     { n: totals.gamesStarted, label: totals.gamesStarted === 1 ? "game started" : "games started" },
@@ -20,12 +25,18 @@ export function ProfileHeader({ profile, totals, isOwner = false }: { profile: P
     { n: totals.thingsDone, label: totals.thingsDone === 1 ? "thing done" : "things done" },
   ];
   return (
-    <section aria-labelledby="profile-name" className={PANEL}>
-      <div className="h-21 [border-bottom:var(--band-rule,1px_solid_var(--border))] [background:var(--band)] sm:h-28" />
+    <section aria-labelledby="profile-name" data-pf="panel" className={PANEL}>
+      <div className="relative h-21 overflow-hidden [border-bottom:var(--band-rule,1px_solid_var(--border))] [background:var(--band)] sm:h-28">
+        {/* Shown only by looks that draw a scene (Yoshi); hidden everywhere else. */}
+        {BAND_SCENE.map((part) => (
+          <span key={part} aria-hidden="true" data-pf-scene={part} className="hidden" />
+        ))}
+      </div>
       <div className="px-4 pb-4 sm:grid sm:grid-cols-[auto_1fr_auto] sm:items-end sm:gap-x-5 sm:px-5 sm:pb-5">
         <ProfileAvatar
           name={profile.displayName}
           url={profile.avatarUrl}
+          data-pf="avatar"
           className={cn(
             "-mt-10.5 size-21 rounded-(--avatar-radius,9999px) border-4 border-(--surface) shadow-[0_0_0_1px_var(--border)] sm:-mt-13 sm:size-26",
             "in-data-[preset=smw]:border-3 in-data-[preset=smw]:border-(--border) in-data-[preset=smw]:shadow-[0_4px_0_var(--border)]",
@@ -49,6 +60,7 @@ export function ProfileHeader({ profile, totals, isOwner = false }: { profile: P
           <div className="mt-3 flex items-center gap-2 sm:mt-0">
             <Link
               href="/settings/profile"
+              data-pf="edit"
               className="inline-flex h-9 items-center rounded-(--radius-control) border border-(--accent) bg-(--accent) px-4 text-sm font-semibold text-(--on-accent) no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) in-data-[preset=smw]:border-3 in-data-[preset=smw]:border-(--border) in-data-[preset=smw]:font-bold in-data-[preset=smw]:shadow-[0_3px_0_var(--border)]"
             >
               Edit profile
@@ -59,6 +71,7 @@ export function ProfileHeader({ profile, totals, isOwner = false }: { profile: P
           {items.map((item) => (
             <div
               key={item.label}
+              data-pf="total"
               className="flex flex-[1_1_30%] flex-col-reverse rounded-[calc(var(--radius-card)*0.6)] bg-(--total-bg,var(--surface-2)) px-2.5 py-2 sm:flex-[1_1_140px] sm:px-3.5 sm:py-2.5 in-data-[preset=smw]:rounded-[10px] in-data-[preset=smw]:border-3 in-data-[preset=smw]:border-(--border)"
             >
               <dt className="text-[13px] text-(--total-text,var(--muted))">{item.label}</dt>

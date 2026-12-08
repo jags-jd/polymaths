@@ -172,3 +172,270 @@ body {
     letter-spacing: 0.3em;
   }
 }
+
+/*
+ * Yoshi profile look, "Cardboard craft" (Jan, 2026-12-08;
+ * docs/design/profile-yoshi-options.html, direction 1). Colours are tokens
+ * (PROFILE_PRESET_TOKENS.yoshi); this is what's more than a token: stitched
+ * seams, green felt labels, a cut-paper hillside in the band, taped poster,
+ * luggage-tag totals and sewn game boxes. Hooks are `data-pf` attributes on
+ * the profile components. Decoration only: no text sits on any of it.
+ */
+[data-preset="yoshi"] [data-pf="panel"] {
+  /* Card stock with a faint corrugation showing through. */
+  background:
+    repeating-linear-gradient(90deg, rgb(150 105 50 / 0.035) 0 3px, transparent 3px 9px),
+    var(--surface);
+}
+/* A stitched seam just inside every panel. */
+[data-preset="yoshi"] [data-pf="panel"]::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 3;
+  border: 2px dashed rgb(140 98 48 / 0.55);
+  border-radius: 9px;
+  pointer-events: none;
+}
+[data-preset="yoshi"] [data-pf="panel-head"] {
+  padding-top: 18px;
+}
+/* Section titles on a green felt label with cut corners. */
+[data-preset="yoshi"] [data-pf="panel"] h2 {
+  margin-left: -4px;
+  filter: drop-shadow(0 2px 0 rgb(60 35 10 / 0.4));
+  transform: rotate(-1.2deg);
+}
+[data-preset="yoshi"] [data-pf="label"] {
+  --cut: 6px;
+  display: block;
+  padding: 5px 22px 6px 20px;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 4px),
+    #2e7d32;
+  color: #ffffff;
+  font-size: 0.92em;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+
+/* The band: a cut-paper hillside on the sky card. */
+[data-preset="yoshi"] [data-pf-scene] {
+  display: block;
+  position: absolute;
+}
+[data-preset="yoshi"] [data-pf-scene="sun"] {
+  top: 12%;
+  right: 9%;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #f7c948;
+  box-shadow: 0 0 0 6px rgb(247 201 72 / 0.45);
+}
+[data-preset="yoshi"] [data-pf-scene^="cloud"] {
+  width: 70px;
+  height: 22px;
+  border-radius: 20px;
+  background: #ffffff;
+  filter: drop-shadow(0 2px 0 rgb(60 90 110 / 0.25));
+}
+[data-preset="yoshi"] [data-pf-scene^="cloud"]::before,
+[data-preset="yoshi"] [data-pf-scene^="cloud"]::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: #ffffff;
+}
+[data-preset="yoshi"] [data-pf-scene^="cloud"]::before {
+  top: -14px;
+  left: 12px;
+  width: 30px;
+  height: 30px;
+}
+[data-preset="yoshi"] [data-pf-scene^="cloud"]::after {
+  top: -9px;
+  left: 36px;
+  width: 22px;
+  height: 22px;
+}
+[data-preset="yoshi"] [data-pf-scene="cloud-1"] {
+  top: 28%;
+  left: 26%;
+}
+[data-preset="yoshi"] [data-pf-scene="cloud-2"] {
+  top: 18%;
+  left: 58%;
+  transform: scale(0.75);
+}
+[data-preset="yoshi"] [data-pf-scene^="hill"] {
+  bottom: -10px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  filter: drop-shadow(0 -2px 0 rgb(30 70 20 / 0.25));
+}
+[data-preset="yoshi"] [data-pf-scene="hill-1"] {
+  left: -6%;
+  width: 48%;
+  height: 62%;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 2px, transparent 2px 7px), #79bd52;
+}
+[data-preset="yoshi"] [data-pf-scene="hill-2"] {
+  left: 30%;
+  width: 56%;
+  height: 48%;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 2px, transparent 2px 7px), #8fcb63;
+}
+[data-preset="yoshi"] [data-pf-scene="hill-3"] {
+  right: -10%;
+  width: 40%;
+  height: 66%;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 2px, transparent 2px 7px), #4e9e3a;
+}
+/* A white flower with a yellow middle on a green stem. */
+[data-preset="yoshi"] [data-pf-scene^="flower"] {
+  width: 14px;
+  height: 14px;
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  background: #f7c948;
+  filter: drop-shadow(0 1px 0 rgb(30 70 20 / 0.35));
+}
+[data-preset="yoshi"] [data-pf-scene^="flower"]::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 2px;
+  width: 2px;
+  height: 10px;
+  background: #2e6b24;
+}
+[data-preset="yoshi"] [data-pf-scene="flower-1"] {
+  bottom: 26px;
+  left: 12%;
+}
+[data-preset="yoshi"] [data-pf-scene="flower-2"] {
+  bottom: 34px;
+  left: 22%;
+  transform: scale(0.8);
+}
+[data-preset="yoshi"] [data-pf-scene="flower-3"] {
+  bottom: 20px;
+  left: 48%;
+}
+[data-preset="yoshi"] [data-pf-scene="flower-4"] {
+  right: 16%;
+  bottom: 36px;
+  transform: scale(0.85);
+}
+[data-preset="yoshi"] [data-pf-scene="ground"] {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #3f8a31 0 8px, #3a8130 8px 16px);
+}
+
+/* Felt avatar with a white stitch. */
+[data-preset="yoshi"] [data-pf="avatar"] {
+  box-shadow:
+    0 0 0 2px #9c7140,
+    0 4px 0 2px #86602f;
+  outline: 2px dashed rgb(255 255 255 / 0.75);
+  outline-offset: -10px;
+}
+/* Edit profile: a green felt patch. */
+[data-preset="yoshi"] [data-pf="edit"] {
+  position: relative;
+  box-shadow: 0 3px 0 #1c5420;
+}
+[data-preset="yoshi"] [data-pf="edit"]::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed rgb(255 255 255 / 0.7);
+  border-radius: 6px;
+  pointer-events: none;
+}
+/* Totals: luggage tags, with a punched hole where there's room. */
+[data-preset="yoshi"] [data-pf="total"] {
+  position: relative;
+  border: 1.5px solid #b88c55;
+  border-radius: 6px;
+}
+@media (min-width: 640px) {
+  [data-preset="yoshi"] [data-pf="total"] {
+    padding-right: 30px;
+  }
+  [data-preset="yoshi"] [data-pf="total"]::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--bg);
+    box-shadow:
+      inset 0 1px 0 rgb(60 35 10 / 0.4),
+      0 0 0 2px var(--surface-2),
+      0 0 0 3.5px #b88c55;
+  }
+}
+/* The featured carousel is taped to the card. */
+[data-preset="yoshi"] [data-pf="carousel"]::before,
+[data-preset="yoshi"] [data-pf="carousel"]::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  z-index: 2;
+  width: 86px;
+  height: 24px;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.12) 0 2px, transparent 2px 6px),
+    rgb(214 180 120 / 0.92);
+  box-shadow: 0 1px 2px rgb(60 35 10 / 0.35);
+  pointer-events: none;
+}
+[data-preset="yoshi"] [data-pf="carousel"]::before {
+  left: -22px;
+  transform: rotate(-36deg);
+}
+[data-preset="yoshi"] [data-pf="carousel"]::after {
+  right: -22px;
+  transform: rotate(36deg);
+}
+/* Shelf plates: stitched in their tier's colour. */
+[data-preset="yoshi"] [data-pf="plate"]::after,
+[data-preset="yoshi"] [data-pf="plate-spoiler"]::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed color-mix(in srgb, var(--plate-edge, #8c6230) 70%, transparent);
+  border-radius: 10px;
+  pointer-events: none;
+}
+[data-preset="yoshi"] [data-pf="plate-spoiler"]::after {
+  border-color: rgb(140 98 48 / 0.45);
+}
+/* Game boxes: sewn felt patches over the cover. */
+[data-preset="yoshi"] [data-pf="box"] {
+  border: 3px solid #86602f;
+  box-shadow: 0 4px 0 #6e4d24;
+}
+[data-preset="yoshi"] [data-pf="box"]::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed rgb(255 255 255 / 0.55);
+  border-radius: 6px;
+  pointer-events: none;
+}
