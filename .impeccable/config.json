@@ -50,6 +50,15 @@
         ],
         "createdAt": "2026-12-08T10:44:18.996Z",
         "reason": "user confirmed: Jan accepted the 'Soft picture book' direction (pale greens and cream) for the Yoshi profile prototypes, 2026-12-08"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "docs/design/profile-yoshi-options.html"
+        ],
+        "createdAt": "2026-12-08T10:46:46.800Z",
+        "reason": "Claude: every radial-gradient here is a hard-edged solid circle (colour 0 Npx, transparent N+1px): egg spots, flower centres, paper grain; no fading glow, light pages"
       }
     ]
   }
