@@ -28,6 +28,7 @@ export function GameBoxes({ ign, ownerName, games }: { ign: string; ownerName: s
           <li key={game.slug}>
             <Link
               href={`/u/${ign}/games/${game.slug}`}
+              data-pf="box"
               aria-label={`${game.title}, ${progress.percent}%${complete ? ", complete" : ""}. View ${ownerName}'s checklist`}
               className="relative isolate flex aspect-3/4 flex-col justify-between overflow-hidden rounded-[calc(var(--radius-card)*0.75)] border border-(--border) p-3.5 in-data-[preset=smw]:border-3 text-white no-underline outline-offset-2 hover:outline-3 hover:outline-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)"
               style={{ background: box.empty }}

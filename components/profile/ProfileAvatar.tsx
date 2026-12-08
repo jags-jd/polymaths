@@ -12,6 +12,7 @@ export function ProfileAvatar({
   url,
   className,
   textClassName,
+  ...rest
 }: {
   name: string;
   url: string | null;
@@ -19,9 +20,11 @@ export function ProfileAvatar({
   className?: string;
   /** Size of the initials. */
   textClassName?: string;
+  /** Hooks for a look's CSS. */
+  "data-pf"?: string;
 }) {
   return (
-    <Avatar className={cn("after:hidden", className)}>
+    <Avatar {...rest} className={cn("after:hidden", className)}>
       {/* Google photos refuse requests that carry our page as the referrer. */}
       {/* Photo and initials take the frame's corners (round, or a preset's square). */}
       {url && <AvatarImage src={url} alt="" referrerPolicy="no-referrer" className="rounded-[inherit]" />}

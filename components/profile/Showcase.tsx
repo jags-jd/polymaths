@@ -83,7 +83,7 @@ function Hero({ cards, isHidden, reveal }: { cards: readonly ShowcaseCard[]; isH
   };
 
   return (
-    <section aria-roledescription="carousel" aria-label="Featured achievements" onKeyDown={many ? onKeyDown : undefined} className="relative">
+    <section data-pf="carousel" aria-roledescription="carousel" aria-label="Featured achievements" onKeyDown={many ? onKeyDown : undefined} className="relative">
       <div
         ref={track}
         className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[calc(var(--radius-card)*0.85)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -256,12 +256,13 @@ function SpoilerHero({ card, onReveal }: { card: ShowcaseCard; onReveal: () => v
  * firms up to the tier's edge colour and the card lifts.
  */
 // Phones: the trophy sits above the words (two cards across leave no room beside them).
-const TROPHY = "flex min-h-[96px] w-full flex-col items-start gap-2 rounded-[14px] border-[1.5px] p-3 sm:flex-row sm:items-center sm:gap-3 sm:px-3.5";
+const TROPHY = "relative flex min-h-[96px] w-full flex-col items-start gap-2 rounded-[14px] border-[1.5px] p-3 sm:flex-row sm:items-center sm:gap-3 sm:px-3.5";
 
 function Trophy({ card }: { card: ShowcaseCard }) {
   const plate = TIER_CARDS[card.tier];
   return (
     <article
+      data-pf="plate"
       aria-label={`${TIER_WORD[card.tier]}: ${card.name}, ${card.gameTitle}`}
       className={cn(
         TROPHY,
@@ -293,6 +294,7 @@ function SpoilerTrophy({ card, onReveal }: { card: ShowcaseCard; onReveal: () =>
     <button
       type="button"
       onClick={onReveal}
+      data-pf="plate-spoiler"
       aria-label={`Spoiler, ${TIER_WORD[card.tier]}, ${card.gameTitle}. Reveal`}
       className={cn(TROPHY, "cursor-pointer border-dashed border-(--border) bg-(--surface-2) text-left text-(--muted) outline-offset-2 hover:border-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)")}
     >

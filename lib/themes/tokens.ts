@@ -322,14 +322,6 @@ const STELLAR_PALETTE: Record<string, string> = {
   "header-stripe": "#3A2E36",
 };
 
-/** Keys in GAME_TOKENS that only a checklist uses. */
-const CHECKLIST_ONLY = new Set(["placeholder-tint", "ring-ornament"]);
-
-/** A game's own overrides without the keys only its checklist uses. */
-function gamePalette(slug: string): Record<string, string> {
-  return Object.fromEntries(Object.entries(GAME_TOKENS[slug] ?? {}).filter(([key]) => !CHECKLIST_ONLY.has(key)));
-}
-
 export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>> = {
   default: { ...THEMES.default, ...DEFAULT_PROFILE_TOKENS },
   smw: {
@@ -374,23 +366,35 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
     "total-text": "#1B1F4A",
   },
   yoshi: {
-    // Felt greens on white, Yoshi's red stripe ([data-preset="yoshi"]).
+    // "Cardboard craft" (Jan, 2026-12-08; docs/design/profile-yoshi-options.html,
+    // direction 1): kraft-paper page, card-stock panels, green felt. No red
+    // rule under the band. The stitching, felt labels, tape and the cut-paper
+    // band are CSS in app/globals.css ([data-preset="yoshi"]).
     ...THEMES.nintendo,
     ...DEFAULT_PROFILE_TOKENS,
-    ...gamePalette("yoshis-crafted-world"),
-    surface: "#FFFFFF",
-    "surface-2": "#EEF7E9",
-    accent: "#1F7F2D",
+    bg: "#C69C63",
+    surface: "#F1E2C2",
+    "surface-2": "#F9EED7",
+    border: "#9C7140",
+    text: "#35230F",
+    muted: "#67461F",
+    // A shade under the felt labels' #2E7D32: accent text needs 4.5:1 on the card stock.
+    accent: "#276E2C",
     "on-accent": "#FFFFFF",
-    "header-bg": "#1F7F2D",
+    "header-bg": "#276E2C",
     "header-text": "#FFFFFF",
-    "radius-card": "24px",
-    "shadow-card": "0 2px 0 #DCE6D2",
+    "radius-card": "14px",
+    "radius-control": "10px",
+    "panel-border": "2px",
+    "shadow-card": "0 5px 0 #86602F, 0 14px 22px -14px rgba(60, 35, 10, 0.55)",
     "display-size": "1.05",
     "display-weight": "900",
-    band: "radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.25) 0 7px, transparent 8px), radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.2) 0 10px, transparent 11px), radial-gradient(circle at 45% 80%, rgba(255, 255, 255, 0.18) 0 5px, transparent 6px), #2E9A3C",
-    "band-rule": "6px solid #E5202E",
-    "pattern-color": "rgba(31, 127, 45, 0.08)",
+    // The sky card behind the cut-paper hills.
+    band: "repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 5px), #9ED3E2",
+    "band-rule": "none",
+    // Kraft paper: fibres in the pattern colour, plus a lighter cross grain.
+    "pattern-color": "rgba(110, 70, 25, 0.07)",
+    "pattern-image": "repeating-linear-gradient(97deg, var(--pattern-color) 0 1px, transparent 1px 6px), repeating-linear-gradient(4deg, rgba(255, 236, 200, 0.08) 0 2px, transparent 2px 13px)",
   },
   stellar: {
     // Coral on plum-black, as on the Stellar Blade checklist.
