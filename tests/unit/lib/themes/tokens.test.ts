@@ -14,6 +14,9 @@ import {
   profileTokens,
   SKIN_TOKENS,
   THEMES,
+  TIER_CARD_MUTED,
+  TIER_CARD_TEXT,
+  TIER_CARDS,
   TIER_COLORS,
   TIER_INK,
   tokensToCss,
@@ -157,7 +160,13 @@ describe("achievement tiers", () => {
     expect(contrastRatio(TIER_INK, color)).toBeGreaterThanOrEqual(4.5);
   });
 
-  // Featured cards: white text and the tier word over the game's colours (both ends of the gradient).
+  // Shelf "tier plates": fixed per tier, the same on every profile look.
+  it.each(Object.entries(TIER_CARDS))("%s shelf card keeps its text readable and its edge visible", (_tier, card) => {
+    for (const ink of [TIER_CARD_TEXT, TIER_CARD_MUTED, card.word]) expect(contrastRatio(ink, card.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(card.edge, card.bg)).toBeGreaterThanOrEqual(2);
+  });
+
+  // Featured cards: white text and the tier word over the game's colour (`mid`, the solid hero; `deep`, behind the poster's text box).
   it.each(games.map((g) => [g.slug, profileHero(g)] as const))("%s featured card keeps text readable", (_slug, hero) => {
     for (const bg of [hero.mid, hero.deep]) {
       expect(contrastRatio("#FFFFFF", bg)).toBeGreaterThanOrEqual(4.5);

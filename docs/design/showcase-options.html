@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polymaths — profile showcase: hero image + tier trophy options</title>
+<!--
+  Prototype only (2026-12-08). Placeholder images are drawn below in SVG.
+  To preview Jan's real art: drop files into docs/design/source/trophies/
+  (bronze.webp, silver.webp, gold.webp, platinum.webp: Jan's, backgrounds cut out) and
+  docs/design/source/heroes/super-mario-world.png — the page uses them when present.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bronze:#D29A62; --silver:#C3CCD6; --gold:#F0C75E; --platinum:#9FE3F0; --tier-ink:#17130A;
+    /* Tier card colours: one fixed look per tier, the same on every profile preset. */
+    --bronze-bg:#F6E7D8; --bronze-edge:#B9783F; --bronze-text:#6E3F17;
+    --silver-bg:#EEF1F5; --silver-edge:#8E9AA8; --silver-text:#46505C;
+    --gold-bg:#FBF0CF; --gold-edge:#D3A21F; --gold-text:#6B4E00;
+    --platinum-bg:#E1F6FA; --platinum-edge:#3FB7CC; --platinum-text:#11596A;
+    --smw:#D3202A; --smw-deep:#2A0E10;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:Nunito, system-ui, sans-serif; color:#1d1d1b; -webkit-font-smoothing:antialiased; }
+  [hidden] { display:none !important; }
+  img { display:block; }
+
+  /* ---------- Prototype switcher (not part of the design) ---------- */
+  .switcher { position:sticky; top:0; z-index:50; background:#ffe9a8; border-bottom:1px solid #e8cf7a; font-size:13px; }
+  .switcher .in { max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; gap:6px 22px; padding:8px 16px; align-items:center; }
+  .switcher .grp { display:flex; gap:6px; align-items:center; }
+  .switcher b { margin-right:2px; }
+  .switcher button { font:inherit; border:1px solid #b99a3c; background:#fff8dc; border-radius:999px; padding:3px 10px; cursor:pointer; }
+  .switcher button[aria-pressed="true"] { background:#141414; color:#fff; border-color:#141414; }
+  .switcher .note { color:#6d5a1c; flex-basis:100%; }
+
+  /* ---------- Page (profile preset stand-ins) ---------- */
+  .page { min-height:100vh; padding:28px 16px 80px; transition:background-color .2s; }
+  .page[data-bg="yoshi"] { background:#F3F7EC radial-gradient(#dfe8cf 1px, transparent 1.2px) 0 0/14px 14px; --surface:#fff; --text:#1d1d1b; --muted:#6a6f63; --line:#e3e8da; }
+  .page[data-bg="smw"]   { background:#FFF1BF; --surface:#FFFBEA; --text:#2b1a0e; --muted:#7a5a3a; --line:#8B5A2B; }
+  .page[data-bg="souls"] { background:#0f0e0c; --surface:#1a1815; --text:#efe7d6; --muted:#a39a88; --line:#3a342b; }
+  .panel { max-width:1140px; margin:0 auto; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:22px; padding:22px 22px 24px; box-shadow:0 2px 0 rgba(0,0,0,.04); }
+  .panel-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:16px; }
+  .panel-head h2 { font-size:22px; font-weight:900; letter-spacing:.01em; }
+  .panel-head span { color:var(--muted); font-size:14px; }
+  .caption { max-width:1140px; margin:0 auto 14px; color:var(--muted); font-size:14px; }
+  .caption b { color:var(--text); }
+
+  /* ---------- Shared bits ---------- */
+  .pill { display:inline-block; font-size:11px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; padding:3px 10px; border-radius:99px; background:var(--platinum); color:var(--tier-ink); }
+  .pixel { font-family:"Press Start 2P", monospace; font-weight:400; line-height:1.6; }
+  .hero-wrap { position:relative; }
+  .dots { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+  .dots .d { display:flex; gap:6px; }
+  .dots .d i { width:8px; height:8px; border-radius:99px; background:var(--line); }
+  .dots .d i.on { width:20px; background:var(--text); }
+  .dots span { font-size:13px; color:var(--muted); }
+
+  /* =================== HERO A — Poster =================== */
+  .heroA { position:relative; border-radius:18px; overflow:hidden; aspect-ratio:1096/300; min-height:230px; border:2px solid transparent; transition:border-color .18s, box-shadow .18s, transform .18s; background:#222; }
+  .heroA > .art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .4s ease; }
+  .heroA .plate { position:absolute; left:20px; bottom:20px; max-width:430px; background:rgba(14,12,12,.86); color:#fff; border-radius:14px; padding:16px 18px 16px; display:flex; gap:14px; align-items:center; backdrop-filter:blur(6px); }
+  .heroA .plate .trophy { width:64px; height:64px; flex:none; }
+  .heroA h3 { font-size:15px; margin:8px 0 6px; }
+  .heroA p { font-size:14px; color:rgba(255,255,255,.78); }
+  .heroA:hover { border-color:var(--platinum-edge); box-shadow:0 0 0 4px color-mix(in srgb, var(--platinum) 55%, transparent), 0 14px 30px -14px rgba(0,0,0,.5); }
+  .heroA:hover > .art { transform:scale(1.03); }
+
+  /* =================== HERO B — Split =================== */
+  .heroB { display:grid; grid-template-columns:1.55fr 1fr; border-radius:18px; overflow:hidden; min-height:270px; border:2px solid var(--smw); transition:box-shadow .18s, border-color .18s; }
+  .heroB .art { width:100%; height:100%; object-fit:cover; }
+  .heroB .side { background:var(--smw); color:#fff; padding:22px 24px; display:flex; flex-direction:column; justify-content:flex-end; position:relative; }
+  .heroB .side .trophy { position:absolute; top:18px; right:20px; width:92px; height:92px; transition:transform .25s ease; }
+  .heroB h3 { font-size:15px; margin:10px 0 8px; }
+  .heroB p { font-size:14px; color:rgba(255,255,255,.85); }
+  .heroB:hover { border-color:var(--platinum-edge); box-shadow:0 0 0 4px color-mix(in srgb, var(--platinum) 55%, transparent); }
+  .heroB:hover .trophy { transform:translateY(-4px) rotate(-4deg); }
+
+  /* =================== HERO C — Image + caption =================== */
+  .heroC { border-radius:18px; overflow:hidden; border:2px solid var(--platinum-edge); background:var(--platinum-bg); transition:box-shadow .18s, transform .18s; }
+  .heroC .art { width:100%; aspect-ratio:1096/250; object-fit:cover; }
+  .heroC .cap { display:flex; align-items:center; gap:16px; padding:14px 18px; color:var(--platinum-text); }
+  .heroC .cap .trophy { width:58px; height:58px; margin-top:-44px; flex:none; filter:drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+  .heroC h3 { font-size:14px; color:#0c3c48; margin-bottom:4px; }
+  .heroC p { font-size:14px; }
+  .heroC .cap .pill { margin-left:auto; background:var(--platinum-edge); color:#fff; }
+  .heroC:hover { box-shadow:0 0 0 4px color-mix(in srgb, var(--platinum) 70%, transparent), 0 14px 30px -16px rgba(0,0,0,.45); transform:translateY(-2px); }
+
+  /* Featured but not platinum: no image, the game's solid colour (no gradient). */
+  .heroPlain { position:relative; border-radius:18px; min-height:230px; background:var(--smw); color:#fff; padding:24px 26px; display:flex; flex-direction:column; justify-content:flex-end; border:2px solid transparent; transition:border-color .18s, box-shadow .18s; }
+  .heroPlain .trophy { position:absolute; top:20px; right:24px; width:96px; height:96px; }
+  .heroPlain h3 { font-size:15px; margin:10px 0 6px; }
+  .heroPlain p { font-size:14px; color:rgba(255,255,255,.85); }
+  .heroPlain .pill { background:var(--gold); }
+  .heroPlain:hover { border-color:var(--gold-edge); box-shadow:0 0 0 4px color-mix(in srgb, var(--gold) 55%, transparent); }
+
+  /* =================== SHELF =================== */
+  .shelf { list-style:none; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; }
+  .card { --bg:var(--gold-bg); --edge:var(--gold-edge); --ink:var(--gold-text); --tier:var(--gold); position:relative; height:100%; cursor:default; }
+  .card[data-tier="bronze"]   { --bg:var(--bronze-bg);   --edge:var(--bronze-edge);   --ink:var(--bronze-text);   --tier:var(--bronze); }
+  .card[data-tier="silver"]   { --bg:var(--silver-bg);   --edge:var(--silver-edge);   --ink:var(--silver-text);   --tier:var(--silver); }
+  .card[data-tier="platinum"] { --bg:var(--platinum-bg); --edge:var(--platinum-edge); --ink:var(--platinum-text); --tier:var(--platinum); }
+  .card .name { font-size:14px; font-weight:800; line-height:1.3; color:#1d1d1b; }
+  .card .meta { font-size:12px; color:#5d5d57; }
+  .card .meta b { color:var(--ink); }
+
+  /* --- Shelf 1: Tier plates (tinted card, trophy at left, border thickens on hover) --- */
+  .s1 .card { display:flex; gap:12px; align-items:center; background:var(--bg); border:1.5px solid color-mix(in srgb, var(--edge) 45%, transparent); border-radius:14px; padding:12px 14px; min-height:96px; transition:border-color .15s, box-shadow .15s, transform .15s; }
+  .s1 .card .trophy { width:56px; height:56px; flex:none; transition:transform .2s ease; }
+  .s1 .card .txt { display:flex; flex-direction:column; gap:6px; }
+  .s1 .card:hover { border-color:var(--edge); box-shadow:inset 0 0 0 1.5px var(--edge), 0 8px 18px -10px var(--edge); transform:translateY(-2px); }
+  .s1 .card:hover .trophy { transform:scale(1.08) rotate(-4deg); }
+
+  /* --- Shelf 2: Trophy first (big trophy on a tier stage, ring outline on hover) --- */
+  .s2 .card { display:flex; flex-direction:column; background:#fff; border:1px solid #e6e4df; border-radius:14px; overflow:hidden; outline:3px solid transparent; outline-offset:3px; transition:outline-color .15s, transform .15s; }
+  .s2 .card .stage { background:var(--bg); display:grid; place-items:center; padding:14px 0 10px; border-bottom:3px solid var(--edge); }
+  .s2 .card .trophy { width:84px; height:84px; transition:transform .25s ease; }
+  .s2 .card .txt { padding:10px 12px 12px; display:flex; flex-direction:column; gap:5px; flex:1; }
+  .s2 .card .meta { margin-top:auto; }
+  .s2 .card:hover { outline-color:var(--edge); transform:translateY(-3px); }
+  .s2 .card:hover .trophy { transform:translateY(-4px) scale(1.06); }
+
+  /* --- Shelf 3: Metal tiles (solid tier colour, inner white border + glow on hover) --- */
+  .s3 .card { display:flex; flex-direction:column; align-items:flex-start; gap:8px; background:var(--tier); border:2px solid var(--edge); border-radius:14px; padding:12px 14px 13px; min-height:142px; transition:box-shadow .15s, transform .15s; }
+  .s3 .card .trophy { width:52px; height:52px; transition:transform .2s ease; }
+  .s3 .card .txt { display:flex; flex-direction:column; gap:6px; flex:1; width:100%; }
+  .s3 .card .name { color:var(--tier-ink); }
+  .s3 .card .meta { color:color-mix(in srgb, var(--tier-ink) 75%, transparent); margin-top:auto; }
+  .s3 .card .meta b { color:var(--tier-ink); }
+  .s3 .card:hover { box-shadow:inset 0 0 0 3px rgba(255,255,255,.85), 0 0 0 4px color-mix(in srgb, var(--tier) 45%, transparent), 0 10px 22px -12px var(--edge); transform:translateY(-2px); }
+  .s3 .card:hover .trophy { transform:scale(1.1); }
+
+  @media (max-width:720px) {
+    .shelf { grid-template-columns:repeat(2,1fr); }
+    .heroB { grid-template-columns:1fr; }
+    .heroB .art { aspect-ratio:16/9; }
+    .heroA .plate { left:12px; right:12px; bottom:12px; }
+  }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="switcher" role="toolbar" aria-label="Prototype options">
+  <div class="in">
+    <div class="grp"><b>Hero</b>
+      <button data-set="hero" data-val="A" aria-pressed="true">A · Poster</button>
+      <button data-set="hero" data-val="B" aria-pressed="false">B · Split</button>
+      <button data-set="hero" data-val="C" aria-pressed="false">C · Image + caption</button>
+    </div>
+    <div class="grp"><b>Shelf</b>
+      <button data-set="shelf" data-val="1" aria-pressed="true">1 · Tier plates</button>
+      <button data-set="shelf" data-val="2" aria-pressed="false">2 · Trophy first</button>
+      <button data-set="shelf" data-val="3" aria-pressed="false">3 · Metal tiles</button>
+    </div>
+    <div class="grp"><b>Slide</b>
+      <button data-set="slide" data-val="plat" aria-pressed="true">Platinum (image)</button>
+      <button data-set="slide" data-val="gold" aria-pressed="false">Gold featured (no image)</button>
+    </div>
+    <div class="grp"><b>Profile look</b>
+      <button data-set="bg" data-val="yoshi" aria-pressed="true">Yoshi</button>
+      <button data-set="bg" data-val="smw" aria-pressed="false">SMW</button>
+      <button data-set="bg" data-val="souls" aria-pressed="false">Elden Ring (dark)</button>
+    </div>
+    <div class="note">Hover the hero and the cards. Placeholder trophies and hero art; tier cards look the same on every profile look (switch "Profile look" to check).</div>
+  </div>
+</div>
+
+<div class="page" data-bg="yoshi">
+  <p class="caption" id="caption"></p>
+  <section class="panel" aria-label="Showcase">
+    <div class="panel-head"><h2>Showcase</h2><span>12 achievements</span></div>
+
+    <div class="hero-wrap">
+      <!-- Platinum slides (with the hero image) -->
+      <article class="heroA" data-hero="A" data-slide="plat" aria-label="Platinum: Super Mario World 100%">
+        <img class="art" data-hero-img alt="">
+        <div class="plate">
+          <img class="trophy" data-trophy="platinum" alt="">
+          <div><span class="pill">Platinum</span><h3 class="pixel">Super Mario World 100%</h3><p>Super Mario World · Everything done</p></div>
+        </div>
+      </article>
+
+      <article class="heroB" data-hero="B" data-slide="plat" aria-label="Platinum: Super Mario World 100%" hidden>
+        <img class="art" data-hero-img alt="">
+        <div class="side">
+          <img class="trophy" data-trophy="platinum" alt="">
+          <span class="pill" style="align-self:flex-start">Platinum</span>
+          <h3 class="pixel">Super Mario World 100%</h3>
+          <p>Super Mario World · Everything done</p>
+        </div>
+      </article>
+
+      <article class="heroC" data-hero="C" data-slide="plat" aria-label="Platinum: Super Mario World 100%" hidden>
+        <img class="art" data-hero-img alt="">
+        <div class="cap">
+          <img class="trophy" data-trophy="platinum" alt="">
+          <div><h3 class="pixel">Super Mario World 100%</h3><p>Super Mario World · Everything done</p></div>
+          <span class="pill">Platinum</span>
+        </div>
+      </article>
+
+      <!-- A featured gold: no hero image (images are platinum only) -->
+      <article class="heroPlain" data-slide="gold" aria-label="Gold: All 96 exits" hidden>
+        <img class="trophy" data-trophy="gold" alt="">
+        <span class="pill" style="align-self:flex-start">Gold</span>
+        <h3 class="pixel">All 96 exits</h3>
+        <p>Super Mario World · Every normal and secret exit</p>
+      </article>
+
+      <div class="dots"><div class="d"><i class="on" id="dot1"></i><i id="dot2"></i></div><span id="count">1 / 2</span></div>
+    </div>
+
+    <ul class="shelf s1" id="shelf"></ul>
+  </section>
+</div>
+
+<script>
+  // ---------- Placeholder art (replace by dropping real files in source/trophies, source/heroes) ----------
+  const TIERS = {
+    bronze:   { fill:"#D29A62", dark:"#8A5428", label:"BRONZE" },
+    silver:   { fill:"#C3CCD6", dark:"#6E7A88", label:"SILVER" },
+    gold:     { fill:"#F0C75E", dark:"#A87A0A", label:"GOLD" },
+    platinum: { fill:"#9FE3F0", dark:"#2A8FA3", label:"PLATINUM" },
+  };
+  const svgUrl = (s) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+  function trophyPlaceholder(t) {
+    const { fill, dark, label } = TIERS[t];
+    return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+      <rect x="2" y="2" width="96" height="96" rx="14" fill="none" stroke="${dark}" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M30 18h40v14c0 14-8 24-20 24S30 46 30 32z" fill="${fill}" stroke="${dark}" stroke-width="3"/>
+      <path d="M30 24H20c0 10 5 15 12 16M70 24h10c0 10-5 15-12 16" fill="none" stroke="${dark}" stroke-width="3"/>
+      <path d="M46 56h8v10h-8z M36 66h28v8H36z" fill="${fill}" stroke="${dark}" stroke-width="3"/>
+      <text x="50" y="90" text-anchor="middle" font-family="Arial" font-weight="700" font-size="9" fill="${dark}">${label}</text>
+    </svg>`);
+  }
+  const heroPlaceholder = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1096 300" preserveAspectRatio="xMidYMid slice">
+    <defs><pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="28" fill="#6b1a1f"/><rect x="14" width="14" height="28" fill="#5a1418"/></pattern></defs>
+    <rect width="1096" height="300" fill="url(#p)"/>
+    <rect x="12" y="12" width="1072" height="276" rx="10" fill="none" stroke="#e9a3a8" stroke-width="2" stroke-dasharray="10 8"/>
+    <text x="548" y="70" text-anchor="middle" font-family="Arial" font-weight="700" font-size="28" fill="#ffd9dc">Platinum hero image</text>
+    <text x="548" y="104" text-anchor="middle" font-family="Arial" font-size="18" fill="#f2b8bc">Super Mario World · wide image, e.g. 2200 × 600</text>
+  </svg>`);
+
+  // Use Jan's file when it exists, else the placeholder.
+  function setSrc(img, real, fallback) {
+    img.onerror = () => { img.onerror = null; img.src = fallback; };
+    img.src = real;
+  }
+  function paintArt(root = document) {
+    root.querySelectorAll("[data-trophy]").forEach((img) => setSrc(img, `source/trophies/${img.dataset.trophy}.webp`, trophyPlaceholder(img.dataset.trophy)));
+    root.querySelectorAll("[data-hero-img]").forEach((img) => setSrc(img, "source/heroes/super-mario-world.png", heroPlaceholder));
+  }
+
+  // ---------- Shelf (the 11 from the screenshot) ----------
+  const SHELF = [
+    ["platinum", "Every achievement"], ["gold", "All 250 Dragon Coins"], ["gold", "All 96 exits"], ["gold", "Cleared the Special Zone"],
+    ["gold", "All 24 secret exits"], ["gold", "Cleared Star World"], ["gold", "All 7 3-Up Moons"], ["gold", "Beat Bowser both ways"],
+    ["silver", "Reached the Special Zone"], ["silver", "All 7 Koopalings"], ["bronze", "All 4 Reznor fortresses"],
+  ];
+  const WORD = { bronze:"Bronze", silver:"Silver", gold:"Gold", platinum:"Platinum" };
+  const shelf = document.getElementById("shelf");
+  shelf.innerHTML = SHELF.map(([t, n]) => `
+    <li><article class="card" data-tier="${t}" tabindex="0" aria-label="${WORD[t]}: ${n}, Super Mario World">
+      <div class="stage-or-not"></div>
+      <img class="trophy" data-trophy="${t}" alt="">
+      <div class="txt"><span class="name">${n}</span><span class="meta"><b>${WORD[t]}</b> · Super Mario World</span></div>
+    </article></li>`).join("");
+  // Shelf 2 wraps the trophy in a "stage"; build both shapes from the same markup.
+  function shapeShelf(kind) {
+    shelf.querySelectorAll(".card").forEach((c) => {
+      const img = c.querySelector(".trophy");
+      const slot = c.querySelector(".stage-or-not");
+      if (kind === "2") { slot.className = "stage-or-not stage"; slot.appendChild(img); }
+      else { slot.className = "stage-or-not"; c.insertBefore(img, c.querySelector(".txt")); slot.hidden = true; }
+      if (kind === "2") slot.hidden = false;
+    });
+  }
+
+  // ---------- Switcher ----------
+  const state = { hero:"A", shelf:"1", slide:"plat", bg:"yoshi" };
+  const CAPTIONS = {
+    A: "<b>Hero A · Poster.</b> Your image fills the card; the text sits on a solid dark plate (no gradient) with the platinum trophy beside it. Hover: platinum border + ring, image eases in.",
+    B: "<b>Hero B · Split.</b> Image on the left, a solid panel in the game's colour on the right with a big trophy. Hover: platinum border, trophy tilts.",
+    C: "<b>Hero C · Image + caption.</b> The image is never covered by text; a platinum caption strip sits under it, trophy overlapping the edge. Hover: ring + lift.",
+    1: "<b>Shelf 1 · Tier plates:</b> each tier has its own tint and edge; trophy on the left. Hover: the border thickens to the tier colour.",
+    2: "<b>Shelf 2 · Trophy first:</b> big trophy on a tier-coloured stage, name below. Hover: a tier-coloured outline ring and the trophy lifts.",
+    3: "<b>Shelf 3 · Metal tiles:</b> the whole card is the tier's metal colour. Hover: inner white border and a tier glow.",
+  };
+  function render() {
+    document.querySelectorAll(".switcher button").forEach((b) => b.setAttribute("aria-pressed", String(state[b.dataset.set] === b.dataset.val)));
+    document.querySelectorAll("[data-hero]").forEach((h) => (h.hidden = !(h.dataset.hero === state.hero && state.slide === "plat")));
+    document.querySelector(".heroPlain").hidden = state.slide !== "gold";
+    document.getElementById("dot1").className = state.slide === "plat" ? "on" : "";
+    document.getElementById("dot2").className = state.slide === "gold" ? "on" : "";
+    document.getElementById("count").textContent = state.slide === "plat" ? "1 / 2" : "2 / 2";
+    shelf.className = "shelf s" + state.shelf;
+    shapeShelf(state.shelf);
+    document.querySelector(".page").dataset.bg = state.bg;
+    document.getElementById("caption").innerHTML = CAPTIONS[state.hero] + "<br>" + CAPTIONS[state.shelf];
+  }
+  document.querySelectorAll(".switcher button").forEach((b) => b.addEventListener("click", () => { state[b.dataset.set] = b.dataset.val; render(); }));
+  paintArt();
+  render();
+</script>
+</body>
+</html>

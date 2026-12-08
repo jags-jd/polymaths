@@ -511,6 +511,21 @@ export const TIER_COLORS: Record<AchievementTier, string> = {
 export const TIER_INK = "#17130A";
 
 /**
+ * Showcase shelf cards, "tier plates" (Jan, 2026-12-08; docs/design/showcase-options.html,
+ * shelf 1): every bronze looks like every other bronze, whatever the profile's
+ * look. `bg` is the card, `edge` its border (stronger on hover), `word` the tier
+ * word. Text on them is `TIER_CARD_TEXT` / `TIER_CARD_MUTED`. Contrast-tested.
+ */
+export const TIER_CARDS: Record<AchievementTier, { bg: string; edge: string; word: string }> = {
+  bronze: { bg: "#F6E7D8", edge: "#B9783F", word: "#6E3F17" },
+  silver: { bg: "#EEF1F5", edge: "#8E9AA8", word: "#46505C" },
+  gold: { bg: "#FBF0CF", edge: "#D3A21F", word: "#6B4E00" },
+  platinum: { bg: "#E1F6FA", edge: "#3FB7CC", word: "#11596A" },
+};
+export const TIER_CARD_TEXT = "#1D1D1B";
+export const TIER_CARD_MUTED = "#55554F";
+
+/**
  * A featured achievement card in its game's look (Jan, 2026-12-03: "Elden Ring
  * gold and Cinzel, Super Mario World red and pixel font"). The background runs
  * from the game's box colour (`mid`) into its dark (`deep`); text is white.

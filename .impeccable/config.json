@@ -32,6 +32,15 @@
         ],
         "createdAt": "2026-12-03T14:14:17.099Z",
         "reason": "Claude: centred numbers inside round medal faces; the detector measures the square box, the text has ~20px clear to the circle"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "docs/design/showcase-options.html"
+        ],
+        "createdAt": "2026-12-08T08:11:21.455Z",
+        "reason": "Claude: img src is set by script at load (real art if present, else SVG placeholder)"
       }
     ]
   }

@@ -32,7 +32,12 @@ export function coverDetailsOf(item: ArtItem | undefined): CoverDetails {
 
 /** The image's file name, from a hash of its bytes (any hex digest). */
 export function coverFileName(hexDigest: string, ext: CoverImageExt): string {
-  return `cover-${hexDigest.slice(0, 10).toLowerCase()}.${ext}`;
+  return imageFileName("cover", hexDigest, ext);
+}
+
+/** `<kind>-<hash>.<ext>`: a cover or a platinum hero image (/dev/heroes). */
+export function imageFileName(kind: ArtImageKey, hexDigest: string, ext: CoverImageExt): string {
+  return `${kind}-${hexDigest.slice(0, 10).toLowerCase()}.${ext}`;
 }
 
 /** The art manifest entry to save, or the problems with it. */
@@ -49,7 +54,13 @@ export function buildCoverItem(file: string, details: CoverDetails): { ok: true;
   return { ok: true, item: parsed.data };
 }
 
-const COMMENT = `  // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.`;
+/** The art manifest entries the image tools write. */
+export type ArtImageKey = "cover" | "hero";
+
+const COMMENTS: Record<ArtImageKey, string> = {
+  cover: `  // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.`,
+  hero: `  // Platinum hero image on profiles (see docs/themes.md, "Showcase"); how it's framed is in data/heroes.json.`,
+};
 
 /**
  * A game's art.ts with its `cover` entry replaced (or added at the top of the
@@ -57,27 +68,32 @@ const COMMENT = `  // Home page box art (see docs/themes.md, "Cover art"); how i
  * the shape our art manifests have, so nothing is written.
  */
 export function setArtCover(source: string, item: ArtItem): string {
+  return setArtImage(source, "cover", item);
+}
+
+/** Like `setArtCover`, for any entry the image tools write (`cover`, `hero`). */
+export function setArtImage(source: string, key: ArtImageKey, item: ArtItem): string {
   const block = [
-    "  cover: {",
+    `  ${key}: {`,
     ...Object.entries(item).map(([k, v]) => `    ${k}: ${JSON.stringify(v)},`),
     "  },",
   ];
   const lines = source.split("\n");
 
-  const start = lines.findIndex((l) => l === "  cover: {");
+  const start = lines.findIndex((l) => l === `  ${key}: {`);
   if (start !== -1) {
     const end = lines.findIndex((l, i) => i > start && l === "  },");
-    if (end === -1) throw new Error("art.ts: can't find the end of the cover entry");
+    if (end === -1) throw new Error(`art.ts: can't find the end of the ${key} entry`);
     lines.splice(start, end - start + 1, ...block);
     return lines.join("\n");
   }
 
   const open = lines.findIndex((l) => /^const art: ArtManifest = \{\s*(\};)?\s*$/.test(l));
-  if (open === -1) throw new Error("art.ts isn't in the shape the cover tool expects (no `const art: ArtManifest = {` line)");
+  if (open === -1) throw new Error("art.ts isn't in the shape the image tools expect (no `const art: ArtManifest = {` line)");
   if (lines[open]!.includes("};")) {
-    lines.splice(open, 1, "const art: ArtManifest = {", COMMENT, ...block, "};");
+    lines.splice(open, 1, "const art: ArtManifest = {", COMMENTS[key], ...block, "};");
   } else {
-    lines.splice(open + 1, 0, COMMENT, ...block);
+    lines.splice(open + 1, 0, COMMENTS[key], ...block);
   }
   return lines.join("\n");
 }

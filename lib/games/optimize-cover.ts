@@ -15,11 +15,12 @@ export const COVER_WEBP_QUALITY = 82;
 
 export type OptimizedCover = { bytes: Buffer; ext: "webp"; width: number; height: number };
 
-export async function optimizeCover(input: Buffer): Promise<OptimizedCover> {
+/** `maxSide`: platinum hero images (/dev/heroes) are wider, up to `HERO_MAX_SIDE`. */
+export async function optimizeCover(input: Buffer, maxSide: number = COVER_MAX_SIDE): Promise<OptimizedCover> {
   const { data, info } = await sharp(input)
     // Phone photos are often stored sideways with an EXIF "rotate me" flag.
     .rotate()
-    .resize({ width: COVER_MAX_SIDE, height: COVER_MAX_SIDE, fit: "inside", withoutEnlargement: true })
+    .resize({ width: maxSide, height: maxSide, fit: "inside", withoutEnlargement: true })
     .webp({ quality: COVER_WEBP_QUALITY, effort: 6 })
     .toBuffer({ resolveWithObject: true });
   return { bytes: data, ext: "webp", width: info.width, height: info.height };
