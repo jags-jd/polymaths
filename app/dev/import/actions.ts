@@ -17,6 +17,7 @@ import {
   type ImportCheck,
   type ImportSummary,
 } from "@/lib/games/import";
+import { optimizeCover } from "@/lib/games/optimize-cover";
 
 /**
  * The game import tool's actions (/dev/import). Check reads nothing but the
@@ -59,15 +60,25 @@ export async function createGameImport(form: FormData): Promise<ImportCreateResu
     return { ok: false, problems: [error instanceof Error ? error.message : String(error)] };
   }
 
+  // The cover, made small (lib/games/optimize-cover.ts), also before anything is written.
+  const imagePath = coverImagePath(plan);
+  const image = form.get("image");
+  let imageBytes: Buffer | null = null;
+  if (imagePath && image instanceof File) {
+    try {
+      imageBytes = (await optimizeCover(Buffer.from(await image.arrayBuffer()))).bytes;
+    } catch {
+      return { ok: false, problems: ["Cover image: it couldn't be read. Try another copy (PNG, JPEG, WebP or AVIF)"] };
+    }
+  }
+
   const written: string[] = [];
   for (const file of importFiles(plan, today())) {
     await writeRepoFile(file.path, file.content);
     written.push(file.path);
   }
-  const imagePath = coverImagePath(plan);
-  const image = form.get("image");
-  if (imagePath && image instanceof File) {
-    await writeRepoFile(imagePath, Buffer.from(await image.arrayBuffer()));
+  if (imagePath && imageBytes) {
+    await writeRepoFile(imagePath, imageBytes);
     written.push(imagePath);
   }
   // Last, so the site only picks the game up once all its files are there.
@@ -87,7 +98,8 @@ async function runCheck(form: FormData): Promise<ImportCheck> {
     const ext = COVER_IMAGE_TYPES[image.type as keyof typeof COVER_IMAGE_TYPES];
     if (!ext) return { ok: false, problems: [`Cover image: use PNG, JPEG, WebP or AVIF (got ${image.type || "an unknown type"})`], warnings: [] };
     if (image.size > COVER_IMAGE_MAX_BYTES) return { ok: false, problems: ["Cover image: keep it under 5 MB (a small copy is plenty)"], warnings: [] };
-    imageExt = ext;
+    // Any accepted type is saved as a small WebP (lib/games/optimize-cover.ts).
+    imageExt = "webp";
   }
 
   return checkImport(json, imageExt, {

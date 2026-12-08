@@ -103,9 +103,11 @@ Every game has box art for the home page's Spotlight and shelf (`docs/decisions/
 
 - **Add or replace the image:** drop a PNG, JPEG, WebP or AVIF (under 5 MB) on the drop zone or click to choose; the previews show it at once, before anything is saved. Fill in **Where it came from** (alt text, source URL, owner, license: the art policy; only `original` art may skip the source).
 - **Frame it:** drag the cover (or arrow keys, Shift for bigger steps), zoom with the wheel, the slider or + / −, choose the fit, and check the live previews (the real Spotlight and shelf tiles at desktop and phone size).
-- **Save** writes only what changed: the image as `public/games/<slug>/cover-<hash>.<ext>` (named after its contents, so a replaced cover never shows the old picture from Next's 4-hour image cache or the browser's), the art.ts `cover` entry, `cover.json`, and for a game's first cover its registry line. The replaced image is deleted. It checks everything `data:validate` does first and writes nothing if something is wrong. Commit the files it lists.
+- **Save** writes only what changed: the image as `public/games/<slug>/cover-<hash>.webp` (made small first, see below; named after its contents, so a replaced cover never shows the old picture from Next's 4-hour image cache or the browser's), the art.ts `cover` entry, `cover.json`, and for a game's first cover its registry line. The replaced image is deleted. It checks everything `data:validate` does first and writes nothing if something is wrong. Commit the files it lists.
 
 The page is a 404 in production builds and the save action refuses outside development. File edits are in `lib/games/cover-image.ts` (unit-tested).
+
+**Covers are saved small, automatically** (Jan, 2026-12-08): whatever you drop in the cover tool or the import tool is saved as a WebP, longest side at most 1000px (never enlarged), quality 82 (`lib/games/optimize-cover.ts`, using `sharp`, a dev dependency). That stays sharp at 2× zoom and keeps a cover around 15–180 KB. `pnpm covers:optimize` does the same to every existing cover (it skips ones already done, and keeps a file when the WebP would be bigger).
 
 ## Section layouts
 

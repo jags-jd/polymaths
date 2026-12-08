@@ -8,7 +8,7 @@ import type { ArtManifest } from "@/lib/games/schema";
 const art: ArtManifest = {
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
-    file: "cover.png",
+    file: "cover-da7bd37c03.webp",
     alt: "Stellar Blade cover art: Eve falling towards Earth",
     source: "https://en.wikipedia.org/wiki/File:Stellar_Blade_Pre_Order_Box.png",
     owner: "Sony Interactive Entertainment / Shift Up",
