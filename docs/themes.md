@@ -99,7 +99,13 @@ Every game has box art for the home page's Spotlight and shelf (`docs/decisions/
 
 `components/games/CoverArt.tsx` draws the frame (`next/image`); without a cover it shows the themed placeholder (initials + "Image" in the game's header colours). The progress line, % ring and badge use the game's `PROFILE_BOXES` colour.
 
-**Crop tool:** run `pnpm dev` and open `/dev/covers`. Pick a game, drag the cover (or arrow keys, Shift for bigger steps), zoom with the wheel, the slider or + / −, choose the fit, and check the live previews (the real Spotlight and shelf tiles at desktop and phone size). **Save** writes `cover.json`; commit it. The page is a 404 in production builds and the save action refuses outside development.
+**Cover tool:** run `pnpm dev` and open `/dev/covers`. Pick a game (games without a cover say "(no cover)").
+
+- **Add or replace the image:** drop a PNG, JPEG, WebP or AVIF (under 5 MB) on the drop zone or click to choose; the previews show it at once, before anything is saved. Fill in **Where it came from** (alt text, source URL, owner, license: the art policy; only `original` art may skip the source).
+- **Frame it:** drag the cover (or arrow keys, Shift for bigger steps), zoom with the wheel, the slider or + / −, choose the fit, and check the live previews (the real Spotlight and shelf tiles at desktop and phone size).
+- **Save** writes only what changed: the image as `public/games/<slug>/cover-<hash>.<ext>` (named after its contents, so a replaced cover never shows the old picture from Next's 4-hour image cache or the browser's), the art.ts `cover` entry, `cover.json`, and for a game's first cover its registry line. The replaced image is deleted. It checks everything `data:validate` does first and writes nothing if something is wrong. Commit the files it lists.
+
+The page is a 404 in production builds and the save action refuses outside development. File edits are in `lib/games/cover-image.ts` (unit-tested).
 
 ## Section layouts
 
