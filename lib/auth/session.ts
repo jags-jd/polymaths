@@ -3,7 +3,7 @@ import "server-only";
 import { connection } from "next/server";
 import { cache } from "react";
 
-import { parseProfileTheme, refusedAccent, type ProfileTheme } from "@/lib/profiles/theme";
+import { parseProfileTheme, type ProfileTheme } from "@/lib/profiles/theme";
 import { createClient } from "@/lib/supabase/server";
 
 /** The narrow view of the signed-in user that pages need. */
@@ -30,8 +30,6 @@ export type MyProfile = {
   ignChangedAt: string | null;
   /** The profile's look, already checked (unknown values read as the default). */
   theme: ProfileTheme;
-  /** A saved accent the saved look refuses (not in `theme`); settings asks the player to choose again. */
-  refusedAccent: string | null;
   /** ISO timestamp of onboarding ("Playing since"). */
   createdAt: string;
 };
@@ -85,7 +83,6 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
     shownAvatarUrl: data.use_initials ? null : data.avatar_url,
     ignChangedAt: data.ign_changed_at,
     theme: parseProfileTheme(data.theme),
-    refusedAccent: refusedAccent(data.theme),
     createdAt: data.created_at,
   };
 });

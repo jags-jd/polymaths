@@ -68,15 +68,14 @@ Followers / following lists: `/u/[ign]/followers`, `/u/[ign]/following`.
 
 - Display name, IGN, bio
 - **Profile theme** (all structured options, validated with Zod, never raw CSS/HTML):
-  - `preset`: one of 6 presets (to be designed in phase 0.5)
-  - `accentColor`: hex, checked for contrast against the preset
-  - `background`: one of a fixed list of patterns
-  - `font`: one of a fixed list of display fonts
+  - `preset`: one of the pickable looks (Default and Yoshi since 2026-12-08)
   - `sectionOrder`: order of showcase, games, top 8, activity, bio
 - **Showcase:** pick from completed items, drag to reorder (max 12)
 - **Top 8:** search players, add, reorder (max 8)
 
 *Phase 0.5 (Jan, 2026-12-03):* the 6 presets are profile versions of the site's looks (default, SMW, Yoshi, Stellar Blade, Elden Ring, FF7 Remake). An accent that fails contrast is refused with a message, never silently changed. Section order covers bio, showcase and games until 0.6 adds the rest. Showcase and section order reorder by drag and drop (`@dnd-kit`, touch and keyboard). The showcase has two zones, "Featured (up to 4)" and "Shelf", filled from your earned achievements; until you choose, your best achievement is featured and the next 11 sit on the shelf. A live preview updates before Save. IGN changes: once per 30 days, no redirect, old IGN free at once. "Use initials instead of my photo" option. Top 8 is phase 0.6.
+
+*Simpler look (Jan, 2026-12-08):* players had too much control. The accent colour, background and display font pickers are gone, and only two looks are offered: Default and Yoshi's Crafted World. The other four stay in the code, hidden. Section order stays. See `docs/decisions/2026-12-08-simpler-profile-look.md`; the step 5 notes below describe what was built before.
 
 *Shipped in step 3 (2026-12-03):* `/settings/profile` in the profile's default look: a Profile panel (display name; IGN, shown as `/u/…`, read-only with the next allowed date while locked; bio with a character count) and a Photo panel (the switch, with a preview of your avatar), one "Save changes" button and a "Saved." message. A change in capitals only counts as an IGN change (Jan). The database enforces the 30-day rule. Reached from "Settings" in the avatar menu and "Edit profile" on your own profile; signed-out visitors go to `/login` and come back. Code: `app/(account)/settings/profile/`, `components/settings/`, `lib/profiles/ign-change.ts`.
 

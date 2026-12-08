@@ -1,5 +1,5 @@
 import type { AchievementTier, Game, SkinName, ThemeName } from "@/lib/games/schema";
-import type { ProfileBackground, ProfileFont, ProfilePreset } from "@/lib/profiles/theme";
+import type { ProfilePreset } from "@/lib/profiles/theme";
 
 /**
  * Theme tokens — see docs/themes.md. Components only use these CSS variables
@@ -421,71 +421,9 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
   },
 };
 
-/**
- * Background patterns a player can pick (#29; docs/design/profile.html,
- * `[data-bg]`). CSS gradients only, no images, always in the preset's
- * `--pattern-color`, so every pattern suits every preset. "preset" (the
- * preset's own: dots for SMW, plain for the rest) isn't here: it's the
- * preset's own tokens.
- */
-export const PROFILE_PATTERNS: Record<Exclude<ProfileBackground, "preset">, { image: string; size: string; position: string }> = {
-  plain: { image: "none", size: "auto", position: "0 0" },
-  dots: { image: "radial-gradient(var(--pattern-color) 1.6px, transparent 1.8px)", size: "14px 14px", position: "0 0" },
-  grid: {
-    image: "linear-gradient(var(--pattern-color) 1px, transparent 1px), linear-gradient(90deg, var(--pattern-color) 1px, transparent 1px)",
-    size: "28px 28px",
-    position: "0 0",
-  },
-  stripes: { image: "repeating-linear-gradient(135deg, var(--pattern-color) 0 10px, transparent 10px 22px)", size: "auto", position: "0 0" },
-  stars: {
-    image: "radial-gradient(var(--pattern-color) 1.2px, transparent 1.5px), radial-gradient(var(--pattern-color) 2px, transparent 2.4px)",
-    size: "37px 41px, 83px 71px",
-    position: "0 0, 19px 23px",
-  },
-};
-
-/**
- * Display fonts a player can pick for titles (#30; docs/design/profile.html,
- * `[data-font]`): the font with the mockup's size, weight and case for it.
- * Body text stays the preset's. Press Start 2P is wide and has one weight:
- * small (0.62×) and 400, never faked bold. Every font is loaded by
- * app/layout.tsx with `preload: false`, so a page downloads only what it shows.
- */
-export const PROFILE_DISPLAY_FONTS: Record<Exclude<ProfileFont, "preset">, Record<string, string>> = {
-  rounded: { "font-display": `var(--font-nunito, ${SANS})`, "display-weight": "900", "display-size": "1.05", "display-case": "none", "title-shadow": "none" },
-  grotesk: { "font-display": `var(--font-space-grotesk, ${SANS})`, "display-weight": "700", "display-size": "1", "display-case": "none", "title-shadow": "none" },
-  serif: { "font-display": "var(--font-cinzel, Georgia, serif)", "display-weight": "700", "display-size": "0.92", "display-case": "uppercase", "title-shadow": "none" },
-  tech: { "font-display": `var(--font-rajdhani, ${SANS})`, "display-weight": "700", "display-size": "1.1", "display-case": "uppercase", "title-shadow": "none" },
-  // Keeps the preset's title shadow (as the mockup does); avatar initials shrink as on SMW.
-  pixel: { "font-display": PRESS_START, "display-weight": "400", "display-size": "0.62", "display-case": "none", "initials-scale": "0.7" },
-};
-
-/**
- * The tokens for a profile look: the preset's, with the player's accent (#28),
- * background pattern (#29) and display font (#30) if they chose them. The accent must already
- * have passed `accentProblem` (`lib/profiles/theme.ts`); `onAccent` is the
- * text colour on it.
- */
-export function profileTokens(
-  preset: ProfilePreset,
-  {
-    accent,
-    background = "preset",
-    font = "preset",
-  }: { accent?: { color: string; onAccent: string }; background?: ProfileBackground; font?: ProfileFont } = {},
-): Record<string, string> {
-  const tokens = { ...PROFILE_PRESET_TOKENS[preset] };
-  if (accent) Object.assign(tokens, { accent: accent.color, "on-accent": accent.onAccent });
-  if (background !== "preset") {
-    const pattern = PROFILE_PATTERNS[background];
-    Object.assign(tokens, { "pattern-image": pattern.image, "pattern-size": pattern.size, "pattern-position": pattern.position });
-  }
-  if (font !== "preset") {
-    // Numbers aren't titles: they keep the preset's own font.
-    if (tokens["font-number"] === "var(--font-display)") tokens["font-number"] = tokens["font-display"]!;
-    Object.assign(tokens, PROFILE_DISPLAY_FONTS[font]);
-  }
-  return tokens;
+/** The tokens for a profile look: the preset's own. */
+export function profileTokens(preset: ProfilePreset): Record<string, string> {
+  return { ...PROFILE_PRESET_TOKENS[preset] };
 }
 
 /** The crown on a game box at 100%. */

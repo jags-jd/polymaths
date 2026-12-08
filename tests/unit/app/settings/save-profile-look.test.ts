@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * saveProfileLook checks the look again on the server, whatever the form did
- * (#28: a failing accent is refused, never adjusted). Supabase is replaced by
+ * (only the pickable looks, nothing but the look and the order). Supabase is replaced by
  * a fake that records calls, as in tests/unit/lib/progress/actions.test.ts.
  */
 
@@ -49,33 +49,24 @@ beforeEach(() => {
 });
 
 describe("saveProfileLook", () => {
-  it("refuses an accent that fails the preset, says why, and writes nothing", async () => {
-    // A pale mint on Super Mario World's cream cards.
-    const result = await saveProfileLook({ preset: "smw", accentColor: "#7CE0C3" });
-    expect(result.ok).toBe(false);
-    expect(!result.ok && result.error).toMatch(/#7CE0C3 is too faint on the Super Mario World look .*needs 3:1/);
-    expect(updates()).toHaveLength(0);
-  });
-
-  it("refuses a malformed accent and anything that isn't a look", async () => {
-    for (const choice of [{ preset: "default", accentColor: "red" }, { preset: "default", accentColor: "#1F5C2E", css: "x" }, { preset: "vaporwave" }, "smw"]) {
+  it("refuses a hidden look, the old accent, background and font, and anything that isn't a look; writes nothing", async () => {
+    for (const choice of [{ preset: "smw" }, { preset: "souls" }, { preset: "default", accentColor: "#1F5C2E" }, { preset: "yoshi", background: "dots" }, { preset: "yoshi", font: "serif" }, { preset: "vaporwave" }, "yoshi"]) {
       const result = await saveProfileLook(choice);
       expect(result.ok, JSON.stringify(choice)).toBe(false);
     }
     expect(updates()).toHaveLength(0);
   });
 
-  it("saves an accent that passes, in capitals, for the player's own row", async () => {
-    stored = { preset: "default", topEight: ["kiko_plays"] };
-    expect(await saveProfileLook({ preset: "default", accentColor: "#1f5c2e" })).toEqual({ ok: true });
+  it("saves the look and order for the player's own row, keeping other stored keys", async () => {
+    stored = { preset: "souls", accentColor: "#C9A25A", topEight: ["kiko_plays"] };
+    expect(await saveProfileLook({ preset: "yoshi", sectionOrder: ["bio", "showcase", "games"] })).toEqual({ ok: true });
     expect(updates()).toEqual([
-      { op: "update", table: "profiles", payload: { theme: { preset: "default", accentColor: "#1F5C2E", topEight: ["kiko_plays"] } }, filters: [["id", "user-1"]] },
+      {
+        op: "update",
+        table: "profiles",
+        payload: { theme: { preset: "yoshi", sectionOrder: ["bio", "showcase", "games"], accentColor: "#C9A25A", topEight: ["kiko_plays"] } },
+        filters: [["id", "user-1"]],
+      },
     ]);
-  });
-
-  it("clearing the accent removes it", async () => {
-    stored = { preset: "default", accentColor: "#1F5C2E" };
-    expect(await saveProfileLook({ preset: "yoshi", accentColor: null })).toEqual({ ok: true });
-    expect(updates()[0]!.payload).toEqual({ theme: { preset: "yoshi" } });
   });
 });
