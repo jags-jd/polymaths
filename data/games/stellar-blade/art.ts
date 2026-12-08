@@ -6,6 +6,14 @@ import type { ArtManifest } from "@/lib/games/schema";
  * logged here).
  */
 const art: ArtManifest = {
+  // Platinum hero image on profiles (see docs/themes.md, "Showcase"); how it's framed is in data/heroes.json.
+  hero: {
+    file: "hero-fc3299dcac.webp",
+    alt: "Stellar Blade",
+    source: "https://www.reddit.com/r/stellarblade/comments/1hqpwha/stellar_blade_4k_new_years_images_for_your/",
+    owner: "Shift Up",
+    license: "official-unlicensed",
+  },
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
     file: "cover-da7bd37c03.webp",

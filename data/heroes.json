@@ -1,1 +1,32 @@
-{}
+{
+  "donkey-kong-bananza": {
+    "x": 39.68,
+    "y": 44.29,
+    "zoom": 1
+  },
+  "elden-ring": {
+    "x": 27.76,
+    "y": 0.57,
+    "zoom": 1
+  },
+  "final-fantasy-vii-remake-intergrade": {
+    "x": 48.12,
+    "y": 57.43,
+    "zoom": 1
+  },
+  "stellar-blade": {
+    "x": 44.8,
+    "y": 22.29,
+    "zoom": 1
+  },
+  "super-mario-world": {
+    "x": 45.16,
+    "y": 32.29,
+    "zoom": 1
+  },
+  "yoshis-crafted-world": {
+    "x": 0,
+    "y": 35.61,
+    "zoom": 1
+  }
+}

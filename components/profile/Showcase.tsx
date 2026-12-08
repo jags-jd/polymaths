@@ -174,9 +174,9 @@ function PosterHero({ card, hero }: { card: ShowcaseCard; hero: Hero }) {
       <div aria-hidden="true" className="absolute inset-0 -z-10 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
         <Image src={hero.src} alt="" fill sizes="(min-width: 1180px) 1100px, 100vw" style={heroImageStyle(hero.crop)} />
       </div>
-      <div className="flex max-w-[480px] items-center gap-3.5 rounded-[14px] bg-[#0E0C0C]/90 p-3.5 pr-5 sm:p-4 sm:pr-6">
-        <TrophyImage tier={card.tier} className="size-14 sm:size-16" />
-        <HeroWords card={card} />
+      <div className="flex max-w-[340px] items-center gap-2.5 rounded-[10px] bg-[#0E0C0C]/90 p-2.5 pr-4 sm:max-w-[380px] sm:gap-3 sm:p-3 sm:pr-5">
+        <TrophyImage tier={card.tier} sizes="48px" className="size-10 shrink-0 sm:size-12" />
+        <HeroWords card={card} compact />
       </div>
     </article>
   );
@@ -202,20 +202,28 @@ function SolidHero({ card }: { card: ShowcaseCard }) {
   );
 }
 
-function HeroWords({ card }: { card: ShowcaseCard }) {
+/** `compact`: the Poster's caption box, kept small so the hero image shows. */
+function HeroWords({ card, compact = false }: { card: ShowcaseCard; compact?: boolean }) {
   const { look } = card;
+  const title = compact
+    ? look.pixel
+      ? "text-[11px] leading-[1.6] sm:text-xs"
+      : "text-[17px] leading-[1.15] font-bold tracking-[0.01em] sm:text-[19px]"
+    : look.pixel
+      ? "text-sm leading-[1.6] sm:text-base"
+      : "text-[24px] leading-[1.12] font-bold tracking-[0.01em] sm:text-[30px]";
   return (
     <div className="flex min-w-0 flex-col items-start">
-      <span className="mb-2 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tracking-[0.1em] uppercase" style={{ background: TIER_COLORS[card.tier], color: TIER_INK }}>
+      <span
+        className={cn("rounded-full font-extrabold tracking-[0.1em] uppercase", compact ? "mb-1 px-2 py-px text-[9.5px]" : "mb-2 px-2.5 py-0.5 text-[11px]")}
+        style={{ background: TIER_COLORS[card.tier], color: TIER_INK }}
+      >
         {TIER_WORD[card.tier]}
       </span>
-      <h3
-        className={cn("m-0 max-w-[22ch]", look.pixel ? "text-sm leading-[1.6] sm:text-base" : "text-[24px] leading-[1.12] font-bold tracking-[0.01em] sm:text-[30px]")}
-        style={{ fontFamily: look.font, textTransform: look.uppercase ? "uppercase" : undefined }}
-      >
+      <h3 className={cn("m-0 max-w-[22ch]", title)} style={{ fontFamily: look.font, textTransform: look.uppercase ? "uppercase" : undefined }}>
         {card.name}
       </h3>
-      <p className="mt-1.5 mb-0 text-sm text-white/80 sm:text-[15px]">
+      <p className={cn("mb-0 text-white/80", compact ? "mt-0.5 text-xs sm:text-[13px]" : "mt-1.5 text-sm sm:text-[15px]")}>
         {card.gameTitle}
         {card.why && <> · {card.why}</>}
       </p>

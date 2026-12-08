@@ -5,6 +5,14 @@ import type { ArtManifest } from "@/lib/games/schema";
  * pixel icons (components/icons/super-mario-world); the only image is the cover.
  */
 const art: ArtManifest = {
+  // Platinum hero image on profiles (see docs/themes.md, "Showcase"); how it's framed is in data/heroes.json.
+  hero: {
+    file: "hero-c63772fb90.webp",
+    alt: "smw platinum",
+    source: "https://altarofgaming.com/game/super-mario-world/",
+    owner: "Nintendo",
+    license: "official-unlicensed",
+  },
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
     file: "cover-6b65cc6132.webp",
