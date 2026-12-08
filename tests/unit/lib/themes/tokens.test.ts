@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { PROFILE_BACKGROUNDS, PROFILE_FONTS, PROFILE_PRESETS, LIGHT_PRESETS } from "@/lib/profiles/theme";
+import { PROFILE_PRESETS, LIGHT_PRESETS } from "@/lib/profiles/theme";
 import {
   contrastRatio,
   GAME_TOKENS,
   gameTokens,
   mixHex,
   PROFILE_BOXES,
-  PROFILE_DISPLAY_FONTS,
-  PROFILE_PATTERNS,
   PROFILE_TOKEN_NAMES,
   profileHero,
   profileTokens,
@@ -192,61 +190,10 @@ describe("tokensToStyle (the live preview's scoped tokens)", () => {
   });
 });
 
-describe("background patterns (#29)", () => {
-  it("are CSS gradients in the preset's pattern colour, never images", () => {
-    for (const pattern of Object.values(PROFILE_PATTERNS)) {
-      expect(pattern.image).not.toMatch(/url\(/i);
-      if (pattern.image !== "none") expect(pattern.image).toContain("var(--pattern-color)");
-    }
-  });
-
+describe("background patterns", () => {
   it.each(PROFILE_PRESETS)("stay faint on the %s look (pattern colour at most 25%% opaque)", (preset) => {
     const alpha = Number(/rgba\([^)]*,\s*([\d.]+)\)/.exec(profileTokens(preset)["pattern-color"]!)?.[1]);
     expect(alpha).toBeGreaterThan(0);
     expect(alpha).toBeLessThanOrEqual(0.25);
-  });
-
-  it("a chosen pattern replaces the preset's own; the look's own leaves it alone", () => {
-    expect(profileTokens("smw", { background: "preset" })["pattern-image"]).toBe(profileTokens("smw")["pattern-image"]);
-    expect(profileTokens("smw", { background: "plain" })["pattern-image"]).toBe("none");
-    for (const background of PROFILE_BACKGROUNDS.filter((b) => b !== "preset")) {
-      const t = profileTokens("default", { background });
-      expect(t["pattern-image"]).toBe(PROFILE_PATTERNS[background].image);
-      expect(t["pattern-size"]).toBe(PROFILE_PATTERNS[background].size);
-      expect(t["pattern-position"]).toBe(PROFILE_PATTERNS[background].position);
-    }
-  });
-
-  it("doesn't change the preset's own tokens", () => {
-    const before = JSON.stringify(profileTokens("default"));
-    profileTokens("default", { background: "stars", accent: { color: "#FF8A80", onAccent: "#000000" } });
-    expect(JSON.stringify(profileTokens("default"))).toBe(before);
-  });
-});
-
-describe("display fonts (#30)", () => {
-  it("sets the font with the mockup's size, weight and case, and nothing else", () => {
-    for (const tokens of Object.values(PROFILE_DISPLAY_FONTS)) {
-      expect(Object.keys(tokens).every((k) => ["font-display", "display-weight", "display-size", "display-case", "title-shadow", "initials-scale"].includes(k))).toBe(true);
-    }
-  });
-
-  it("Press Start 2P stays small and at its one weight (never faked bold)", () => {
-    expect(PROFILE_DISPLAY_FONTS.pixel["display-weight"]).toBe("400");
-    expect(Number(PROFILE_DISPLAY_FONTS.pixel["display-size"])).toBeLessThanOrEqual(0.62);
-  });
-
-  it.each(PROFILE_PRESETS)("on %s, a chosen font changes titles only: body text and colours stay the preset's", (preset) => {
-    const own = profileTokens(preset);
-    for (const font of PROFILE_FONTS.filter((f) => f !== "preset")) {
-      const t = profileTokens(preset, { font });
-      expect(t["font-display"]).toBe(PROFILE_DISPLAY_FONTS[font]["font-display"]);
-      expect(t["font-body"]).toBe(own["font-body"]);
-      expect(t.text).toBe(own.text);
-      expect(t.accent).toBe(own.accent);
-      // Numbers keep the preset's own font, whatever the titles use.
-      expect(t["font-number"]).toBe(own["font-number"] === "var(--font-display)" ? own["font-display"] : own["font-number"]);
-    }
-    expect(profileTokens(preset, { font: "preset" })).toEqual(own);
   });
 });

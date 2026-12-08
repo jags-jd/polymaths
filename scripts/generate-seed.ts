@@ -74,8 +74,8 @@ const PLAYERS: SeedPlayer[] = [
     bio: "Here for the costumes.",
     joined: "2026-11-28T12:00:00Z",
     games: { "yoshis-crafted-world": 0.74, "super-mario-world": 0.3 },
-    // A profile in the Super Mario World preset.
-    theme: { preset: "smw" },
+    // A profile in the Yoshi preset.
+    theme: { preset: "yoshi" },
   },
   {
     n: 5,

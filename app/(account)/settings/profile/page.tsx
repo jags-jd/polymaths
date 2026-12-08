@@ -26,8 +26,8 @@ export const metadata: Metadata = { title: "Settings · Polymaths", robots: { in
  * docs/decisions/2026-12-03-public-profiles-scope.md. Phase 0.5, step 3:
  * display name, IGN (once per 30 days), bio, and the photo option. Step 4:
  * the showcase (its own panel and save). Step 5: the profile's look (its own
- * panel and save) with a live preview of the profile (#27); accent,
- * background, font and section order join it (#28–#31).
+ * panel and save) with a live preview of the profile (#27) and the section
+ * order (#31). Jan took out the accent, background and font on 2026-12-08.
  * Always in the profile's default look, whatever preset the player chose.
  */
 export default function ProfileSettingsPage() {
@@ -105,7 +105,7 @@ async function Settings() {
         photoUrl={profile.avatarUrl ?? user.providerAvatarUrl}
         ignLockedUntil={ignLockedUntil ? formatChangeDate(ignLockedUntil) : null}
       />
-      <ProfileLookEditor initial={{ preset: profile.theme.preset, accentColor: profile.theme.accentColor ?? null, background: profile.theme.background, font: profile.theme.font, sectionOrder: profile.theme.sectionOrder }} refusedAccent={profile.refusedAccent} ign={profile.ign} preview={preview} />
+      <ProfileLookEditor initial={{ preset: profile.theme.preset, sectionOrder: profile.theme.sectionOrder }} ign={profile.ign} preview={preview} />
       <ShowcaseEditor
         items={items}
         initial={initialShowcase}
