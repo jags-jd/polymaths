@@ -23,6 +23,7 @@ export function CoverArt({
   sizes,
   priority = false,
   className,
+  style,
   children,
 }: {
   game: Pick<Game, "title" | "theme" | "accent" | "skin">;
@@ -33,6 +34,8 @@ export function CoverArt({
   sizes: string;
   priority?: boolean;
   className?: string;
+  /** Extra frame styles (the profile boxes clip a copy to show progress). */
+  style?: React.CSSProperties;
   /** Overlays (a % badge, a progress line), drawn above the art. */
   children?: React.ReactNode;
 }) {
@@ -41,7 +44,7 @@ export function CoverArt({
   if (!cover || !crop) {
     const t = gameTokens(game);
     return (
-      <div className={frame} style={{ aspectRatio: COVER_ASPECT, background: t["header-bg"], color: t["header-text"] }}>
+      <div className={frame} style={{ aspectRatio: COVER_ASPECT, background: t["header-bg"], color: t["header-text"], ...style }}>
         <div aria-hidden="true" className="flex h-full flex-col items-center justify-center gap-1 font-extrabold">
           <span className="text-3xl tracking-tight">{initials(game.title)}</span>
           <span className="text-xs font-semibold opacity-80">Image</span>
@@ -52,7 +55,7 @@ export function CoverArt({
   }
 
   return (
-    <div className={frame} style={{ aspectRatio: COVER_ASPECT }}>
+    <div className={frame} style={{ aspectRatio: COVER_ASPECT, ...style }}>
       {crop.fit === "contain" && (
         // The same image, blurred, fills what the whole cover leaves empty.
         <Image
