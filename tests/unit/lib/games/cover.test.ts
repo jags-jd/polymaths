@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { coverCropSchema, coverImageStyle, DEFAULT_COVER_CROP, normalizeCrop } from "@/lib/games/cover";
@@ -28,7 +31,9 @@ describe("cover crops", () => {
   it("every game has a cover in public/games/<slug>/ with a valid crop", () => {
     for (const game of listGames()) {
       const cover = getCover(game);
-      expect(cover?.src, game.slug).toMatch(new RegExp(`^/games/${game.slug}/cover\.(png|jpg)$`));
+      // cover.* (first covers) or cover-<hash>.* (added or replaced with the cover tool).
+      expect(cover?.src, game.slug).toMatch(new RegExp(`^/games/${game.slug}/cover(-[0-9a-f]{10})?\\.(png|jpg|webp|avif)$`));
+      expect(existsSync(join(process.cwd(), "public", cover!.src)), cover!.src).toBe(true);
       expect(coverCropSchema.safeParse(cover!.crop).success, game.slug).toBe(true);
     }
   });

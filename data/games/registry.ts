@@ -13,6 +13,9 @@ import superMarioWorld from "@/data/games/super-mario-world/index";
 import yoshisCraftedWorldArt from "@/data/games/yoshis-crafted-world/art";
 import yoshisCraftedWorldCover from "@/data/games/yoshis-crafted-world/cover.json";
 import yoshisCraftedWorld from "@/data/games/yoshis-crafted-world/index";
+import donkeyKongBananzaArt from "@/data/games/donkey-kong-bananza/art";
+import donkeyKongBananzaCover from "@/data/games/donkey-kong-bananza/cover.json";
+import donkeyKongBananza from "@/data/games/donkey-kong-bananza/index";
 import type { CoverCrop } from "@/lib/games/cover";
 import type { ArtManifest, Game } from "@/lib/games/schema";
 
@@ -29,6 +32,7 @@ export const registry: readonly RegisteredGame[] = [
   { game: stellarBlade, art: stellarBladeArt, cover: stellarBladeCover as CoverCrop },
   { game: eldenRing, art: eldenRingArt, cover: eldenRingCover as CoverCrop },
   { game: finalFantasyViiRemakeIntergrade, art: finalFantasyViiRemakeIntergradeArt, cover: finalFantasyViiRemakeIntergradeCover as CoverCrop },
+  { game: donkeyKongBananza, art: donkeyKongBananzaArt, cover: donkeyKongBananzaCover as CoverCrop },
 ];
 
 export const games: readonly Game[] = registry.map((entry) => entry.game);

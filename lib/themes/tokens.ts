@@ -182,6 +182,8 @@ export const PROFILE_BOXES: Record<string, ProfileBox> = {
   "yoshis-crafted-world": { fill: "#1F7F2D", empty: "#0F2312" },
   // Not in the mockup: mako green on the `square` theme's background.
   "final-fantasy-vii-remake-intergrade": { fill: "#1E8A6A", empty: "#0B0F13", font: `var(--font-rajdhani, ${SANS})`, uppercase: true },
+  // Not in the mockup: Donkey Kong's fur brown (banana yellow can't hold white text).
+  "donkey-kong-bananza": { fill: "#9A5418", empty: "#1C1209" },
 };
 
 /**
