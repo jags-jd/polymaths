@@ -16,8 +16,14 @@ test("the header's game search finds games by title and opens one", async ({ pag
   await page.goto("/games/stellar-blade");
   // On phones the box sits behind a search button.
   const open = page.getByRole("button", { name: "Search games" });
-  if (await open.isVisible()) await open.click();
   const search = page.getByRole("searchbox", { name: "Find a game" });
+  // A tap before the page has hydrated does nothing, so tap until the box opens.
+  if (await open.isVisible()) {
+    await expect(async () => {
+      if (!(await search.isVisible())) await open.click();
+      await expect(search).toBeVisible({ timeout: 1000 });
+    }).toPass();
+  }
   const found = page.getByRole("list", { name: "Games found" });
 
   await search.fill("yoshis");

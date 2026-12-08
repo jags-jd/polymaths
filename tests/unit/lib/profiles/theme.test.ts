@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  refusedAccent,
   ACCENT_MIN_CONTRAST,
   accentContrast,
   accentProblem,
@@ -112,23 +113,24 @@ describe.each(PROFILE_PRESETS)("accent on the %s look", (preset) => {
 
 describe("accentProblem", () => {
   it("passes on dark looks and fails on light ones for a pale colour (and the other way round)", () => {
-    for (const p of ["default", "stellar", "souls", "square"] as const) {
+    for (const p of ["stellar", "souls", "square"] as const) {
       expect(accentProblem(p, MINT), p).toBeNull();
       expect(accentProblem(p, FOREST), p).not.toBeNull();
     }
-    for (const p of ["smw", "yoshi"] as const) {
+    for (const p of ["default", "smw", "yoshi"] as const) {
       expect(accentProblem(p, MINT), p).not.toBeNull();
       expect(accentProblem(p, FOREST), p).toBeNull();
     }
   });
 
   it("never shows a refused ratio as 3.0:1", () => {
-    // Just under 3:1 on the default cards.
+    // The grey just under 3:1 on the default cards.
     let hex = "#000000";
+    let best = 0;
     for (let v = 0; v < 256; v++) {
       const h = `#${v.toString(16).padStart(2, "0").repeat(3)}`.toUpperCase();
       const r = accentContrast("default", h);
-      if (r < 3) hex = h;
+      if (r < 3 && r > best) [hex, best] = [h, r];
     }
     expect(accentProblem("default", hex)).toMatch(/\(2\.\d:1/);
   });
@@ -147,7 +149,7 @@ describe("onAccentFor", () => {
 
 describe("accent in the stored theme", () => {
   it("reads a valid accent, in capitals", () => {
-    expect(parseProfileTheme({ preset: "default", accentColor: "#ff8a80" })).toEqual({ preset: "default", accentColor: "#FF8A80", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
+    expect(parseProfileTheme({ preset: "default", accentColor: "#1f5c2e" })).toEqual({ preset: "default", accentColor: "#1F5C2E", background: "preset", font: "preset", sectionOrder: DEFAULT_ORDER });
   });
 
   it("drops junk and accents that fail their look, keeping the preset", () => {
@@ -160,7 +162,7 @@ describe("accent in the stored theme", () => {
   it("saves null or no accent as the look's own; refuses a malformed one", () => {
     expect(profileLookInputSchema.parse({ preset: "default", accentColor: null })).toEqual({ preset: "default", accentColor: null });
     expect(profileLookInputSchema.parse({ preset: "default" })).toEqual({ preset: "default" });
-    expect(profileLookInputSchema.parse({ preset: "default", accentColor: "#ff8a80" })).toEqual({ preset: "default", accentColor: "#FF8A80" });
+    expect(profileLookInputSchema.parse({ preset: "default", accentColor: "#1f5c2e" })).toEqual({ preset: "default", accentColor: "#1F5C2E" });
     expect(profileLookInputSchema.safeParse({ preset: "default", accentColor: "ff8a80" }).success).toBe(false);
     expect(profileLookInputSchema.safeParse({ preset: "default", accentColor: "#FFF" }).success).toBe(false);
   });
@@ -176,16 +178,16 @@ describe("accent in the stored theme", () => {
   });
 
   it("merging stores a chosen accent and removes a cleared one, keeping unknown keys", () => {
-    expect(mergeProfileTheme({ preset: "default", topEight: ["kiko_plays"] }, { preset: "default", accentColor: "#FF8A80" })).toEqual({
+    expect(mergeProfileTheme({ preset: "default", topEight: ["kiko_plays"] }, { preset: "default", accentColor: "#1F5C2E" })).toEqual({
       preset: "default",
-      accentColor: "#FF8A80",
+      accentColor: "#1F5C2E",
       topEight: ["kiko_plays"],
     });
-    expect(mergeProfileTheme({ preset: "default", accentColor: "#FF8A80", topEight: ["kiko_plays"] }, { preset: "smw", accentColor: null })).toEqual({
+    expect(mergeProfileTheme({ preset: "default", accentColor: "#1F5C2E", topEight: ["kiko_plays"] }, { preset: "smw", accentColor: null })).toEqual({
       preset: "smw",
       topEight: ["kiko_plays"],
     });
-    expect(mergeProfileTheme({ preset: "default", accentColor: "#FF8A80" }, { preset: "default" })).toEqual({ preset: "default" });
+    expect(mergeProfileTheme({ preset: "default", accentColor: "#1F5C2E" }, { preset: "default" })).toEqual({ preset: "default" });
   });
 });
 
@@ -293,5 +295,21 @@ describe("section order in the stored theme", () => {
 
   it("names every section", () => {
     expect(Object.keys(PROFILE_SECTION_NAMES).sort()).toEqual([...PROFILE_SECTIONS].sort());
+  });
+});
+
+describe("refusedAccent", () => {
+  it("finds a saved accent its saved look refuses (mint on the white Default look)", () => {
+    expect(refusedAccent({ preset: "default", accentColor: "#7ce0c3" })).toBe("#7CE0C3");
+    // …which reads as the look's own.
+    expect(parseProfileTheme({ preset: "default", accentColor: "#7CE0C3" }).accentColor).toBeUndefined();
+  });
+
+  it("is null for an accent that passes, no accent, or junk", () => {
+    expect(refusedAccent({ preset: "stellar", accentColor: "#7CE0C3" })).toBeNull();
+    expect(refusedAccent({ preset: "default", accentColor: FOREST })).toBeNull();
+    expect(refusedAccent({ preset: "default" })).toBeNull();
+    expect(refusedAccent({ preset: "default", accentColor: "red" })).toBeNull();
+    expect(refusedAccent(null)).toBeNull();
   });
 });

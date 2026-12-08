@@ -13,7 +13,7 @@ const game = {
   idPrefix: "dkb-",
   publisher: "Nintendo",
   platforms: ["Nintendo Switch 2"],
-  theme: "nintendo",
+  theme: "default",
   sections: [
   {
     id: "dkb-ingot-isle-cave-in", title: "Ingot Isle Cave-In", label: "Base Game", layout: "cards", spoiler: false,

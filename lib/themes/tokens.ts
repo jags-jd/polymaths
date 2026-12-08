@@ -40,8 +40,11 @@ export type ThemeTokens = Record<TokenName, string>;
 // since FF7 Remake Intergrade, 600 and 700 only).
 const SANS = "system-ui, sans-serif";
 
-export const THEMES: Record<ThemeName, ThemeTokens> = {
-  default: {
+/**
+ * The site's dark look before 2026-12-08: still the base of the Stellar Blade
+ * profile preset (players have chosen it), no longer a game theme.
+ */
+const DARK_DEFAULT: ThemeTokens = {
     bg: "#0F1117",
     surface: "#181B24",
     "surface-2": "#20242F",
@@ -63,6 +66,33 @@ export const THEMES: Record<ThemeName, ThemeTokens> = {
     "font-display": `var(--font-space-grotesk, ${SANS})`,
     "display-case": "none",
     "shadow-card": "none",
+  };
+
+export const THEMES: Record<ThemeName, ThemeTokens> = {
+  // Clean white (Jan, 2026-12-08): every game without a look of its own, and
+  // every new game unless Jan asks for one. One accent for all: ink.
+  default: {
+    bg: "#FFFFFF",
+    surface: "#FFFFFF",
+    "surface-2": "#F5F5F4",
+    border: "#E7E5E2",
+    text: "#18181B",
+    muted: "#5F5F66",
+    accent: "#18181B",
+    "on-accent": "#FFFFFF",
+    "done-bg": "#F5F5F4",
+    "done-border": "#18181B",
+    "header-bg": "#FFFFFF",
+    "header-text": "#18181B",
+    "header-stripe": "#E7E5E2",
+    "radius-card": "14px",
+    "radius-control": "10px",
+    "radius-box": "5px",
+    "name-weight": "600",
+    "font-body": `var(--font-inter, ${SANS})`,
+    "font-display": `var(--font-space-grotesk, ${SANS})`,
+    "display-case": "none",
+    "shadow-card": "0 1px 2px rgb(0 0 0 / 0.04)",
   },
   nintendo: {
     bg: "#F4F4F6",
@@ -191,27 +221,9 @@ export const PROFILE_BOXES: Record<string, ProfileBox> = {
  * changes more than the accent (docs/themes.md, "Per-game accents").
  */
 export const GAME_TOKENS: Record<string, Record<string, string>> = {
-  // Stellar Blade's own palette (Jan, 2026-12-02); see docs/themes.md. Extra keys:
-  // placeholder-tint (how much hue each gallery placeholder takes) and
-  // ring-ornament (a HUD frame around the summary ring).
-  "stellar-blade": {
-    // Coral on plum-black (Jan, 2026-12-02).
-    bg: "#110D12",
-    surface: "#1A1519",
-    "surface-2": "#231C22",
-    border: "#3A2E36",
-    text: "#F3ECEF",
-    muted: "#B6A8B0",
-    accent: "#FF8A80",
-    "on-accent": "#1A0F10",
-    "done-bg": "#2E1A1C",
-    "done-border": "#FF8A80",
-    "header-bg": "#110D12",
-    "header-text": "#F3ECEF",
-    "header-stripe": "#3A2E36",
-    "placeholder-tint": "16%",
-    "ring-ornament": "brackets",
-  },
+  // Stellar Blade, FF7 Remake and Donkey Kong Bananza use the clean white
+  // default since 2026-12-08 (Jan); Stellar Blade's coral palette lives on in
+  // its profile preset (STELLAR_PALETTE).
   "yoshis-crafted-world": {
     bg: "#F2F6EC",
     "surface-2": "#F2F6EC",
@@ -268,7 +280,7 @@ const SMW_BROWN = "#6B4700";
 const PRESS_START = "var(--font-press-start, monospace)";
 
 const DEFAULT_PROFILE_TOKENS: Record<(typeof PROFILE_TOKEN_NAMES)[number], string> = {
-  band: "linear-gradient(135deg, #1B3A35, #16202B 60%)",
+  band: "linear-gradient(135deg, #F5F5F4, #E7E5E2)",
   "panel-head-bg": "transparent",
   "panel-head-text": "var(--text)",
   "panel-head-rule": "transparent",
@@ -282,7 +294,7 @@ const DEFAULT_PROFILE_TOKENS: Record<(typeof PROFILE_TOKEN_NAMES)[number], strin
   "pattern-image": "none",
   "pattern-size": "auto",
   "pattern-position": "0 0",
-  "pattern-color": "rgba(255, 255, 255, 0.05)",
+  "pattern-color": "rgba(24, 24, 27, 0.06)",
   "total-bg": "var(--surface-2)",
   "total-text": "var(--muted)",
   "band-rule": "var(--panel-border) solid var(--border)",
@@ -292,6 +304,23 @@ const DEFAULT_PROFILE_TOKENS: Record<(typeof PROFILE_TOKEN_NAMES)[number], strin
 /** FF7 Remake's grid lines, in its mako green (the profile band). */
 const MAKO_GRID = (alpha: number, size: number) =>
   `linear-gradient(rgba(79, 224, 176, ${alpha}) 1px, transparent 1px) 0 0 / ${size}px ${size}px, linear-gradient(90deg, rgba(79, 224, 176, ${alpha}) 1px, transparent 1px) 0 0 / ${size}px ${size}px`;
+
+/** Coral on plum-black (Jan, 2026-12-02): the Stellar Blade profile preset. */
+const STELLAR_PALETTE: Record<string, string> = {
+  bg: "#110D12",
+  surface: "#1A1519",
+  "surface-2": "#231C22",
+  border: "#3A2E36",
+  text: "#F3ECEF",
+  muted: "#B6A8B0",
+  accent: "#FF8A80",
+  "on-accent": "#1A0F10",
+  "done-bg": "#2E1A1C",
+  "done-border": "#FF8A80",
+  "header-bg": "#110D12",
+  "header-text": "#F3ECEF",
+  "header-stripe": "#3A2E36",
+};
 
 /** Keys in GAME_TOKENS that only a checklist uses. */
 const CHECKLIST_ONLY = new Set(["placeholder-tint", "ring-ornament"]);
@@ -365,9 +394,9 @@ export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>
   },
   stellar: {
     // Coral on plum-black, as on the Stellar Blade checklist.
-    ...THEMES.default,
+    ...DARK_DEFAULT,
     ...DEFAULT_PROFILE_TOKENS,
-    ...gamePalette("stellar-blade"),
+    ...STELLAR_PALETTE,
     band: "linear-gradient(120deg, #3A1A22, #1A1519 65%)",
     "pattern-color": "rgba(255, 138, 128, 0.06)",
   },
@@ -464,7 +493,7 @@ export const PROFILE_CROWN = "#F0C75E";
 
 /** Fallback for a game without an entry: its header colour on the default background. */
 export function profileBox(game: Pick<Game, "slug" | "theme" | "accent" | "skin">): ProfileBox {
-  return PROFILE_BOXES[game.slug] ?? { fill: gameTokens(game).accent, empty: THEMES.default.bg };
+  return PROFILE_BOXES[game.slug] ?? { fill: gameTokens(game).accent, empty: DARK_DEFAULT.bg };
 }
 
 /**

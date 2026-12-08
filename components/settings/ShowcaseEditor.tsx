@@ -44,8 +44,8 @@ type Zones = Record<Zone, string[]>;
 const ZONES: readonly Zone[] = ["featured", "shelf", "pool"];
 const ZONE_NAME: Record<Zone, string> = { featured: "Featured", shelf: "Shelf", pool: "Your achievements" };
 const TIER_WORD: Record<AchievementTier, string> = { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum" };
-/** shadcn's destructive red is too dark on the default surface; this passes 4.5:1 (as the profile form). */
-const ERROR_TEXT = "text-[#FF8F85]";
+/** Error text on the white settings page (2026-12-08): passes 4.5:1 on `surface` and `surface-2`. */
+const ERROR_TEXT = "text-[#B42318]";
 
 export function ShowcaseEditor({
   items,

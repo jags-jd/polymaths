@@ -29,8 +29,9 @@ Polymaths is a completionist's checklist site for video games. Players tick off 
   "idPrefix": "hex-",                  // short, lowercase, ends with a dash; starts EVERY id in the file
   "publisher": "Example Studio",
   "platforms": ["PS5", "Switch", "PC"],
-  "theme": "default",                  // one of: "default", "nintendo", "souls", "square"
-  "accent": "#3A7BD5",                 // optional: one 6-digit hex colour, the game's signature colour
+  "theme": "default",                  // keep "default" (clean white) unless Jan asked for the game's own look
+                                       // (others: "nintendo", "souls", "square")
+  "accent": "#3A7BD5",                 // optional, and only when Jan asked for one: a 6-digit hex colour
   "sections": [ ... ],                 // required, at least one
   "goals": [ ... ],                    // optional: whole-game goals (shown at the end)
   "stats": [ ... ],                    // required (can be []): summary tiles at the top

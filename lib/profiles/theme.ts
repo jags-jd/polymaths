@@ -29,7 +29,7 @@ export const PROFILE_PRESET_NAMES: Record<ProfilePreset, string> = {
 };
 
 /** Presets on a light page; tier colours there need a disc behind them (see Showcase). */
-export const LIGHT_PRESETS: ReadonlySet<ProfilePreset> = new Set(["smw", "yoshi"]);
+export const LIGHT_PRESETS: ReadonlySet<ProfilePreset> = new Set(["default", "smw", "yoshi"]);
 
 export const DEFAULT_PRESET: ProfilePreset = "default";
 
@@ -149,6 +149,18 @@ export function parseProfileTheme(stored: unknown): ProfileTheme {
   const theme = profileThemeSchema.parse(object);
   if (theme.accentColor === undefined || accentProblem(theme.preset, theme.accentColor) === null) return theme;
   return { preset: theme.preset, background: theme.background, font: theme.font, sectionOrder: theme.sectionOrder };
+}
+
+/**
+ * A saved accent the saved look refuses (it reads as the look's own, see
+ * parseProfileTheme), or null. Happens when a look changes under a player:
+ * the Default look turned white on 2026-12-08, so pale accents chosen on the
+ * old dark one stopped showing. Settings says so instead of staying silent.
+ */
+export function refusedAccent(stored: unknown): string | null {
+  const object = typeof stored === "object" && stored !== null && !Array.isArray(stored) ? stored : {};
+  const theme = profileThemeSchema.parse(object);
+  return theme.accentColor !== undefined && accentProblem(theme.preset, theme.accentColor) !== null ? theme.accentColor : null;
 }
 
 /**

@@ -31,20 +31,24 @@ Contrast: `--text` on `--bg`/`--surface`, `--muted` on `--surface`, and `--on-ac
 
 ## The themes
 
-### `default` — any game without a better fit
+### `default` — clean white, for every game without a look of its own
+
+**New games use `default`** (Jan, 2026-12-08). A game gets its own theme, accent or overrides only when Jan asks for one. The import tool warns when a game JSON picks another theme.
+
+Used by Stellar Blade, FF7 Remake Intergrade and Donkey Kong Bananza (moved here from their own looks on 2026-12-08), the profile Default look and settings.
 
 | Token | Value |
 | ----- | ----- |
-| bg / surface / border | `#0F1117` / `#181B24` / `#2A2F3D` |
-| text / muted | `#ECEEF4` / `#A3A9B8` |
-| accent / on-accent | `#7CE0C3` / `#0F1117` |
+| bg / surface / surface-2 / border | `#FFFFFF` / `#FFFFFF` / `#F5F5F4` / `#E7E5E2` (the site header's hairline) |
+| text / muted | `#18181B` / `#5F5F66` |
+| accent / on-accent | `#18181B` (ink, one for every game; Jan 2026-12-08) / `#FFFFFF` |
+| done | `#F5F5F4` with an ink border |
 | fonts | Inter (body), Space Grotesk 700 (display) |
-| shape | cards 14–20px radius, pill buttons |
-| header | dark bar, accent logo |
+| shape | cards 14px radius with a faint shadow, 10px controls |
 
 Signature: progress ring, category chips, gallery cards with "Image" slots for bosses and suits.
 
-**Stellar Blade** (own palette in `GAME_TOKENS`, Jan 2026-12-02): coral on plum-black. bg / surface / border `#110D12` / `#1A1519` / `#3A2E36`, text / muted `#F3ECEF` / `#B6A8B0`, accent / on-accent `#FF8A80` / `#1A0F10`, done `#2E1A1C`. Keeps Inter + Space Grotesk. HUD corner brackets around the progress ring; Nano Suit placeholders tinted per suit (16%).
+**Retired looks (2026-12-08):** Stellar Blade's coral on plum-black (`#110D12` / `#FF8A80`, HUD brackets around the ring, tinted suit placeholders) and FF7R's `square` checklist. Both live on as profile presets: `stellar` (`STELLAR_PALETTE` on `DARK_DEFAULT`, the old dark default) and `square`.
 
 ### `nintendo` — Nintendo games
 
@@ -75,7 +79,7 @@ Signature: progress ring, category chips, gallery cards with "Image" slots for b
 | extras | small gold ornament line (two rules, a diamond, two dots) under the game title |
 | tick word | **Felled**, in Cinzel, gold, across the tile for a moment |
 
-### `square` — Square Enix games (FF7 Remake Intergrade)
+### `square` — the FF7 Remake profile preset (no game uses it since 2026-12-08)
 
 | Token | Value |
 | ----- | ----- |

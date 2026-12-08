@@ -30,8 +30,8 @@ import {
 import { profileTokens, tokensToStyle } from "@/lib/themes/tokens";
 import { cn } from "@/lib/utils";
 
-/** shadcn's destructive red is too dark on the default surface; this passes 4.5:1 (as in the other settings panels). */
-const ERROR_TEXT = "text-[#FF8F85]";
+/** Error text on the white settings page (2026-12-08): passes 4.5:1 on `surface` and `surface-2`. */
+const ERROR_TEXT = "text-[#B42318]";
 /** As the other settings inputs. */
 const FIELD = "border-(--border) bg-(--surface-2) text-(--text) focus-visible:border-(--accent) focus-visible:ring-(--accent)/35";
 
@@ -54,7 +54,18 @@ function normalizeHex(text: string): string | null {
  * (#29) is drawn in the preset's own pattern colour; the display font (#30)
  * changes titles only; the sections follow the dragged order (#31).
  */
-export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ign: string; preview: ProfileParts }) {
+export function ProfileLookEditor({
+  initial,
+  refusedAccent = null,
+  ign,
+  preview,
+}: {
+  initial: Look;
+  /** A saved accent the saved look now refuses (it isn't in `initial`): we say so and offer a way out. */
+  refusedAccent?: string | null;
+  ign: string;
+  preview: ProfileParts;
+}) {
   const [preset, setPreset] = useState(initial.preset);
   // What's in the hex field; empty = the look's own accent.
   const [accentText, setAccentText] = useState(initial.accentColor ?? "");
@@ -86,7 +97,8 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
   const accentError = custom && !accent ? "Use a colour like #7CE0C3." : accent ? accentProblem(preset, accent) : null;
   // Only an accent that passes reaches the preview.
   const previewAccent = accent && !accentError ? { color: accent, onAccent: onAccentFor(accent) } : undefined;
-  const dirty = preset !== initial.preset || (accent ?? null) !== initial.accentColor || (custom && !accent) || background !== initial.background || font !== initial.font || sectionOrder.join() !== initial.sectionOrder.join();
+  // A refused accent is still stored: Save clears it, so there's always something to save.
+  const dirty = refusedAccent !== null || preset !== initial.preset || (accent ?? null) !== initial.accentColor || (custom && !accent) || background !== initial.background || font !== initial.font || sectionOrder.join() !== initial.sectionOrder.join();
 
   const change = (update: () => void) => {
     setStatus(null);
@@ -118,6 +130,14 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
 
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
           <legend className="mb-1 p-0 text-[15px] font-semibold">Accent colour</legend>
+          {refusedAccent && !custom && (
+            <RefusedAccentNotice
+              hex={refusedAccent}
+              savedPreset={initial.preset}
+              onKeep={(p) => change(() => { setPreset(p); setAccentText(refusedAccent); })}
+              onEdit={() => change(() => setAccentText(refusedAccent))}
+            />
+          )}
           <p id="accent-hint" className="m-0 text-sm text-(--muted)">
             Your avatar, buttons and highlights. It needs 3:1 against the look&apos;s cards; one that doesn&apos;t is refused, never changed.
           </p>
@@ -222,6 +242,48 @@ export function ProfileLookEditor({ initial, ign, preview }: { initial: Look; ig
         </div>
       </div>
     </Panel>
+  );
+}
+
+/**
+ * A saved accent the look no longer accepts (the Default look turned white on
+ * 2026-12-08, so pale accents chosen on the old dark one stopped showing).
+ * Refused, never adjusted (#28): we say why and offer the looks it still
+ * passes on, editing it, or Save for the look's own.
+ */
+function RefusedAccentNotice({
+  hex,
+  savedPreset,
+  onKeep,
+  onEdit,
+}: {
+  hex: string;
+  savedPreset: ProfilePreset;
+  onKeep: (preset: ProfilePreset) => void;
+  onEdit: () => void;
+}) {
+  const ratio = (Math.floor(accentContrast(savedPreset, hex) * 10) / 10).toFixed(1);
+  const fits = PROFILE_PRESETS.filter((p) => accentProblem(p, hex) === null);
+  const button = "h-9 rounded-(--radius-control) border-(--border) bg-(--surface) px-3 text-sm text-(--text) hover:bg-(--surface-2)";
+  return (
+    <div role="note" aria-label="Your saved accent" className="flex flex-col gap-2.5 rounded-(--radius-card) border border-(--border) bg-(--surface-2) p-3.5">
+      <p className="m-0 flex items-start gap-2.5 text-sm">
+        <span aria-hidden="true" className="mt-0.5 size-4 shrink-0 rounded-full border border-(--border)" style={{ background: hex }} />
+        <span>
+          Your saved accent <span className="font-mono font-semibold">{hex}</span> no longer shows: it&apos;s too faint on the {PROFILE_PRESET_NAMES[savedPreset]} look ({ratio}:1 against its cards; it needs 3:1), so your profile uses the look&apos;s own. Keep it on a look where it works, pick a darker colour, or press Save look to use the {PROFILE_PRESET_NAMES[savedPreset]} look&apos;s own.
+        </span>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {fits.map((p) => (
+          <Button key={p} type="button" variant="outline" onClick={() => onKeep(p)} className={button}>
+            Keep it on {PROFILE_PRESET_NAMES[p]}
+          </Button>
+        ))}
+        <Button type="button" variant="outline" onClick={onEdit} className={button}>
+          Pick a darker colour
+        </Button>
+      </div>
+    </div>
   );
 }
 

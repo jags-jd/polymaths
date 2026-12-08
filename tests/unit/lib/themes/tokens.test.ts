@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PROFILE_BACKGROUNDS, PROFILE_FONTS, PROFILE_PRESETS } from "@/lib/profiles/theme";
+import { PROFILE_BACKGROUNDS, PROFILE_FONTS, PROFILE_PRESETS, LIGHT_PRESETS } from "@/lib/profiles/theme";
 import {
   contrastRatio,
   GAME_TOKENS,
@@ -150,9 +150,10 @@ describe("PROFILE_BOXES", () => {
 });
 
 describe("achievement tiers", () => {
-  const surface2 = THEMES.default["surface-2"];
-  it.each(Object.entries(TIER_COLORS))("%s is readable as small text on the profile and as a pill", (_tier, color) => {
-    expect(contrastRatio(color, surface2)).toBeGreaterThanOrEqual(4.5);
+  // Dark looks show the tier colour as text; light looks (data-tone="light") put it on a disc with TIER_INK.
+  const darkPresets = PROFILE_PRESETS.filter((p) => !LIGHT_PRESETS.has(p));
+  it.each(Object.entries(TIER_COLORS))("%s is readable as small text on every dark profile and as a pill", (_tier, color) => {
+    for (const p of darkPresets) expect(contrastRatio(color, profileTokens(p)["surface-2"]!), p).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(TIER_INK, color)).toBeGreaterThanOrEqual(4.5);
   });
 
