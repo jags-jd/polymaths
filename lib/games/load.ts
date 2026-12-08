@@ -1,5 +1,7 @@
 import { games, registry } from "@/data/games/registry";
+import heroes from "@/data/heroes.json";
 import { DEFAULT_COVER_CROP, type CoverCrop } from "@/lib/games/cover";
+import { DEFAULT_HERO_CROP, type HeroCrop } from "@/lib/games/hero";
 import { parseItemId } from "@/lib/games/ids";
 import type { Entry, Game, Section, Trackable } from "@/lib/games/schema";
 
@@ -35,6 +37,20 @@ export function getCover(game: Pick<Game, "slug">): Cover | null {
   const art = entry?.art.cover;
   if (!entry || !art) return null;
   return { src: `/games/${game.slug}/${art.file}`, alt: art.alt, crop: entry.cover ?? DEFAULT_COVER_CROP };
+}
+
+export type Hero = { src: string; alt: string; crop: HeroCrop };
+
+const heroCrops: Partial<Record<string, HeroCrop>> = heroes;
+
+/**
+ * A game's platinum hero image (the art manifest's `hero` entry) and how it's
+ * framed (`data/heroes.json`), or null when it has none. See lib/games/hero.ts.
+ */
+export function getHero(game: Pick<Game, "slug">): Hero | null {
+  const art = registry.find((r) => r.game.slug === game.slug)?.art.hero;
+  if (!art) return null;
+  return { src: `/games/${game.slug}/${art.file}`, alt: art.alt, crop: heroCrops[game.slug] ?? DEFAULT_HERO_CROP };
 }
 
 export type TrackableRef = {

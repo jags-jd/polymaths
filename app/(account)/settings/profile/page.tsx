@@ -11,7 +11,7 @@ import { ShowcaseEditor, type EditorItem } from "@/components/settings/ShowcaseE
 import { ProfileThemeStyle } from "@/components/themes/ThemeStyle";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
 import { defaultShowcase } from "@/lib/games/achievements";
-import { listGames } from "@/lib/games/load";
+import { getHero, listGames } from "@/lib/games/load";
 import { formatChangeDate, nextIgnChangeAt } from "@/lib/profiles/ign-change";
 import { getShowcaseRows } from "@/lib/profiles/queries";
 import { earnedForShowcase, progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
@@ -61,7 +61,6 @@ async function Settings() {
     id: achievement.id,
     name: achievement.name,
     tier: achievement.tier,
-    badge: achievement.badge,
     gameTitle: game.title,
   }));
   const initialShowcase = {
@@ -81,6 +80,7 @@ async function Settings() {
       showcaseRows,
     ),
     { isOwner: false, progressBySlug: new Map() },
+    getHero,
   );
   // In parts, so the preview can put the sections in the chosen, unsaved order.
   const preview = profileParts({

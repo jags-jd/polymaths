@@ -28,7 +28,7 @@ type Picked = { file: File; url: string };
 
 const SAMPLE = { done: 74, total: 358, percent: 20 };
 const ACCEPT = Object.keys(COVER_IMAGE_TYPES).join(",");
-const LICENSES: { value: CoverDetails["license"]; label: string }[] = [
+export const LICENSES: { value: CoverDetails["license"]; label: string }[] = [
   { value: "official-unlicensed", label: "Official art, not licensed (fine while private)" },
   { value: "licensed", label: "Licensed" },
   { value: "original", label: "Our own art" },
@@ -269,7 +269,17 @@ export function CoverCropper({ games }: { games: CropperGame[] }) {
 }
 
 /** Drop an image on it, or click to choose one. */
-function ImageDrop({ hasCover, picked, onPick }: { hasCover: boolean; picked: File | null; onPick: (file: File | undefined) => void }) {
+export function ImageDrop({
+  hasCover,
+  picked,
+  onPick,
+  hint = "PNG, JPEG, WebP or AVIF, under 5 MB. Portrait box art works best.",
+}: {
+  hasCover: boolean;
+  picked: File | null;
+  onPick: (file: File | undefined) => void;
+  hint?: string;
+}) {
   const id = useId();
   const [over, setOver] = useState(false);
   return (
@@ -294,7 +304,7 @@ function ImageDrop({ hasCover, picked, onPick }: { hasCover: boolean; picked: Fi
       >
         <span className="font-semibold break-all">{picked ? picked.name : "Drop an image here, or click to choose"}</span>
         <span className="text-muted-foreground">
-          {picked ? `${Math.round(picked.size / 1024)} KB, not saved yet` : "PNG, JPEG, WebP or AVIF, under 5 MB. Portrait box art works best."}
+          {picked ? `${Math.round(picked.size / 1024)} KB, not saved yet` : hint}
         </span>
         <input
           id={id}
@@ -311,7 +321,7 @@ function ImageDrop({ hasCover, picked, onPick }: { hasCover: boolean; picked: Fi
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => React.ReactNode }) {
+export function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => React.ReactNode }) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
@@ -322,7 +332,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-function without<T>(record: Record<string, T>, key: string): Record<string, T> {
+export function without<T>(record: Record<string, T>, key: string): Record<string, T> {
   const rest = { ...record };
   delete rest[key];
   return rest;
@@ -424,7 +434,7 @@ function DragFrame({
   );
 }
 
-function Slider({
+export function Slider({
   label,
   value,
   min,
@@ -467,7 +477,7 @@ function Slider({
   );
 }
 
-function Preview({ label, children }: { label: string; children: React.ReactNode }) {
+export function Preview({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="text-xs font-semibold tracking-wide text-muted-foreground">{label}</figcaption>

@@ -115,6 +115,19 @@ The page is a 404 in production builds and the save action refuses outside devel
 
 **Covers are saved small, automatically** (Jan, 2026-12-08): whatever you drop in the cover tool or the import tool is saved as a WebP, longest side at most 1000px (never enlarged), quality 82 (`lib/games/optimize-cover.ts`, using `sharp`, a dev dependency). That stays sharp at 2× zoom and keeps a cover around 15–180 KB. `pnpm covers:optimize` does the same to every existing cover (it skips ones already done, and keeps a file when the WebP would be bigger).
 
+## Showcase (profile, 2026-12-08)
+
+Jan chose **Poster** for the hero and **Tier plates** for the shelf from `docs/design/showcase-options.html` (2026-12-08). Code: `components/profile/Showcase.tsx`.
+
+- **Trophies, not icons:** every achievement shows its tier's trophy (`components/profile/TrophyImage.tsx`), the same in every game: Jan's art in `public/trophies/{bronze,silver,gold,platinum}.webp`, listed in `data/trophies/art.ts` (`original`, owner Jan). Their navy background was cut out before saving. `data:validate` checks every tier has a file. The settings Showcase editor uses them too. The line badges (`AchievementBadge`) remain only for spoiler cards.
+- **Hero, platinum with an image ("Poster"):** the game's platinum hero image fills the card; the trophy, tier pill, title and game sit on a solid dark box (`#0E0C0C` at 90%) at the bottom left. No gradients. Hover: the border turns platinum (drawn inside, since the carousel clips anything outside) and the image eases in 3%.
+- **Hero, everything else** (gold/silver/bronze featured, or a platinum whose game has no image yet): the game's colour, solid (`profileHero(game).mid`, white text, contrast-tested), with the trophy large at the top right. Hover: the border turns the tier's edge colour and the trophy tilts.
+- **Shelf, tier plates:** one look per tier on every profile look (`TIER_CARDS` in `lib/themes/tokens.ts`: card tint, edge, tier-word colour; text `TIER_CARD_TEXT` / `TIER_CARD_MUTED`; contrast-tested). Trophy beside the words from `sm`, above them on phones. Hover: the border firms up to the edge colour, the card lifts 2px and the trophy tips. Only on devices that can hover; motion off with `prefers-reduced-motion`.
+
+**Hero images:** the art manifest's `hero` entry (`public/games/<slug>/hero-<hash>.webp`) and the game's line in `data/heroes.json` (`x` / `y` focal point, `zoom` 1–4; the image always fills the frame, which is wide on desktop and nearly square on phones). `getHero` in `lib/games/load.ts`; `showcaseCards` takes it as an argument, because `lib/profiles/showcase.ts` is also bundled for the browser and must not pull in the game registry. Only platinum cards get it.
+
+**Hero tool:** run `pnpm dev` and open `/dev/heroes`. Pick a game (games without one say "(no image)"), drop an image (wide works best, about 2200 × 600), fill in **Where it came from**, then drag the desktop preview (or arrow keys, Shift for bigger steps; wheel, slider or + / − to zoom) and check the phone preview. Both previews are the real featured card. **Save** writes the image as WebP (longest side at most 2200px, `optimizeCover(…, HERO_MAX_SIDE)`), the art.ts `hero` entry and `data/heroes.json`, deletes a replaced image, and checks everything `data:validate` does first. Commit the files it lists. A 404 in production builds; the save action refuses outside development.
+
 ## Section layouts
 
 | Layout | Use for | Notes |

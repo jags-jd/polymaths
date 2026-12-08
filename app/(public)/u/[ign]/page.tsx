@@ -6,7 +6,7 @@ import { ProfileSkeleton } from "@/components/loading/PageSkeletons";
 import { ProfileBody } from "@/components/profile/ProfileBody";
 import { ProfileThemeStyle, ThemeStyle } from "@/components/themes/ThemeStyle";
 import { getSessionUser } from "@/lib/auth/session";
-import { listGames } from "@/lib/games/load";
+import { getHero, listGames } from "@/lib/games/load";
 import { summarizeGames } from "@/lib/games/my-games";
 import { getProfileByIgn, getShowcaseRows } from "@/lib/profiles/queries";
 import { LIGHT_PRESETS } from "@/lib/profiles/theme";
@@ -68,6 +68,7 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
       showcaseRows,
     ),
     { isOwner, progressBySlug: progressBySlug(viewerRows) },
+    getHero,
   );
 
   return (

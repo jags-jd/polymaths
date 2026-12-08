@@ -39,6 +39,18 @@ test("with nothing chosen, the best achievement is featured and the rest sit on 
   // One featured: no carousel controls.
   await expect(featured.getByRole("button", { name: "Next featured achievement" })).toHaveCount(0);
   await expect(showcase.getByRole("list", { name: "Shelf" }).getByRole("heading", { name: "Felled Margit, the Fell Omen" })).toBeVisible();
+
+  // Jan's trophy images, not icons (2026-12-08), on the featured card and the shelf.
+  const trophy = /trophies(%2F|\/)(bronze|silver|gold|platinum)\.webp/;
+  await expect(featured.locator("img").first()).toHaveAttribute("src", trophy);
+  const card = showcase.getByRole("list", { name: "Shelf" }).getByRole("article").first();
+  await expect(card.locator("img")).toHaveAttribute("src", trophy);
+  // Hover firms up the tier plate's border (only where a pointer can hover: not the phone project).
+  if (test.info().project.name !== "desktop") return;
+  const border = () => card.evaluate((el) => getComputedStyle(el).borderTopColor);
+  const before = await border();
+  await card.hover();
+  await expect.poll(border).not.toBe(before);
 });
 
 test("a chosen showcase is a carousel; spoilers stay hidden from visitors until revealed", async ({ page }) => {

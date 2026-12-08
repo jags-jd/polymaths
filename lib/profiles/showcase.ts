@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { defaultShowcase, earnedAchievements, isAchievementHidden, type EarnedAchievement } from "@/lib/games/achievements";
 import { ID_PATTERN } from "@/lib/games/ids";
+import type { Hero } from "@/lib/games/load";
 import { EMPTY_PROGRESS, toProgressMap, type ProgressMap, type ProgressRow } from "@/lib/games/progress";
 import type { Achievement, AchievementTier, Game } from "@/lib/games/schema";
 import { profileHero, type ProfileHero } from "@/lib/themes/tokens";
@@ -70,6 +71,8 @@ export type ShowcaseCard = {
   featured: boolean;
   /** The game's look, for a featured card. */
   look: ProfileHero;
+  /** The game's platinum hero image: only on platinum achievements, null when the game has none (lib/games/hero.ts). */
+  hero: Hero | null;
   /** A spoiler this viewer hasn't earned: shown as "Spoiler · tap to reveal". */
   hidden: boolean;
 };
@@ -78,7 +81,12 @@ export type ShowcaseCard = {
  * Cards for a viewer. Spoilers follow the **viewer's** progress, never the
  * owner's; the owner sees all of their own (scope decision).
  */
-export function showcaseCards(items: readonly ShowcaseItem[], viewer: { isOwner: boolean; progressBySlug: ReadonlyMap<string, ProgressMap> }): ShowcaseCard[] {
+export function showcaseCards(
+  items: readonly ShowcaseItem[],
+  viewer: { isOwner: boolean; progressBySlug: ReadonlyMap<string, ProgressMap> },
+  /** `getHero` from lib/games/load (passed in: this file is also bundled for the browser, the game registry mustn't be). */
+  heroOf: (game: Game) => Hero | null = () => null,
+): ShowcaseCard[] {
   return items.map(({ game, achievement, featured }) => ({
     id: achievement.id,
     name: achievement.name,
@@ -89,6 +97,7 @@ export function showcaseCards(items: readonly ShowcaseItem[], viewer: { isOwner:
     gameTitle: game.title,
     featured,
     look: profileHero(game),
+    hero: achievement.tier === "platinum" ? heroOf(game) : null,
     hidden: !viewer.isOwner && isAchievementHidden(game, achievement, viewer.progressBySlug.get(game.slug) ?? EMPTY_PROGRESS, false),
   }));
 }

@@ -1,18 +1,24 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 
 import { AchievementBadge } from "@/components/profile/AchievementBadge";
+import { TrophyImage } from "@/components/profile/TrophyImage";
+import { heroImageStyle } from "@/lib/games/hero";
+import type { Hero } from "@/lib/games/load";
 import type { ShowcaseCard } from "@/lib/profiles/showcase";
-import { TIER_COLORS, TIER_INK } from "@/lib/themes/tokens";
+import { TIER_CARD_MUTED, TIER_CARD_TEXT, TIER_CARDS, TIER_COLORS, TIER_INK } from "@/lib/themes/tokens";
 import { cn } from "@/lib/utils";
 
 /**
  * The profile showcase, "trophy case" (docs/decisions/2026-12-03-profile-achievements.md):
  * featured achievements as a full-width hero, one at a time, each in its
- * game's look; with 2–4 it's a carousel (arrows, dots, "2 / 4", swipe, arrow
+ * game's look (a platinum shows its game's hero image, "Poster", Jan
+ * 2026-12-08); with 2–4 it's a carousel (arrows, dots, "2 / 4", swipe, arrow
  * keys) that never moves by itself. CSS scroll-snap, no carousel package.
- * Below, the shelf: 4 across on desktop, 2 on phones, framed in tier colours.
+ * Below, the shelf: 4 across on desktop, 2 on phones, "tier plates" with
+ * Jan's trophy images. Design: docs/design/showcase-options.html.
  *
  * Spoiler cards ("Spoiler · Gold · Elden Ring · tap to reveal") follow the
  * viewer's progress (worked out on the server); a reveal lasts for this visit.
@@ -141,41 +147,79 @@ function ArrowButton({ label, disabled, onClick, flip }: { label: string; disabl
   );
 }
 
-const HERO = "relative isolate flex min-h-[220px] flex-col justify-end overflow-hidden rounded-[calc(var(--radius-card)*0.85)] border p-5 sm:min-h-[260px] sm:p-7";
+// The hero is clipped by the carousel track, so its hover ring is drawn inside the border.
+const HERO =
+  "group relative isolate flex min-h-[230px] flex-col justify-end overflow-hidden rounded-[calc(var(--radius-card)*0.85)] border-2 border-(--hero-border) transition-[border-color,box-shadow] duration-200 hover:border-(--hero-edge) hover:shadow-[inset_0_0_0_2px_var(--hero-edge)] motion-reduce:transition-none sm:min-h-[280px]";
 
-function HeroCard({ card }: { card: ShowcaseCard }) {
-  const tier = TIER_COLORS[card.tier];
-  const { look } = card;
+function heroVars(card: ShowcaseCard): CSSProperties {
+  return { "--hero-border": card.look.border, "--hero-edge": TIER_CARDS[card.tier].edge } as CSSProperties;
+}
+
+/** One featured card; exported for the hero tool's live preview (/dev/heroes). */
+export function HeroCard({ card }: { card: ShowcaseCard }) {
+  return card.hero ? <PosterHero card={card} hero={card.hero} /> : <SolidHero card={card} />;
+}
+
+/**
+ * A platinum achievement whose game has a hero image ("Poster", Jan 2026-12-08):
+ * the image fills the card; the words sit on a solid dark box, never a gradient.
+ */
+function PosterHero({ card, hero }: { card: ShowcaseCard; hero: Hero }) {
   return (
     <article
       aria-label={`${TIER_WORD[card.tier]}: ${card.name}, ${card.gameTitle}`}
-      className={cn(HERO, "text-white")}
-      style={{
-        borderColor: look.border,
-        background: `radial-gradient(120% 90% at 88% 8%, color-mix(in srgb, ${tier} 32%, transparent), transparent 55%), linear-gradient(160deg, ${look.mid}, ${look.deep} 78%)`,
-      }}
+      className={cn(HERO, "p-3 text-white sm:p-5")}
+      style={{ ...heroVars(card), background: card.look.deep }}
     >
-      <AchievementBadge name={card.badge} className="absolute top-5 right-5 size-16 sm:top-6 sm:right-7 sm:size-24" style={{ color: tier }} />
-      <span
-        className="mb-3 self-start rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tracking-[0.1em] uppercase"
-        style={{ background: tier, color: TIER_INK }}
-      >
+      <div aria-hidden="true" className="absolute inset-0 -z-10 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+        <Image src={hero.src} alt="" fill sizes="(min-width: 1180px) 1100px, 100vw" style={heroImageStyle(hero.crop)} />
+      </div>
+      <div className="flex max-w-[480px] items-center gap-3.5 rounded-[14px] bg-[#0E0C0C]/90 p-3.5 pr-5 sm:p-4 sm:pr-6">
+        <TrophyImage tier={card.tier} className="size-14 sm:size-16" />
+        <HeroWords card={card} />
+      </div>
+    </article>
+  );
+}
+
+/** Any other featured achievement (or a platinum before its image is added): the game's colour, solid. */
+function SolidHero({ card }: { card: ShowcaseCard }) {
+  return (
+    <article
+      aria-label={`${TIER_WORD[card.tier]}: ${card.name}, ${card.gameTitle}`}
+      className={cn(HERO, "p-5 text-white sm:p-7")}
+      style={{ ...heroVars(card), background: card.look.mid }}
+    >
+      <TrophyImage
+        tier={card.tier}
+        sizes="112px"
+        className="absolute top-4 right-4 size-20 transition-transform duration-300 group-hover:-translate-y-1 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:transform-none sm:top-5 sm:right-6 sm:size-28"
+      />
+      <div className="pr-20 sm:pr-32">
+        <HeroWords card={card} />
+      </div>
+    </article>
+  );
+}
+
+function HeroWords({ card }: { card: ShowcaseCard }) {
+  const { look } = card;
+  return (
+    <div className="flex min-w-0 flex-col items-start">
+      <span className="mb-2 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tracking-[0.1em] uppercase" style={{ background: TIER_COLORS[card.tier], color: TIER_INK }}>
         {TIER_WORD[card.tier]}
       </span>
       <h3
-        className={cn(
-          "m-0 max-w-[22ch] pr-16 sm:pr-28",
-          look.pixel ? "text-sm leading-[1.6] sm:text-base" : "text-[26px] leading-[1.12] font-bold tracking-[0.01em] sm:text-[34px]",
-        )}
+        className={cn("m-0 max-w-[22ch]", look.pixel ? "text-sm leading-[1.6] sm:text-base" : "text-[24px] leading-[1.12] font-bold tracking-[0.01em] sm:text-[30px]")}
         style={{ fontFamily: look.font, textTransform: look.uppercase ? "uppercase" : undefined }}
       >
         {card.name}
       </h3>
-      <p className="mt-2 mb-0 text-sm text-white/80 sm:text-[15px]">
+      <p className="mt-1.5 mb-0 text-sm text-white/80 sm:text-[15px]">
         {card.gameTitle}
         {card.why && <> · {card.why}</>}
       </p>
-    </article>
+    </div>
   );
 }
 
@@ -185,7 +229,7 @@ function SpoilerHero({ card, onReveal }: { card: ShowcaseCard; onReveal: () => v
       type="button"
       onClick={onReveal}
       aria-label={`Spoiler, ${TIER_WORD[card.tier]}, ${card.gameTitle}. Reveal`}
-      className={cn(HERO, "w-full cursor-pointer border-(--border) bg-(--surface-2) text-left text-(--muted) outline-offset-2 hover:border-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)")}
+      className="relative isolate flex min-h-[230px] w-full cursor-pointer flex-col justify-end overflow-hidden rounded-[calc(var(--radius-card)*0.85)] border-2 border-(--border) bg-(--surface-2) p-5 text-left text-(--muted) outline-offset-2 hover:border-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent) sm:min-h-[280px] sm:p-7"
     >
       <AchievementBadge name="spoiler" className="absolute top-5 right-5 size-16 sm:top-6 sm:right-7 sm:size-20" />
       <span className="m-0 font-(family-name:--font-display) text-[calc(24px*var(--display-size,1))] [font-weight:var(--display-weight,700)] [text-transform:var(--display-case,none)] text-(--text) sm:text-[calc(30px*var(--display-size,1))]">Spoiler</span>
@@ -198,26 +242,40 @@ function SpoilerHero({ card, onReveal }: { card: ShowcaseCard; onReveal: () => v
 
 // --- Shelf ---------------------------------------------------------------------
 
-// Super Mario World: brown frames on the save file's cream (docs/design/profile.html, `.trophy`).
-const TROPHY =
-  "flex min-h-[122px] w-full flex-col gap-1.5 rounded-[min(12px,var(--radius-card))] border bg-(--surface-2) p-3.5 in-data-[preset=smw]:border-3 in-data-[preset=smw]:border-(--border)! in-data-[preset=smw]:bg-(--surface)";
+/**
+ * "Tier plates" (Jan, 2026-12-08; docs/design/showcase-options.html, shelf 1):
+ * each tier has one look on every profile (TIER_CARDS). Hover: the border
+ * firms up to the tier's edge colour and the card lifts.
+ */
+// Phones: the trophy sits above the words (two cards across leave no room beside them).
+const TROPHY = "flex min-h-[96px] w-full flex-col items-start gap-2 rounded-[14px] border-[1.5px] p-3 sm:flex-row sm:items-center sm:gap-3 sm:px-3.5";
 
 function Trophy({ card }: { card: ShowcaseCard }) {
-  const tier = TIER_COLORS[card.tier];
+  const plate = TIER_CARDS[card.tier];
   return (
     <article
       aria-label={`${TIER_WORD[card.tier]}: ${card.name}, ${card.gameTitle}`}
-      className={TROPHY}
-      style={{ "--tier": tier, "--tier-ink": TIER_INK, borderColor: `color-mix(in srgb, ${tier} 55%, var(--border))` } as CSSProperties}
+      className={cn(
+        TROPHY,
+        "group border-(--plate-soft) bg-(--plate-bg) transition-[border-color,box-shadow,translate] duration-150 hover:border-(--plate-edge) hover:shadow-[inset_0_0_0_1.5px_var(--plate-edge),0_8px_18px_-10px_var(--plate-edge)] motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none",
+      )}
+      style={{ "--plate-bg": plate.bg, "--plate-edge": plate.edge, "--plate-soft": `color-mix(in srgb, ${plate.edge} 45%, transparent)` } as CSSProperties}
     >
-      {/* On a light preset the tier colours are too faint as lines: a tier disc with a dark glyph instead (SMW mockup). */}
-      <span className="self-start text-(--tier) in-data-[tone=light]:rounded-full in-data-[tone=light]:bg-(--tier) in-data-[tone=light]:p-1.5 in-data-[tone=light]:text-(--tier-ink)">
-        <AchievementBadge name={card.badge} className="block size-[26px] in-data-[tone=light]:size-5" />
-      </span>
-      <h3 className="m-0 text-sm leading-[1.3] font-bold">{card.name}</h3>
-      <p className="mt-auto mb-0 text-xs text-(--muted)">
-        <span className="font-bold text-(--tier) in-data-[tone=light]:text-(--text)">{TIER_WORD[card.tier]}</span> · {card.gameTitle}
-      </p>
+      <TrophyImage
+        tier={card.tier}
+        className="size-12 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none motion-reduce:group-hover:transform-none sm:size-14"
+      />
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <h3 className="m-0 text-sm leading-[1.3] font-bold" style={{ color: TIER_CARD_TEXT }}>
+          {card.name}
+        </h3>
+        <p className="m-0 text-xs" style={{ color: TIER_CARD_MUTED }}>
+          <span className="font-bold" style={{ color: plate.word }}>
+            {TIER_WORD[card.tier]}
+          </span>{" "}
+          · {card.gameTitle}
+        </p>
+      </div>
     </article>
   );
 }
@@ -228,12 +286,14 @@ function SpoilerTrophy({ card, onReveal }: { card: ShowcaseCard; onReveal: () =>
       type="button"
       onClick={onReveal}
       aria-label={`Spoiler, ${TIER_WORD[card.tier]}, ${card.gameTitle}. Reveal`}
-      className={cn(TROPHY, "cursor-pointer border-(--border) text-left text-(--muted) outline-offset-2 hover:border-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)")}
+      className={cn(TROPHY, "cursor-pointer border-dashed border-(--border) bg-(--surface-2) text-left text-(--muted) outline-offset-2 hover:border-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)")}
     >
-      <AchievementBadge name="spoiler" className="size-[26px]" />
-      <span className="text-sm leading-[1.3] font-bold text-(--text)">Spoiler</span>
-      <span className="mt-auto text-xs">
-        {TIER_WORD[card.tier]} · {card.gameTitle} · tap to reveal
+      <AchievementBadge name="spoiler" className="size-10 shrink-0 sm:size-12" />
+      <span className="flex min-w-0 flex-col gap-1.5">
+        <span className="text-sm leading-[1.3] font-bold text-(--text)">Spoiler</span>
+        <span className="text-xs">
+          {TIER_WORD[card.tier]} · {card.gameTitle} · tap to reveal
+        </span>
       </span>
     </button>
   );

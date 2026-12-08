@@ -20,7 +20,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 
 import { saveShowcase } from "@/app/(account)/settings/profile/actions";
-import { AchievementBadge } from "@/components/profile/AchievementBadge";
+import { TrophyImage } from "@/components/profile/TrophyImage";
 import { Panel } from "@/components/profile/Panel";
 import { Button } from "@/components/ui/button";
 import type { AchievementTier } from "@/lib/games/schema";
@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
  * Until the player saves a choice, the profile shows their best automatically.
  */
 
-export type EditorItem = { id: string; name: string; tier: AchievementTier; badge: Parameters<typeof AchievementBadge>[0]["name"]; gameTitle: string };
+export type EditorItem = { id: string; name: string; tier: AchievementTier; gameTitle: string };
 
 type Zone = "featured" | "shelf" | "pool";
 type Zones = Record<Zone, string[]>;
@@ -350,7 +350,7 @@ function ItemCard({ item, handle, lifted, children }: { item: EditorItem; handle
           <GripIcon />
         </span>
       )}
-      <AchievementBadge name={item.badge} className="size-5" style={{ color: tier }} />
+      <TrophyImage tier={item.tier} sizes="28px" className="size-7" />
       <div className="flex min-w-0 flex-1 flex-col">
         <span data-slot="item-name" className="line-clamp-2 text-sm leading-tight font-bold break-words">
           {item.name}

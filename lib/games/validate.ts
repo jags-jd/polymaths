@@ -2,8 +2,9 @@ import type { z } from "zod";
 
 import { countMatchTotal, findDoneTarget, otherAchievements, reachedEntries, type DoneTarget } from "@/lib/games/achievements";
 import { coverCropSchema } from "@/lib/games/cover";
+import { heroCropsSchema } from "@/lib/games/hero";
 import { autoGoalValue } from "@/lib/games/progress";
-import { artManifestSchema, collectIds, gameSchema, type Entry, type Game } from "@/lib/games/schema";
+import { ACHIEVEMENT_TIERS, artManifestSchema, collectIds, gameSchema, type ArtManifest, type Entry, type Game } from "@/lib/games/schema";
 
 /**
  * Checks behind `pnpm data:validate` — see docs/data-model.md ("Where it lives").
@@ -87,6 +88,35 @@ export function validateRegistry(registry: RegistryInput, fileExists: (publicPat
     }
   });
 
+  return problems;
+}
+
+/**
+ * `data/heroes.json` (the hero tool's output): each line frames a registered
+ * game's platinum hero image, so the game needs a `hero` entry in its art.ts.
+ */
+export function heroCropProblems(heroes: unknown, registry: readonly { game: { slug: string }; art: ArtManifest }[]): string[] {
+  const parsed = heroCropsSchema.safeParse(heroes);
+  if (!parsed.success) return formatIssues("data/heroes.json", parsed.error);
+  const problems: string[] = [];
+  for (const slug of Object.keys(parsed.data)) {
+    const entry = registry.find((e) => e.game.slug === slug);
+    if (!entry) problems.push(`data/heroes.json: "${slug}" isn't a registered game`);
+    else if (!entry.art.hero) problems.push(`data/heroes.json: ${slug} is framed, but its art.ts has no "hero" entry`);
+  }
+  return problems;
+}
+
+/** `data/trophies/art.ts`: one image per tier, each in public/trophies/. */
+export function trophyArtProblems(art: unknown, fileExists: (publicPath: string) => boolean): string[] {
+  const parsed = artManifestSchema.safeParse(art);
+  if (!parsed.success) return formatIssues("trophy art", parsed.error);
+  const problems: string[] = [];
+  for (const tier of ACHIEVEMENT_TIERS) {
+    const item = parsed.data[tier];
+    if (!item) problems.push(`trophy art: no "${tier}" trophy`);
+    else if (!fileExists(`trophies/${item.file}`)) problems.push(`trophy art: "${tier}" points to public/trophies/${item.file}, which doesn't exist`);
+  }
   return problems;
 }
 
