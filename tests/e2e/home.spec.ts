@@ -31,7 +31,7 @@ test("a player's latest game is in the Spotlight; the rest stay on the shelf", a
   // Nothing ticked yet: no Spotlight, every game on the shelf.
   await page.goto("/");
   await expect(page.getByText("Nothing ticked yet, Home Tester. Pick a game below to start.")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Games" }).getByRole("link")).toHaveCount(5);
+  await expect(page.getByRole("region", { name: "Games" }).getByRole("link")).toHaveCount(6);
   await page.getByRole("region", { name: "Games" }).getByRole("link", { name: /Super Mario World/ }).click();
 
   const exit = page.getByRole("button", { name: "Yoshi's Island 1: Normal exit" });
@@ -47,7 +47,7 @@ test("a player's latest game is in the Spotlight; the rest stay on the shelf", a
   await expect(spotlight).toContainText(/Yoshi's Island: \d+% done/);
   // It leaves the shelf; the other games stay there.
   const shelf = page.getByRole("region", { name: "Games" });
-  await expect(shelf.getByRole("link")).toHaveCount(4);
+  await expect(shelf.getByRole("link")).toHaveCount(5);
   await expect(shelf.getByRole("link", { name: /Super Mario World/ })).toHaveCount(0);
   await expect(shelf.getByRole("link", { name: /Yoshi's Crafted World/ })).toContainText("Not started");
   await noHorizontalScroll(page);

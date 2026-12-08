@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { OnboardingForm } from "@/components/auth/OnboardingForm";
+import { OnboardingSkeleton } from "@/components/loading/PageSkeletons";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
 import { DISPLAY_NAME_MAX } from "@/lib/safety/profile-fields";
 
@@ -17,7 +18,7 @@ export default function OnboardingPage() {
           Pick the names other players will see. Your IGN is your profile address.
         </p>
       </div>
-      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<OnboardingSkeleton />}>
         <OnboardingFormForUser />
       </Suspense>
     </main>

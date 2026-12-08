@@ -139,6 +139,15 @@ Every game without a skin renders `<ChecklistPage>`: `SummaryCard` (progress rin
 - **Search:** `SearchBox` filters entry names and trackable labels (`searchGame`), never hidden spoilers; picking a result scrolls to the entry and highlights it.
 - Icons: `TrackableIcon.tsx` maps icon keys to our own art (Yoshi's flower, red coin, heart) or lucide line icons for chips; unknown keys fall back to a tick.
 
+## Loading skeletons
+
+While a page loads (anything behind `<Suspense>`: your progress, a profile, settings) it shows grey blocks in the shape of what's coming, never a spinner or blank space (Jan, 2026-12-08, "style A"). `components/loading/Skeleton.tsx` has the pieces (`Bone`, `BoneLines`, and `Loading`, the `role="status"` region that says "Loading …" once to screen readers); `components/loading/PageSkeletons.tsx` has one skeleton per page: home, game checklist (the shared layout, or the save file for SMW), profile, settings, onboarding.
+
+- A bone is the current text colour at 10% (`bg-current/10`), so it reads on every theme with no new tokens. Skeletons sit inside the page's own wrapper and take its theme: a game page's skeleton is in the game's colours and shows its title (known before anything loads).
+- The pulse runs only with `motion-safe`.
+- A new page with a `<Suspense>` gets a skeleton in its shape. When you change a page's layout a lot, update its skeleton so nothing jumps when the content arrives.
+- Test: `tests/e2e/loading.spec.ts` (JavaScript off, so the page stays in its loading state).
+
 ## Custom skins
 
 A skin replaces the section and entry renderers for one game. Allowed only when it's clearly worth it, and it must still use the shared progress engine and trackable components.

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { ShelfGrid, ShelfTile } from "@/components/home/Shelf";
 import { Spotlight } from "@/components/home/Spotlight";
+import { HomeSkeleton } from "@/components/loading/PageSkeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
 import { getCover, hasPage, listGames } from "@/lib/games/load";
@@ -21,7 +22,7 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-[1040px] flex-1 flex-col gap-10 px-4 py-10 sm:py-12">
       {/* Who's viewing is read at request time, so it streams in (Cache Components). */}
-      <Suspense fallback={<div className="h-64" aria-busy="true" />}>
+      <Suspense fallback={<HomeSkeleton />}>
         <HomeForViewer />
       </Suspense>
     </main>

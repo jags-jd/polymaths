@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { SettingsSkeleton } from "@/components/loading/PageSkeletons";
 import { profileParts } from "@/components/profile/ProfileBody";
 import { ProfileLookEditor } from "@/components/settings/ProfileLookEditor";
 import { ProfileSettingsForm } from "@/components/settings/ProfileSettingsForm";
@@ -34,7 +35,7 @@ export default function ProfileSettingsPage() {
     <>
       <ProfileThemeStyle theme={{ preset: "default" }} />
       <div className="flex-1 bg-(--bg) font-(family-name:--font-body) text-(--text)">
-        <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
+        <Suspense fallback={<SettingsSkeleton />}>
           <Settings />
         </Suspense>
       </div>
