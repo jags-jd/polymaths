@@ -53,6 +53,21 @@ describe("checkImport", () => {
     expect(result).toMatchObject({ ok: false, problems: ["sections.0.entries.0.trackables.1.count: Pips count must be 2–30"] });
   });
 
+  it("says plainly when a field is an empty string", () => {
+    const game = importable();
+    (game.sections[0].entries[0] as { note?: string }).note = "";
+    const result = checkImport(JSON.stringify({ ...game, research }), null, ctx());
+    expect(result).toMatchObject({ ok: false, problems: ['sections.0.entries.0.note: is empty. Leave an optional field out instead of writing ""'] });
+  });
+
+  it("warns when entries use a trackable kind as their kind", () => {
+    const game = importable();
+    game.sections[0].entries[0].kind = "check";
+    const result = checkImport(JSON.stringify({ ...game, research }), null, ctx());
+    if (!result.ok) throw new Error("expected ok");
+    expect(result.plan.warnings.some((w) => w.startsWith("1 entry uses a trackable kind"))).toBe(true);
+  });
+
   it("needs research with sources", () => {
     const result = checkImport(JSON.stringify(importable()), null, ctx());
     expect(result.ok).toBe(false);

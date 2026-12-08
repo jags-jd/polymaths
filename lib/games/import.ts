@@ -5,6 +5,7 @@ import { units } from "@/lib/games/progress";
 import {
   ACHIEVEMENT_TIERS,
   gameSchema,
+  TRACKABLE_KINDS,
   type Achievement,
   type AchievementTier,
   type ArtManifest,
@@ -168,6 +169,14 @@ function gameWarnings(game: Game, knownIcons: ReadonlySet<string>): string[] {
   for (const [icon, n] of unknown) {
     warnings.push(`Icon "${icon}" (${n} trackable${n === 1 ? "" : "s"}) isn't one the site draws: it shows a plain tick`);
   }
+  // An entry's kind says what it is (boss, fossil, mission): stats and achievements count by it.
+  const kindAsTrackable = allEntries(game).filter((e) => (TRACKABLE_KINDS as readonly string[]).includes(e.kind));
+  if (kindAsTrackable.length > 0) {
+    warnings.push(
+      `${kindAsTrackable.length} entr${kindAsTrackable.length === 1 ? "y uses" : "ies use"} a trackable kind ("check", "pips" or "meter") as its kind. ` +
+        "An entry's kind should say what it is (boss, fossil, mission), or stats and achievements can't tell entries apart",
+    );
+  }
   const anySpoiler = game.sections.some((s) => s.spoiler || allSectionEntries(s).some((e) => e.spoiler || e.trackables.some((t) => t.spoiler)));
   if (!anySpoiler) warnings.push("Nothing is marked as a spoiler. Late bosses, endings and post-game areas usually are");
   if (game.stats.length === 0) warnings.push("No stats: the page has no summary tiles");
@@ -221,7 +230,9 @@ function allEntries(game: Game): Entry[] {
 function issues(error: z.ZodError, prefix?: string): string[] {
   return error.issues.map((issue) => {
     const path = [prefix, ...issue.path.map(String)].filter(Boolean).join(".");
-    return `${path || "(top level)"}: ${issue.message}`;
+    // An empty string where text is needed: usually an optional field written as "" (say so plainly).
+    const empty = issue.code === "too_small" && issue.origin === "string" && Number(issue.minimum) === 1;
+    return `${path || "(top level)"}: ${empty ? 'is empty. Leave an optional field out instead of writing ""' : issue.message}`;
   });
 }
 

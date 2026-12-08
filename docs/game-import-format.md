@@ -57,6 +57,12 @@ Polymaths is a completionist's checklist site for video games. Players tick off 
 
 ---
 
+## Optional fields
+
+**Leave out any optional field you have nothing for.** Never write an empty string (`"note": ""`), an empty list where one isn't asked for, or `"spoiler": false`: the import refuses empty text.
+
+---
+
 ## IDs (read carefully)
 
 Every section, group, entry, trackable, goal and achievement has an `id`.
@@ -117,7 +123,7 @@ An entry is one thing in the game: a level, a boss, a quest, a costume.
 }
 ```
 
-Use the same `kind` word for every entry of the same type: stats and achievements count by it.
+Use the same `kind` word for every entry of the same type: stats and achievements count by it. **`kind` says what the entry is** (`boss`, `fossil`, `mission`, `course`), never `check`, `pips` or `meter`: those are trackable kinds. Give different things different kinds, so each stat counts one kind of thing.
 
 Don't add `image` or `icon` fields to entries: pictures are added by hand later, and tiles show a placeholder until then.
 
@@ -172,6 +178,8 @@ Whole-game goals, shown at the end. They're entries like any other. A goal can *
   }]
 }
 ```
+
+**If a goal means "all of something" that the checklist already tracks** (every boss, every gem mission), give it `auto` so it ticks itself; don't make the player tick it by hand.
 
 `auto.match` uses the filters below. Optional `auto.section` (a section ID) looks only inside that section. Optional `auto.count: "units"` counts each pip separately (e.g. every coin). Only goals may use `auto`.
 
