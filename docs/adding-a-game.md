@@ -2,6 +2,15 @@
 
 > Follow every step. A wrong checklist is worse than a short one.
 
+## Fast path: the import tool
+
+Steps 2–4 can come from another AI as one JSON file:
+
+1. Agree the scope (step 1), then give the AI `docs/game-import-format.md`, the game and the scope.
+2. Under `pnpm dev`, open `/dev/import` and drop the JSON (and the box art, if you have it). Problems are listed with their path; "Copy for the AI" turns them into a message to send back.
+3. When it passes, check the summary (counts per section, spoilers, research) and press Create. It writes `data/games/<slug>/` (`index.ts`, `achievements.ts`, `art.ts`, `cover.json`), `public/games/<slug>/cover.*`, `docs/games/<slug>.md`, and adds the game to the registry. It never replaces a game that already exists.
+4. Carry on from step 5: open the page, frame the cover at `/dev/covers`, then review the data like any other PR.
+
 ## 1. Agree the scope with Jan
 
 - Which edition / DLC? (e.g. "Intergrade includes INTERmission")

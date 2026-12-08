@@ -104,6 +104,13 @@ const CHIP_ICONS: Record<string, LucideIcon> = {
   extra: Star,
 };
 
+/**
+ * Every icon key with its own icon. The game import tool (/dev/import) warns
+ * about keys outside this list, and docs/game-import-format.md lists them all
+ * (a unit test keeps the two in step).
+ */
+export const TRACKABLE_ICON_KEYS: readonly string[] = [...Object.keys(CHIP_ICONS), ...Object.keys(ART)];
+
 export function hasArt(icon: string): icon is keyof typeof ART {
   return icon in ART;
 }
