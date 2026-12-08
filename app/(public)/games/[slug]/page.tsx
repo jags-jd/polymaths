@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ChecklistProvider } from "@/components/checklist/ChecklistProvider";
 import { ChecklistPage } from "@/components/checklist/layout/ChecklistPage";
 import { SaveFile } from "@/components/checklist/skins/smw-save-file/SaveFile";
+import { GameSkeleton } from "@/components/loading/PageSkeletons";
 import { ThemeStyle } from "@/components/themes/ThemeStyle";
 import { getSessionUser } from "@/lib/auth/session";
 import { getGame, hasPage, listGames } from "@/lib/games/load";
@@ -37,7 +38,7 @@ export default async function GamePage({ params }: PageProps<"/games/[slug]">) {
   return (
     <>
       <ThemeStyle game={game} />
-      <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
+      <Suspense fallback={<GameSkeleton game={game} />}>
         <PlayerChecklist game={game} />
       </Suspense>
     </>

@@ -25,7 +25,7 @@ export function SiteHeader() {
           <Logo priority />
         </Link>
         {/* The session is read at request time, so it streams in (Cache Components). */}
-        <Suspense fallback={<div className="ml-auto size-8" aria-hidden="true" />}>
+        <Suspense fallback={<div className="ml-auto size-8 rounded-full bg-current/10 motion-safe:animate-pulse" aria-hidden="true" />}>
           <HeaderRest />
         </Suspense>
       </div>

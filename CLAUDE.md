@@ -316,6 +316,8 @@ _Update this section after every meaningful session._
 
 **In flight (`fix/white-header`, 2026-12-07):** the white-header commit (cherry-picked: #41 was merged before it was pushed) and the **tick feel** (Jan chose option D + sound + vibrate from `docs/design/tick-options.html`): `components/checklist/tick-fx.ts` (bounce, burst in the game's colours, rising blips, buzz; a finished set or a full meter waves, flashes its `data-fx-host` and shows "All N!"), `useTickFx` in `TickFeedback.tsx`, wired into `CheckChip`, `PipRow`, `MeterRow`, `RowItem`, gallery `Tile` and SMW `LevelRow`; `pm-tick-pop` removed. Only in `edit` mode, motion-safe. E2E `tests/e2e/tick-feel.spec.ts`. Sound is always on for now (a mute switch is a possible follow-up). Not mine and left uncommitted: the game import tool (`app/dev/import`, `lib/games/import.ts`, `next.config.ts`, `TrackableIcon.tsx` keys).
 
+**Loading skeletons (2026-12-08, `feature/loading-skeletons`):** every `<Suspense>` fallback is now a skeleton in the page's shape and theme ("style A", Jan): `components/loading/` (see `docs/themes.md`, "Loading skeletons"). `/u/[ign]/games/[slug]` reads the URL first (`PlayerGameShell`), so its game theme and skeleton show before the database answers. E2E `tests/e2e/loading.spec.ts`. `home.spec.ts` counts updated for Donkey Kong Bananza (6 games; it failed on `main` since #44).
+
 **Earlier (`fix/theme-leak-and-home`, Jan's fix pass before 0.6, 2026-12-07):**
 
 - **Theme leak fixed:** a page's theme `<style>` kept styling `:root` after you navigated away (the hidden page stays mounted). `components/themes/PageStyle.tsx` switches it off when the page is hidden; E2E `tests/e2e/theme-navigation.spec.ts`.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { ProfileSkeleton } from "@/components/loading/PageSkeletons";
 import { ProfileBody } from "@/components/profile/ProfileBody";
 import { ProfileThemeStyle, ThemeStyle } from "@/components/themes/ThemeStyle";
 import { getSessionUser } from "@/lib/auth/session";
@@ -41,7 +42,7 @@ export default function ProfilePage({ params }: PageProps<"/u/[ign]">) {
       {/* The default look while the profile loads (and for unknown IGNs); the player's preset follows. */}
       <ThemeStyle game={{ theme: "default" }} />
       <div className="flex-1 bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) bg-(position:--pattern-position) font-(family-name:--font-body) text-(--text)">
-        <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
+        <Suspense fallback={<ProfileSkeleton />}>
           <Profile params={params} />
         </Suspense>
       </div>

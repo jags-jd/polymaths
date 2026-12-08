@@ -5,10 +5,12 @@ import { Suspense } from "react";
 import { ChecklistProvider } from "@/components/checklist/ChecklistProvider";
 import { ChecklistPage } from "@/components/checklist/layout/ChecklistPage";
 import { SaveFile } from "@/components/checklist/skins/smw-save-file/SaveFile";
+import { ChecklistSkeleton, GameSkeleton } from "@/components/loading/PageSkeletons";
 import { ViewingBar } from "@/components/profile/ViewingBar";
 import { ThemeStyle } from "@/components/themes/ThemeStyle";
 import { getSessionUser } from "@/lib/auth/session";
 import { getGame, hasPage } from "@/lib/games/load";
+import type { Game } from "@/lib/games/schema";
 import { getProfileByIgn } from "@/lib/profiles/queries";
 import { getProgressRows } from "@/lib/progress/queries";
 
@@ -35,16 +37,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function PlayerGamePage({ params }: Props) {
   return (
-    <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
-      <PlayerGame params={params} />
+    // Until the URL is read (request time), a checklist skeleton in the default look.
+    <Suspense
+      fallback={
+        <>
+          <ThemeStyle game={{ theme: "default" }} />
+          <ChecklistSkeleton />
+        </>
+      }
+    >
+      <PlayerGameShell params={params} />
     </Suspense>
   );
 }
 
-async function PlayerGame({ params }: Pick<Props, "params">) {
+/** The game's look and skeleton as soon as the URL is known; the player's ticks follow. */
+async function PlayerGameShell({ params }: Pick<Props, "params">) {
   const { ign, slug } = await params;
   const game = getGame(slug);
   if (!game || !hasPage(game)) notFound();
+  return (
+    <>
+      <ThemeStyle game={game} />
+      <Suspense fallback={<GameSkeleton game={game} />}>
+        <PlayerGame ign={ign} game={game} />
+      </Suspense>
+    </>
+  );
+}
+
+async function PlayerGame({ ign, game }: { ign: string; game: Game }) {
   const profile = await getProfileByIgn(ign);
   if (!profile) notFound();
 
@@ -60,7 +82,6 @@ async function PlayerGame({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <ThemeStyle game={game} />
       {/* Read-only: every tick control has aria-pressed, so pointers can't press them (and hover
           doesn't invite it). A keyboard press gets a message from ChecklistProvider. Spoiler reveals,
           search and the page switches stay usable. */}

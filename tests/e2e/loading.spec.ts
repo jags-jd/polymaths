@@ -1,0 +1,30 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * Loading skeletons (components/loading). With JavaScript off the streamed
+ * content never swaps in, so the page stays in its loading state: we see
+ * exactly what a player sees while their progress loads.
+ */
+test.use({ javaScriptEnabled: false });
+
+test("a game page loads as a skeleton in the game's look, with its title", async ({ page }) => {
+  await page.goto("/games/stellar-blade");
+  const loading = page.getByRole("status").filter({ hasText: "Loading the Stellar Blade checklist" });
+  await expect(loading).toHaveAttribute("aria-busy", "true");
+  await expect(loading.getByText("Stellar Blade", { exact: true })).toBeVisible();
+  // The game's own background, not the site's white.
+  const bg = await loading.evaluate((el) => getComputedStyle(el.parentElement!).backgroundColor);
+  expect(bg).not.toBe("rgb(255, 255, 255)");
+});
+
+test("Super Mario World loads as its save file", async ({ page }) => {
+  await page.goto("/games/super-mario-world");
+  await expect(page.getByRole("status").filter({ hasText: "Loading the Super Mario World checklist" })).toBeVisible();
+});
+
+test("home and profiles load as skeletons, not blank space", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("status").filter({ hasText: "Loading your games" })).toBeVisible();
+  await page.goto("/u/kiko_plays");
+  await expect(page.getByRole("status").filter({ hasText: "Loading profile" })).toBeVisible();
+});
