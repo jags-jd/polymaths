@@ -14,7 +14,7 @@ Steps 2–4 can come from another AI as one JSON file:
 ## 1. Agree the scope with Jan
 
 - Which edition / DLC? (e.g. "Intergrade includes INTERmission")
-- Which theme? Publisher match from `themes.md`, else `default`. Any per-game accent?
+- Theme: **`default`** (clean white), no accent, unless Jan asks for the game to have its own look (Jan, 2026-12-08).
 - Does it need a custom skin? (Default answer: no.)
 - What's the `slug` and `idPrefix`? (`super-mario-world`, `smw-`)
 

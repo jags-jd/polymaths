@@ -181,6 +181,9 @@ function gameWarnings(game: Game, knownIcons: ReadonlySet<string>): string[] {
   if (!anySpoiler) warnings.push("Nothing is marked as a spoiler. Late bosses, endings and post-game areas usually are");
   if (game.stats.length === 0) warnings.push("No stats: the page has no summary tiles");
   if (!game.achievements?.length) warnings.push("No achievements: the game adds nothing to profile showcases");
+  // New games use the clean white default unless Jan asks for their own look (2026-12-08).
+  if (game.theme !== "default") warnings.push(`Theme "${game.theme}": new games use "default" (clean white) unless Jan asked for this game's own look`);
+  if (game.accent) warnings.push(`Accent ${game.accent}: new games use the default ink accent unless Jan asked for this game's own colour`);
   return warnings;
 }
 

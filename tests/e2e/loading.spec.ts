@@ -8,13 +8,13 @@ import { expect, test } from "@playwright/test";
 test.use({ javaScriptEnabled: false });
 
 test("a game page loads as a skeleton in the game's look, with its title", async ({ page }) => {
-  await page.goto("/games/stellar-blade");
-  const loading = page.getByRole("status").filter({ hasText: "Loading the Stellar Blade checklist" });
+  await page.goto("/games/elden-ring");
+  const loading = page.getByRole("status").filter({ hasText: "Loading the Elden Ring checklist" });
   await expect(loading).toHaveAttribute("aria-busy", "true");
-  await expect(loading.getByText("Stellar Blade", { exact: true })).toBeVisible();
-  // The game's own background, not the site's white.
+  await expect(loading.getByText("Elden Ring", { exact: true })).toBeVisible();
+  // The game's own background (Elden Ring's black), not the default white.
   const bg = await loading.evaluate((el) => getComputedStyle(el.parentElement!).backgroundColor);
-  expect(bg).not.toBe("rgb(255, 255, 255)");
+  expect(bg).toBe("rgb(11, 10, 8)");
 });
 
 test("Super Mario World loads as its save file", async ({ page }) => {

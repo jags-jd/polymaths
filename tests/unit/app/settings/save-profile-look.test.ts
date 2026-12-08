@@ -58,7 +58,7 @@ describe("saveProfileLook", () => {
   });
 
   it("refuses a malformed accent and anything that isn't a look", async () => {
-    for (const choice of [{ preset: "default", accentColor: "red" }, { preset: "default", accentColor: "#FF8A80", css: "x" }, { preset: "vaporwave" }, "smw"]) {
+    for (const choice of [{ preset: "default", accentColor: "red" }, { preset: "default", accentColor: "#1F5C2E", css: "x" }, { preset: "vaporwave" }, "smw"]) {
       const result = await saveProfileLook(choice);
       expect(result.ok, JSON.stringify(choice)).toBe(false);
     }
@@ -67,14 +67,14 @@ describe("saveProfileLook", () => {
 
   it("saves an accent that passes, in capitals, for the player's own row", async () => {
     stored = { preset: "default", topEight: ["kiko_plays"] };
-    expect(await saveProfileLook({ preset: "default", accentColor: "#ff8a80" })).toEqual({ ok: true });
+    expect(await saveProfileLook({ preset: "default", accentColor: "#1f5c2e" })).toEqual({ ok: true });
     expect(updates()).toEqual([
-      { op: "update", table: "profiles", payload: { theme: { preset: "default", accentColor: "#FF8A80", topEight: ["kiko_plays"] } }, filters: [["id", "user-1"]] },
+      { op: "update", table: "profiles", payload: { theme: { preset: "default", accentColor: "#1F5C2E", topEight: ["kiko_plays"] } }, filters: [["id", "user-1"]] },
     ]);
   });
 
   it("clearing the accent removes it", async () => {
-    stored = { preset: "default", accentColor: "#FF8A80" };
+    stored = { preset: "default", accentColor: "#1F5C2E" };
     expect(await saveProfileLook({ preset: "yoshi", accentColor: null })).toEqual({ ok: true });
     expect(updates()[0]!.payload).toEqual({ theme: { preset: "yoshi" } });
   });

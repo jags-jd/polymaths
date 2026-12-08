@@ -16,7 +16,7 @@ const game = {
   idPrefix: "ff7r-",
   publisher: "Square Enix",
   platforms: ["PS5", "PC"],
-  theme: "square",
+  theme: "default",
   sections: [
     {
       id: "ff7r-ch1",

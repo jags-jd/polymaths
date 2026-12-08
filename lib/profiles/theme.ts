@@ -29,7 +29,7 @@ export const PROFILE_PRESET_NAMES: Record<ProfilePreset, string> = {
 };
 
 /** Presets on a light page; tier colours there need a disc behind them (see Showcase). */
-export const LIGHT_PRESETS: ReadonlySet<ProfilePreset> = new Set(["smw", "yoshi"]);
+export const LIGHT_PRESETS: ReadonlySet<ProfilePreset> = new Set(["default", "smw", "yoshi"]);
 
 export const DEFAULT_PRESET: ProfilePreset = "default";
 
