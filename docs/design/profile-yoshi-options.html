@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoshi profile look: three options — Polymaths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Fredoka:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<!--
+  Profile preset "yoshi" (/u/[ign] in the Yoshi's Crafted World look): three
+  directions to replace the current one (green band + 6px red stripe, which
+  Jan doesn't like). Static snapshot: the same fake player as profile.html
+  (kiko_plays), the real page's structure (ProfileHeader, Showcase with the
+  Poster hero + tier plates, GameBoxes with covers, About).
+
+  Each direction is drawn twice: a desktop frame (1200px) and a phone frame
+  (390px). Layout switches with container queries, so both frames show their
+  real layout on any screen. Hash: #dir=cardboard|book|egg (one direction)
+  and #view=desktop|phone (one frame size); e.g. #dir=egg&view=phone.
+
+  Screenshots: profile-yoshi-<direction>-desktop.png / -phone.png.
+  Tier plate colours are TIER_CARDS (the same on every profile); only their
+  shape and edge treatment change per direction.
+-->
+<style>
+/* ======================= Prototype chrome ======================= */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #ECEAE6; font-family: Inter, system-ui, sans-serif; color: #1D1D1B; }
+.doc-head { max-width: 1240px; margin: 0 auto; padding: 32px 20px 8px; }
+.doc-head h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.01em; }
+.doc-head p { margin: 0 0 6px; color: #4A4945; max-width: 80ch; line-height: 1.5; }
+.doc-head .rule { display: inline-block; margin: 8px 0 14px; padding: 4px 12px; border-radius: 999px; background: #1D1D1B; color: #fff; font-weight: 600; font-size: 13px; }
+.dir-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.dir-list a { display: block; height: 100%; padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid #DAD7D1; color: inherit; text-decoration: none; }
+.dir-list a:hover { border-color: #1D1D1B; }
+.dir-list b { display: block; font-size: 16px; margin-bottom: 4px; }
+.dir-list span { color: #4A4945; font-size: 14px; line-height: 1.45; }
+.view-switch { display: flex; gap: 6px; margin: 14px 0 0; flex-wrap: wrap; }
+.view-switch a { padding: 6px 12px; border-radius: 999px; border: 1px solid #C9C5BE; color: #1D1D1B; text-decoration: none; font-size: 13px; font-weight: 600; background: #fff; }
+.view-switch a.on { background: #1D1D1B; color: #fff; border-color: #1D1D1B; }
+
+.direction { max-width: 1660px; margin: 0 auto; padding: 36px 20px 12px; }
+.direction > h2 { margin: 0 0 4px; font-size: 22px; }
+.direction > p { margin: 0 0 16px; color: #4A4945; max-width: 90ch; line-height: 1.5; }
+.frames { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.frame { flex: none; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px #CFCBC4, 0 16px 40px -24px rgba(0, 0, 0, .4); background: #fff; }
+.frame.desktop { width: 1200px; }
+.frame.phone { width: 390px; border-radius: 34px; box-shadow: 0 0 0 10px #1D1D1B, 0 16px 40px -18px rgba(0, 0, 0, .5); margin: 10px; }
+.frame-label { font: 600 12px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6A6862; margin: 0 0 8px; }
+html[data-view="desktop"] .phone-wrap, html[data-view="phone"] .desktop-wrap { display: none; }
+
+/* ======================= Shared profile structure =======================
+   Mirrors the real components; tokens set per direction below. */
+.pf { container-type: inline-size; font-family: var(--font-body); color: var(--text); background: var(--page); font-size: 16px; line-height: 1.5; }
+.pf *, .pf *::before, .pf *::after { box-sizing: border-box; }
+
+/* Site header: always the same white bar (Jan, 2026-12-07). */
+.site-header { height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: #FFFFFF; border-bottom: 1px solid #E7E5E2; font-family: Inter, system-ui, sans-serif; color: #1D1D1B; }
+.site-header .logo { height: 28px; width: auto; display: block; }
+.site-header .search { margin-left: auto; display: flex; align-items: center; gap: 8px; height: 36px; width: 36px; justify-content: center; border: 1px solid #E7E5E2; border-radius: 999px; color: #5F5E5A; font-size: 14px; }
+.site-header .search span { display: none; }
+.site-header .me { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #1D1D1B; color: #fff; font-weight: 700; font-size: 13px; }
+@container (min-width: 640px) {
+  .site-header { padding: 0 max(24px, calc((100% - 1040px) / 2)); }
+  .site-header .search { width: 300px; justify-content: flex-start; padding: 0 14px; }
+  .site-header .search span { display: inline; }
+}
+
+.pmain { max-width: 1040px; margin: 0 auto; padding: 16px 12px 40px; display: flex; flex-direction: column; gap: 16px; }
+@container (min-width: 640px) { .pmain { padding: 28px 24px 56px; gap: 22px; } }
+
+.panel { position: relative; background: var(--surface); border-radius: var(--radius); }
+.panel > .clip { overflow: hidden; border-radius: inherit; }
+
+/* Hero */
+.band { position: relative; height: 92px; overflow: hidden; }
+@container (min-width: 640px) { .band { height: 124px; } }
+.hero-body { position: relative; padding: 0 16px 16px; }
+@container (min-width: 640px) { .hero-body { display: grid; grid-template-columns: auto 1fr auto; align-items: end; column-gap: 20px; padding: 0 20px 20px; } }
+.avatar { position: relative; z-index: 2; width: 84px; height: 84px; margin-top: -42px; display: grid; place-items: center; font: var(--display-weight) 32px/1 var(--font-display); }
+@container (min-width: 640px) { .avatar { width: 104px; height: 104px; margin-top: -52px; font-size: 40px; } }
+.who { min-width: 0; padding-top: 6px; }
+@container (min-width: 640px) { .who { padding-top: 12px; } }
+.who h1 { margin: 0; font: var(--display-weight) 28px/1.15 var(--font-display); letter-spacing: var(--display-tracking, .005em); }
+@container (min-width: 640px) { .who h1 { font-size: 34px; } }
+.ign { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.actions { margin-top: 12px; }
+@container (min-width: 640px) { .actions { margin-top: 0; } }
+.btn { display: inline-flex; align-items: center; height: 38px; padding: 0 18px; font: 800 14px/1 var(--font-body); text-decoration: none; background: var(--accent); color: var(--on-accent); }
+.totals { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+@container (min-width: 640px) { .totals { margin-top: 18px; gap: 10px; } }
+.total { position: relative; flex: 1 1 28%; display: flex; flex-direction: column-reverse; padding: 8px 10px; background: var(--surface-2); }
+@container (min-width: 640px) { .total { flex: 1 1 140px; padding: 10px 16px; } }
+.total dt { font-size: 13px; color: var(--muted); }
+.total dd { margin: 0; font: 800 19px/1.2 var(--font-number); font-variant-numeric: tabular-nums; }
+@container (min-width: 640px) { .total dd { font-size: 24px; } }
+
+/* Panels */
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 0; }
+@container (min-width: 640px) { .panel-head { padding: 18px 20px 0; } }
+.panel-head h2 { margin: 0; font: var(--display-weight) 21px/1.3 var(--font-display); letter-spacing: var(--display-tracking, .005em); }
+@container (min-width: 640px) { .panel-head h2 { font-size: 23px; } }
+.count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.panel-body { padding: 12px 16px 18px; }
+@container (min-width: 640px) { .panel-body { padding: 16px 20px 22px; } }
+
+/* Showcase: Poster hero (solid dark caption, never a gradient) */
+.poster { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: 230px; padding: 12px; overflow: hidden; color: #fff; background: #0E0C0C; border-radius: var(--poster-radius); }
+@container (min-width: 640px) { .poster { min-height: 290px; padding: 20px; } }
+.poster > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 45.16% 32.29%; }
+.caption { display: flex; align-items: center; gap: 10px; max-width: 340px; padding: 10px 16px 10px 10px; background: rgb(14 12 12 / .9); border-radius: var(--caption-radius, 10px); }
+@container (min-width: 640px) { .caption { max-width: 380px; gap: 12px; padding: 12px 20px 12px 12px; } }
+.caption > img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+@container (min-width: 640px) { .caption > img { width: 48px; height: 48px; } }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #9FE3F0; color: #17130A; font: 800 9.5px/1.6 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.caption h3 { margin: 4px 0 0; font: 400 11px/1.6 "Press Start 2P", monospace; }
+@container (min-width: 640px) { .caption h3 { font-size: 12px; } }
+.caption p { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: rgb(255 255 255 / .8); }
+@container (min-width: 640px) { .caption p { font-size: 13px; } }
+
+.carousel-ctl { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.dots { display: flex; gap: 6px; padding-left: 4px; }
+.dots i { display: block; width: 8px; height: 8px; border-radius: 99px; background: var(--dot); }
+.dots i.on { width: 22px; background: var(--dot-on); }
+.ctl-right { display: flex; align-items: center; gap: 8px; }
+.pos { font: 700 14px var(--font-number); color: var(--muted); font-variant-numeric: tabular-nums; }
+.arrow { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--arrow-bg); border: 1.5px solid var(--arrow-border); color: var(--text); }
+.arrow svg { width: 16px; height: 16px; }
+.arrow.off { opacity: .45; }
+
+/* Shelf: tier plates (TIER_CARDS colours) */
+.shelf { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@container (min-width: 640px) { .shelf { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; } }
+.plate { position: relative; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 96px; padding: 12px; background: var(--pbg); border: 1.5px solid color-mix(in srgb, var(--edge) 45%, transparent); border-radius: var(--plate-radius); }
+@container (min-width: 640px) { .plate { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; } }
+.plate > img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+@container (min-width: 640px) { .plate > img { width: 56px; height: 56px; } }
+.plate h3 { margin: 0; font: 700 14px/1.3 var(--font-body); color: #1D1D1B; }
+.plate p { margin: 6px 0 0; font-size: 12px; line-height: 1.35; color: #55554F; }
+.plate p b { color: var(--word); }
+.plate.gold { --pbg: #FBF0CF; --edge: #D3A21F; --word: #6B4E00; }
+.plate.silver { --pbg: #EEF1F5; --edge: #8E9AA8; --word: #46505C; }
+.plate.bronze { --pbg: #F6E7D8; --edge: #B9783F; --word: #6E3F17; }
+.plate.spoiler { background: var(--spoil-bg); border: 1.5px dashed var(--spoil-border); }
+.plate.spoiler h3 { color: var(--text); }
+.plate.spoiler p { color: var(--muted); }
+.plate.spoiler svg { width: 40px; height: 40px; flex: none; color: var(--muted); }
+@container (min-width: 640px) { .plate.spoiler svg { width: 48px; height: 48px; } }
+
+/* Games: fill-up cover boxes */
+.boxes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@container (min-width: 640px) { .boxes { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+.box { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 3 / 4; padding: 14px; overflow: hidden; color: #fff; text-decoration: none; background: #111; border-radius: var(--box-radius); }
+.box > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.box > img.grey { z-index: -4; filter: grayscale(1) brightness(.45); }
+.box > img.col { z-index: -3; clip-path: inset(calc(100% - var(--p) * 1%) 0 0 0); }
+.box .shade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(180deg, #000b 0%, #0000 32%, #0000 55%, #000c 100%); }
+.box .line { position: absolute; left: 0; right: 0; z-index: -1; height: 2px; bottom: calc(var(--p) * 1%); background: rgb(255 255 255 / .75); }
+.box .t { padding-right: 28px; font: 800 17px/1.2 var(--font-body); text-shadow: 0 1px 2px #0009; }
+.box .pct { display: block; font: 800 34px/1 var(--font-number); text-shadow: 0 2px 6px #0008; font-variant-numeric: tabular-nums; }
+@container (min-width: 640px) { .box .pct { font-size: 44px; } }
+.box .sub { display: block; margin-top: 6px; font-size: 13px; text-shadow: 0 1px 2px #0009; font-variant-numeric: tabular-nums; }
+.box .crown { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; fill: #F0C75E; filter: drop-shadow(0 1px 2px #000a); }
+
+/* About */
+.bio { margin: 0; max-width: 64ch; white-space: pre-line; }
+.since { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+
+/* ======================= 1. Cardboard craft ======================= */
+[data-dir="cardboard"] .pf {
+  --text: #35230F; --muted: #67461F; --accent: #2E7D32; --on-accent: #FFFFFF;
+  --surface: #F1E2C2; --surface-2: #F9EED7; --radius: 14px;
+  --font-body: Nunito, system-ui, sans-serif; --font-display: Nunito, system-ui, sans-serif; --font-number: Nunito, system-ui, sans-serif;
+  --display-weight: 900;
+  --poster-radius: 8px; --plate-radius: 10px; --box-radius: 10px;
+  --dot: #A5793F; --dot-on: #35230F; --arrow-bg: #F9EED7; --arrow-border: #A5793F;
+  --spoil-bg: #EAD5AC; --spoil-border: #8B6436;
+  /* Kraft paper: fibres + mottling, all CSS. */
+  --page:
+    repeating-linear-gradient(97deg, rgb(110 70 25 / .07) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(4deg, rgb(255 236 200 / .08) 0 2px, transparent 2px 13px),
+    #C69C63;
+}
+[data-dir="cardboard"] .panel {
+  border: 2px solid #9C7140;
+  box-shadow: 0 5px 0 #86602F, 0 14px 22px -14px rgb(60 35 10 / .55);
+  /* Card stock with a faint corrugation showing through. */
+  background:
+    repeating-linear-gradient(90deg, rgb(150 105 50 / .035) 0 3px, transparent 3px 9px),
+    var(--surface);
+}
+/* Stitched edge: a dashed seam just inside every panel. */
+[data-dir="cardboard"] .panel::after { content: ""; position: absolute; inset: 7px; border: 2px dashed rgb(140 98 48 / .55); border-radius: 9px; pointer-events: none; z-index: 3; }
+[data-dir="cardboard"] .panel-head { padding-top: 18px; }
+/* Section titles: a green felt label with cut corners. */
+[data-dir="cardboard"] .panel-head h2 { filter: drop-shadow(0 2px 0 rgb(60 35 10 / .4)); transform: rotate(-1.2deg); margin-left: -4px; }
+[data-dir="cardboard"] .panel-head h2 span { display: block; padding: 5px 22px 6px 20px; background: repeating-linear-gradient(45deg, rgb(255 255 255 / .05) 0 2px, transparent 2px 4px), #2E7D32; color: #FFFFFF; font-size: .92em;
+  --z: 6px;
+  clip-path: polygon(var(--z) 0, calc(100% - var(--z)) 0, 100% var(--z), 100% calc(100% - var(--z)), calc(100% - var(--z)) 100%, var(--z) 100%, 0 calc(100% - var(--z)), 0 var(--z)); }
+[data-dir="cardboard"] .count { font-weight: 800; }
+
+/* Band: a cut-paper diorama (sky card, sun, clouds, two layers of hills, flowers). */
+[data-dir="cardboard"] .band { background: repeating-linear-gradient(100deg, rgb(255 255 255 / .07) 0 1px, transparent 1px 5px), #9ED3E2; }
+[data-dir="cardboard"] .band > * { position: absolute; }
+[data-dir="cardboard"] .sun { right: 9%; top: 14px; width: 54px; height: 54px; border-radius: 50%; background: #F7C948; box-shadow: 0 0 0 7px rgb(247 201 72 / .45); filter: drop-shadow(0 2px 0 rgb(120 80 20 / .3)); }
+[data-dir="cardboard"] .cloud { width: 70px; height: 22px; border-radius: 20px; background: #FFFFFF; filter: drop-shadow(0 2px 0 rgb(60 90 110 / .25)); }
+[data-dir="cardboard"] .cloud::before, [data-dir="cardboard"] .cloud::after { content: ""; position: absolute; border-radius: 50%; background: #FFFFFF; }
+[data-dir="cardboard"] .cloud::before { width: 30px; height: 30px; left: 12px; top: -14px; }
+[data-dir="cardboard"] .cloud::after { width: 22px; height: 22px; left: 36px; top: -9px; }
+[data-dir="cardboard"] .cloud.c1 { left: 26%; top: 26px; }
+[data-dir="cardboard"] .cloud.c2 { left: 58%; top: 16px; transform: scale(.75); }
+[data-dir="cardboard"] .hill { border-radius: 50% 50% 0 0 / 100% 100% 0 0; filter: drop-shadow(0 -2px 0 rgb(30 70 20 / .25)); }
+[data-dir="cardboard"] .hill.h1 { left: -6%; bottom: -10px; width: 48%; height: 62%; background: repeating-linear-gradient(90deg, rgb(255 255 255 / .06) 0 2px, transparent 2px 7px), #79BD52; }
+[data-dir="cardboard"] .hill.h2 { left: 30%; bottom: -10px; width: 56%; height: 48%; background: repeating-linear-gradient(90deg, rgb(255 255 255 / .06) 0 2px, transparent 2px 7px), #8FCB63; }
+[data-dir="cardboard"] .hill.h3 { right: -10%; bottom: -10px; width: 40%; height: 66%; background: repeating-linear-gradient(90deg, rgb(255 255 255 / .06) 0 2px, transparent 2px 7px), #4E9E3A; }
+[data-dir="cardboard"] .flower { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #F7C948 0 3px, #FFFFFF 3.5px); filter: drop-shadow(0 1px 0 rgb(30 70 20 / .35)); }
+[data-dir="cardboard"] .flower::after { content: ""; position: absolute; left: 6px; top: 13px; width: 2px; height: 10px; background: #2E6B24; }
+[data-dir="cardboard"] .flower.f1 { left: 12%; bottom: 26px; }
+[data-dir="cardboard"] .flower.f2 { left: 22%; bottom: 36px; transform: scale(.8); }
+[data-dir="cardboard"] .flower.f3 { left: 48%; bottom: 20px; }
+[data-dir="cardboard"] .flower.f4 { right: 16%; bottom: 40px; transform: scale(.85); }
+[data-dir="cardboard"] .ground { left: 0; right: 0; bottom: 0; height: 12px; background: repeating-linear-gradient(90deg, #3F8A31 0 8px, #3A8130 8px 16px); }
+/* Felt avatar with a white stitch. */
+[data-dir="cardboard"] .avatar { border-radius: 50%; background: #2E7D32; color: #FFFFFF; border: 4px solid #F1E2C2; box-shadow: 0 0 0 2px #9C7140, 0 4px 0 2px #86602F; }
+[data-dir="cardboard"] .avatar::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 2px dashed rgb(255 255 255 / .75); }
+/* Edit button: green felt patch. */
+[data-dir="cardboard"] .btn { position: relative; border-radius: 10px; box-shadow: 0 3px 0 #1C5420; }
+[data-dir="cardboard"] .btn::after { content: ""; position: absolute; inset: 4px; border: 1.5px dashed rgb(255 255 255 / .7); border-radius: 7px; }
+/* Totals: luggage tags with a punched hole. */
+[data-dir="cardboard"] .total { border: 1.5px solid #B88C55; border-radius: 6px 6px 6px 6px; padding-right: 30px; }
+[data-dir="cardboard"] .total::before { content: ""; position: absolute; right: 10px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #C69C63; box-shadow: inset 0 1px 0 rgb(60 35 10 / .4), 0 0 0 2px #F1E2C2, 0 0 0 3.5px #B88C55; }
+@container (max-width: 639px) {
+  [data-dir="cardboard"] .total { padding-right: 10px; }
+  [data-dir="cardboard"] .total::before { display: none; }
+}
+/* Poster: taped to the card. */
+[data-dir="cardboard"] .poster { border: 3px solid #FFFFFF; box-shadow: 0 0 0 1.5px #9C7140, 0 6px 14px -8px rgb(60 35 10 / .6); overflow: visible; }
+[data-dir="cardboard"] .poster > img { border-radius: 5px; }
+[data-dir="cardboard"] .poster::before, [data-dir="cardboard"] .poster::after { content: ""; position: absolute; z-index: 2; width: 86px; height: 24px; background: repeating-linear-gradient(90deg, rgb(255 255 255 / .12) 0 2px, transparent 2px 6px), rgb(214 180 120 / .92); box-shadow: 0 1px 2px rgb(60 35 10 / .35); }
+[data-dir="cardboard"] .poster::before { left: -22px; top: 10px; transform: rotate(-36deg); }
+[data-dir="cardboard"] .poster::after { right: -22px; top: 10px; transform: rotate(36deg); }
+[data-dir="cardboard"] .caption { border-radius: 6px; }
+/* Plates: stitched in their tier colour. */
+[data-dir="cardboard"] .plate::after { content: ""; position: absolute; inset: 4px; border: 1.5px dashed color-mix(in srgb, var(--edge) 70%, transparent); border-radius: 7px; pointer-events: none; }
+[data-dir="cardboard"] .plate.spoiler::after { border-color: rgb(140 98 48 / .45); }
+/* Boxes: sewn felt patches over the cover. */
+[data-dir="cardboard"] .box { border: 3px solid #86602F; box-shadow: 0 4px 0 #6E4D24; }
+[data-dir="cardboard"] .box::after { content: ""; position: absolute; inset: 5px; border: 1.5px dashed rgb(255 255 255 / .55); border-radius: 6px; pointer-events: none; }
+[data-dir="cardboard"] .box .t, [data-dir="cardboard"] .box .pct { font-weight: 900; }
+[data-dir="cardboard"] .bio { font-weight: 600; }
+
+/* ======================= 2. Soft picture book ======================= */
+[data-dir="book"] .pf {
+  --text: #2E3826; --muted: #5A6450; --accent: #3D7434; --on-accent: #FFFFFF;
+  --surface: #FFFCF3; --surface-2: #F1F4E2; --radius: 30px;
+  --font-body: Nunito, system-ui, sans-serif; --font-display: Fraunces, Georgia, serif; --font-number: Fraunces, Georgia, serif;
+  --display-weight: 600; --display-tracking: -.005em;
+  --poster-radius: 22px; --plate-radius: 20px; --box-radius: 20px;
+  --dot: #938A6B; --dot-on: #3D7434; --arrow-bg: #FFFCF3; --arrow-border: #938A6B;
+  --spoil-bg: #F5F0E0; --spoil-border: #8A8062;
+  /* Paper grain and a soft wash of green at the top. */
+  --page:
+    radial-gradient(rgb(120 100 60 / .07) 1px, transparent 1.3px) 0 0 / 7px 7px,
+    radial-gradient(rgb(120 100 60 / .05) 1px, transparent 1.3px) 3px 4px / 11px 11px,
+    linear-gradient(180deg, #EEF3DE 0, #F7F1E1 420px) ;
+}
+[data-dir="book"] .pf { background-color: #F7F1E1; }
+[data-dir="book"] .panel { border: 1px solid #E5DAB9; box-shadow: 0 1px 0 #EBE2C6, 0 18px 36px -24px rgb(90 80 40 / .45); }
+[data-dir="book"] .panel-head h2 { display: flex; align-items: center; gap: 10px; }
+/* A little sprig before each title. */
+[data-dir="book"] .panel-head h2::before { content: ""; width: 26px; height: 22px; flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M3 19C9 15 14 10 21 3' fill='none' stroke='%235E8F4C' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M9 14c-3-1-5-4-5-7 3 0 6 2 5 7z' fill='%238DBE6E'/%3E%3Cpath d='M14 10c0-3 2-6 5-7 1 3-1 6-5 7z' fill='%23A9D38A'/%3E%3Cpath d='M15 10c3-1 6 0 8 2-3 2-6 1-8-2z' fill='%237AAF5E'/%3E%3Ccircle cx='21.5' cy='3' r='2' fill='%23F2D06B'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* Under each head, a hand-drawn wavy line instead of a rule. */
+[data-dir="book"] .panel-head { flex-wrap: wrap; padding-bottom: 12px; position: relative; }
+[data-dir="book"] .panel-head::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 0; height: 6px; opacity: .8;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 6'%3E%3Cpath d='M0 3c5-3 10 3 20 0s15 3 20 0' fill='none' stroke='%23D8CDA8' stroke-width='1.5'/%3E%3C/svg%3E") left center / 40px 6px repeat-x; }
+@container (max-width: 639px) { [data-dir="book"] .panel-head::after { left: 16px; right: 16px; } }
+[data-dir="book"] .count { font-family: Fraunces, Georgia, serif; font-style: italic; }
+/* Band: a watercolour landscape — pale sky, soft sun, rolling hills. */
+[data-dir="book"] .band { background: #E4F0DA; }
+[data-dir="book"] .sunb { right: 14%; top: 18px; width: 40px; height: 40px; border-radius: 50%; background: #FBEDB5; box-shadow: 0 0 0 8px #F2F2C8; }
+[data-dir="book"] .band > * { position: absolute; }
+[data-dir="book"] .wc { border-radius: 50%; }
+[data-dir="book"] .wc.h1 { left: -12%; bottom: -78%; width: 70%; height: 150%; background: #C8E3AF; }
+[data-dir="book"] .wc.h2 { left: 38%; bottom: -92%; width: 80%; height: 150%; background: #D3E9BD; }
+[data-dir="book"] .wc.h3 { left: 14%; bottom: -118%; width: 64%; height: 150%; background: #B0D594; }
+[data-dir="book"] .wc.h4 { right: -14%; bottom: -112%; width: 50%; height: 150%; background: #A2CE85; }
+[data-dir="book"] .puff { width: 60px; height: 18px; border-radius: 18px; background: #FFFFFF; }
+[data-dir="book"] .puff::before { content: ""; position: absolute; left: 14px; top: -10px; width: 26px; height: 24px; border-radius: 50%; background: inherit; }
+[data-dir="book"] .puff.p1 { left: 18%; top: 22px; }
+[data-dir="book"] .puff.p2 { left: 55%; top: 34px; transform: scale(.7); opacity: .85; }
+[data-dir="book"] .bloom { width: 7px; height: 7px; border-radius: 50%; background: #FFFDF2; box-shadow: 0 0 0 2px rgb(255 253 242 / .5); }
+[data-dir="book"] .bloom.b1 { left: 9%; bottom: 22px; }
+[data-dir="book"] .bloom.b2 { left: 14%; bottom: 30px; background: #F6DC86; }
+[data-dir="book"] .bloom.b3 { left: 64%; bottom: 18px; }
+[data-dir="book"] .bloom.b4 { left: 70%; bottom: 28px; background: #F6DC86; }
+[data-dir="book"] .bloom.b5 { right: 8%; bottom: 36px; }
+[data-dir="book"] .egg { right: 24%; bottom: 14px; width: 18px; height: 22px; border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%; background: radial-gradient(circle at 35% 40%, #8FC66F 0 3px, transparent 3.5px), radial-gradient(circle at 68% 66%, #8FC66F 0 2.5px, transparent 3px), #FFFDF4; box-shadow: 0 2px 3px rgb(80 100 50 / .25); }
+[data-dir="book"] .avatar { border-radius: 50%; background: #E2EFD3; color: #2F5A2A; border: 5px solid #FFFCF3; box-shadow: 0 0 0 1.5px #CBDDB6, 0 8px 16px -8px rgb(60 80 40 / .45); font-weight: 600; }
+[data-dir="book"] .btn { border-radius: 999px; font-weight: 800; box-shadow: 0 6px 14px -8px rgb(40 80 30 / .6); }
+[data-dir="book"] .total { border-radius: 18px; background: #F1F4E2; }
+[data-dir="book"] .total dd { font-weight: 700; }
+/* Poster: a mounted illustration plate. */
+[data-dir="book"] .poster { border: 6px solid #FFFFFF; box-shadow: 0 0 0 1px #E5DAB9, 0 14px 26px -18px rgb(90 80 40 / .7); }
+[data-dir="book"] .caption { border-radius: 12px; }
+/* Boxes: little framed pages. */
+[data-dir="book"] .box { border: 5px solid #FFFFFF; box-shadow: 0 0 0 1px #E5DAB9, 0 12px 20px -14px rgb(90 80 40 / .7); }
+[data-dir="book"] .box .pct { font-weight: 700; }
+[data-dir="book"] .bio { font-size: 17px; line-height: 1.6; }
+[data-dir="book"] .since { font-family: Fraunces, Georgia, serif; font-style: italic; }
+
+/* ======================= 3. Yoshi Egg ======================= */
+[data-dir="egg"] .pf {
+  --text: #1B2A16; --muted: #475742; --accent: #1F7F2D; --on-accent: #FFFFFF;
+  --surface: #FFFFFF; --surface-2: #EEF7E7; --radius: 32px;
+  --font-body: Nunito, system-ui, sans-serif; --font-display: Fredoka, Nunito, sans-serif; --font-number: Fredoka, Nunito, sans-serif;
+  --display-weight: 600;
+  --poster-radius: 28px; --plate-radius: 26px; --box-radius: 26px;
+  --dot: #5E9A45; --dot-on: #1F7F2D; --arrow-bg: #FFFFFF; --arrow-border: #5E9A45;
+  --spoil-bg: #F3F9EE; --spoil-border: #5E9A45;
+  --spot: #5DB443;
+  /* Pale green with soft spots of different sizes. */
+  --page:
+    radial-gradient(circle at 30px 40px, #D3EBC1 0 22px, transparent 23px) 0 0 / 220px 200px,
+    radial-gradient(circle at 150px 120px, #D8EDC8 0 34px, transparent 35px) 0 0 / 220px 200px,
+    radial-gradient(circle at 95px 175px, #D3EBC1 0 10px, transparent 11px) 0 0 / 220px 200px,
+    radial-gradient(circle at 190px 30px, #D8EDC8 0 7px, transparent 8px) 0 0 / 220px 200px,
+    #E5F3D9;
+}
+/* Shell panels: white, with a cluster of green spots of different sizes by the title row. */
+[data-dir="egg"] .panel { border: 2px solid #CFE6BD; box-shadow: 0 4px 0 #BEDCA8;
+  background:
+    radial-gradient(circle at calc(100% - 30px) 30px, var(--spot) 0 13px, transparent 14px),
+    radial-gradient(circle at calc(100% - 58px) 18px, var(--spot) 0 6px, transparent 7px),
+    radial-gradient(circle at calc(100% - 56px) 42px, var(--spot) 0 4px, transparent 5px),
+    radial-gradient(circle at calc(100% - 12px) 54px, var(--spot) 0 3px, transparent 4px),
+    #FFFFFF; }
+[data-dir="egg"] .panel-head { padding-right: 84px; }
+[data-dir="egg"] .hero-panel { background: #FFFFFF; }
+[data-dir="egg"] .panel-head h2 { display: flex; align-items: center; gap: 10px; }
+[data-dir="egg"] .panel-head h2::before { content: ""; width: 20px; height: 25px; flex: none; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 34% 34%, var(--spot) 0 3.5px, transparent 4px), radial-gradient(circle at 70% 58%, var(--spot) 0 4.5px, transparent 5px), radial-gradient(circle at 36% 78%, var(--spot) 0 2.5px, transparent 3px), #FFFFFF;
+  box-shadow: inset 0 0 0 2px #1F7F2D; }
+[data-dir="egg"] .count { font-family: Fredoka, Nunito, sans-serif; font-weight: 500; }
+/* Band: Yoshi green with lighter spots; its lower edge is a row of round white shell bumps. */
+[data-dir="egg"] .band { height: 104px;
+  background:
+    radial-gradient(circle at 50% 100%, #FFFFFF 0 13px, transparent 14px) 0 100% / 34px 14px repeat-x,
+    radial-gradient(circle at 8% 30%, #6DC152 0 22px, transparent 23px),
+    radial-gradient(circle at 19% 72%, #6DC152 0 9px, transparent 10px),
+    radial-gradient(circle at 34% 20%, #6DC152 0 13px, transparent 14px),
+    radial-gradient(circle at 52% 58%, #6DC152 0 30px, transparent 31px),
+    radial-gradient(circle at 66% 18%, #6DC152 0 8px, transparent 9px),
+    radial-gradient(circle at 80% 52%, #6DC152 0 18px, transparent 19px),
+    radial-gradient(circle at 94% 16%, #6DC152 0 11px, transparent 12px),
+    #4FAA38; }
+@container (min-width: 640px) { [data-dir="egg"] .band { height: 140px; } }
+/* Avatar: a spotted egg. */
+[data-dir="egg"] .avatar { width: 84px; height: 102px; margin-top: -58px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; color: #1F7F2D; font-weight: 700;
+  background:
+    radial-gradient(circle at 22% 30%, var(--spot) 0 8px, transparent 9px),
+    radial-gradient(circle at 80% 24%, var(--spot) 0 5px, transparent 6px),
+    radial-gradient(circle at 86% 70%, var(--spot) 0 7px, transparent 8px),
+    radial-gradient(circle at 20% 78%, var(--spot) 0 5px, transparent 6px),
+    radial-gradient(circle at 54% 92%, var(--spot) 0 6px, transparent 7px),
+    #FFFFFF;
+  border: 4px solid #FFFFFF; box-shadow: 0 0 0 2px #9CC985, 0 6px 0 #BEDCA8; }
+@container (min-width: 640px) { [data-dir="egg"] .avatar { width: 104px; height: 126px; margin-top: -70px; }
+  [data-dir="egg"] .avatar { background:
+    radial-gradient(circle at 22% 30%, var(--spot) 0 10px, transparent 11px),
+    radial-gradient(circle at 80% 24%, var(--spot) 0 6px, transparent 7px),
+    radial-gradient(circle at 86% 70%, var(--spot) 0 9px, transparent 10px),
+    radial-gradient(circle at 20% 78%, var(--spot) 0 6px, transparent 7px),
+    radial-gradient(circle at 54% 92%, var(--spot) 0 7px, transparent 8px),
+    #FFFFFF; } }
+[data-dir="egg"] .btn { border-radius: 999px; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 15px; box-shadow: 0 3px 0 #135A1E; }
+/* Totals: round pills with a couple of spots. */
+[data-dir="egg"] .total { border-radius: 999px; padding-left: 18px; padding-right: 40px; }
+[data-dir="egg"] .total::before, [data-dir="egg"] .total::after { content: ""; position: absolute; border-radius: 50%; background: #A9D78F; }
+[data-dir="egg"] .total::before { right: 14px; top: 50%; width: 14px; height: 14px; margin-top: -9px; }
+[data-dir="egg"] .total::after { right: 26px; top: 50%; width: 7px; height: 7px; margin-top: 4px; }
+[data-dir="egg"] .total dd { font-weight: 600; }
+@container (max-width: 639px) {
+  [data-dir="egg"] .total { border-radius: 22px; padding: 8px 12px; }
+  [data-dir="egg"] .total::before, [data-dir="egg"] .total::after { display: none; }
+}
+[data-dir="egg"] .poster { border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px #CFE6BD; }
+[data-dir="egg"] .caption { border-radius: 18px; }
+[data-dir="egg"] .dots i { width: 9px; height: 11px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
+[data-dir="egg"] .dots i.on { width: 22px; border-radius: 99px; }
+[data-dir="egg"] .plate.spoiler { border-width: 2px; }
+/* Boxes: an egg-shaped arch on top. */
+[data-dir="egg"] .box { border-radius: 50% 50% 22px 22px / 24% 24% 22px 22px; padding-top: 22px; text-align: center; align-items: center; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px #CFE6BD, 0 4px 0 2px #BEDCA8; }
+[data-dir="egg"] .box .t { padding: 0 6px; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 17px; }
+[data-dir="egg"] .box { padding-top: 34px; }
+[data-dir="egg"] .box .crown { top: 8px; left: 50%; right: auto; translate: -50% 0; }
+[data-dir="egg"] .box .pct { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c5.5 0 9 5 9 7 0 .9-.7 2.3-2 3.7M6.6 6.6C4.3 8 3 10.3 3 12c0 2 3.5 7 9 7 1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></g></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7zm2 13h14v2H5z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></g></symbol>
+</svg>
+
+<header class="doc-head">
+  <h1>Yoshi profile look: three options</h1>
+  <p>The profile page (<code>/u/kiko_plays</code>) in the <code>yoshi</code> preset. Same player, same content and structure as the live page (Poster hero, tier-plate shelf, cover boxes, About); only the look changes. Each option is shown at desktop (1200px) and phone (390px).</p>
+  <span class="rule">No red line in any option</span>
+  <ul class="dir-list">
+    <li><a href="#cardboard"><b>1 · Cardboard craft</b><span>Kraft-paper page and card-stock panels with stitched seams; a cut-paper diorama on the band; green felt labels.</span></a></li>
+    <li><a href="#book"><b>2 · Soft picture book</b><span>Cream paper with grain, pale greens, a watercolour landscape band, storybook serif titles and mounted pictures.</span></a></li>
+    <li><a href="#egg"><b>3 · Yoshi Egg</b><span>White shell panels with green spots, an egg avatar, egg-topped game boxes and a green band edged with round shell bumps.</span></a></li>
+  </ul>
+  <nav class="view-switch" aria-label="Frame size">
+    <a href="#view=both" data-view="both">Desktop + phone</a>
+    <a href="#view=desktop" data-view="desktop">Desktop only</a>
+    <a href="#view=phone" data-view="phone">Phone only</a>
+  </nav>
+</header>
+
+<div id="directions"></div>
+
+<script>
+const IMG = "../../public";
+const DIRS = [
+  { id: "cardboard", name: "1 · Cardboard craft", text: "Everything looks made by hand from craft supplies, like the game's own worlds. Kraft-paper page, card-stock panels with a stitched seam, section titles on pinked green felt labels, the poster taped on, game boxes sewn like felt patches, totals as luggage tags.",
+    band: `<span class="sun"></span><span class="cloud c1"></span><span class="cloud c2"></span><span class="hill h1"></span><span class="hill h3"></span><span class="hill h2"></span><span class="flower f1"></span><span class="flower f2"></span><span class="flower f3"></span><span class="flower f4"></span><span class="ground"></span>` },
+  { id: "book", name: "2 · Soft picture book", text: "Quiet and warm, like a children's book. Cream paper with a faint grain, pale greens, a watercolour landscape with a tiny spotted egg on the band, a serif display face (Fraunces), sprigs before titles and a hand-drawn wavy line under each, pictures mounted on white.",
+    band: `<span class="sunb"></span><span class="wc h1"></span><span class="wc h2"></span><span class="puff p1"></span><span class="puff p2"></span><span class="wc h3"></span><span class="wc h4"></span><span class="bloom b1"></span><span class="bloom b2"></span><span class="bloom b3"></span><span class="bloom b4"></span><span class="bloom b5"></span><span class="egg"></span>` },
+  { id: "egg", name: "3 · Yoshi Egg", text: "Yoshi's egg as the system: white shell panels with green spots of different sizes peeking in at the corners, a spotted egg as the avatar, egg icons before titles, egg-topped game boxes, round pills, and a green band edged with round white shell bumps. Rounded type (Fredoka).",
+    band: `` },
+];
+
+const SHELF = [
+  ["gold", "100 bosses felled", "Elden Ring"],
+  ["gold", "All 96 exits", "Super Mario World"],
+  ["gold", "30 Golden Seeds", "Elden Ring"],
+  ["silver", "Reached Star World", "Super Mario World"],
+  ["silver", "50 armor sets", "Elden Ring"],
+  ["silver", "Story complete", "Stellar Blade"],
+  ["spoiler", "Gold", "Elden Ring"],
+  ["spoiler", "Bronze", "Yoshi's Crafted World"],
+];
+const GAMES = [
+  ["Super Mario World", "super-mario-world/cover-6b65cc6132.webp", 100, "358 of 358", "50% 50%"],
+  ["Elden Ring", "elden-ring/cover-172cf76844.webp", 62, "341 of 550", "50% 50%"],
+  ["Stellar Blade", "stellar-blade/cover-da7bd37c03.webp", 55, "189 of 340", "50% 50%"],
+  ["Yoshi's Crafted World", "yoshis-crafted-world/cover-30df88a7f8.webp", 41, "393 of 958", "43% 48%"],
+];
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+function profile(d) {
+  const shelf = SHELF.map(([tier, a, b]) => tier === "spoiler"
+    ? `<li><div class="plate spoiler"><svg aria-hidden="true"><use href="#i-eye-off"/></svg><div><h3>Spoiler</h3><p>${a} · ${b} · tap to reveal</p></div></div></li>`
+    : `<li><article class="plate ${tier}" aria-label="${cap(tier)}: ${a}, ${b}"><img src="${IMG}/trophies/${tier}.webp" alt=""><div><h3>${a}</h3><p><b>${cap(tier)}</b> · ${b}</p></div></article></li>`).join("");
+  const boxes = GAMES.map(([title, src, p, sub, pos]) => `
+    <li><a class="box" href="#" style="--p:${p}" aria-label="${title}, ${p}%${p === 100 ? ", complete" : ""}. View Kiko's checklist">
+      <img class="grey" src="${IMG}/games/${src}" alt="" style="object-position:${pos}">
+      <img class="col" src="${IMG}/games/${src}" alt="" style="object-position:${pos}">
+      <span class="shade"></span>${p > 0 && p < 100 ? `<span class="line"></span>` : ""}
+      ${p === 100 ? `<svg class="crown" aria-hidden="true"><use href="#i-crown"/></svg>` : ""}
+      <span class="t">${title}</span>
+      <span><span class="pct">${p}%</span><span class="sub">${sub}</span></span>
+    </a></li>`).join("");
+  return `
+  <div class="pf">
+    <div class="site-header">
+      <img class="logo" src="${IMG}/brand/polymaths-logo.png" alt="Polymaths">
+      <div class="search"><svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><span>Search games</span></div>
+      <div class="me">J</div>
+    </div>
+    <main class="pmain">
+      <section class="panel hero-panel" aria-label="Kiko">
+        <div class="clip">
+          <div class="band" aria-hidden="true">${d.band}</div>
+          <div class="hero-body">
+            <div class="avatar" aria-hidden="true">K</div>
+            <div class="who"><h1>Kiko</h1><p class="ign">@kiko_plays</p></div>
+            <div class="actions"><a class="btn" href="#">Edit profile</a></div>
+            <dl class="totals">
+              <div class="total"><dt>games started</dt><dd>4</dd></div>
+              <div class="total"><dt>at 100%</dt><dd>1</dd></div>
+              <div class="total"><dt>things done</dt><dd>1,281</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2><span>Showcase</span></h2><span class="count">12 achievements</span></div>
+        <div class="panel-body">
+          <article class="poster" aria-label="Platinum: Super Mario World 100%, Super Mario World">
+            <img src="${IMG}/games/super-mario-world/hero-c63772fb90.webp" alt="">
+            <div class="caption">
+              <img src="${IMG}/trophies/platinum.webp" alt="">
+              <div><span class="pill">Platinum</span><h3>Super Mario World 100%</h3><p>Super Mario World · Every exit, every Dragon Coin, both Bowser doors</p></div>
+            </div>
+          </article>
+          <div class="carousel-ctl">
+            <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+            <div class="ctl-right"><span class="pos">1 / 4</span>
+              <span class="arrow off"><svg style="transform:rotate(180deg)"><use href="#i-chev"/></svg></span>
+              <span class="arrow"><svg><use href="#i-chev"/></svg></span></div>
+          </div>
+          <ul class="shelf" aria-label="Shelf">${shelf}</ul>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2><span>Games</span></h2><span class="count">4</span></div>
+        <div class="panel-body"><ul class="boxes">${boxes}</ul></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2><span>About</span></h2></div>
+        <div class="panel-body">
+          <p class="bio">Completionist since the SNES. Every exit, every Dragon Coin, every Golden Seed.
+Currently: Elden Ring, one boss at a time.</p>
+          <p class="since">Playing since November 2026</p>
+        </div>
+      </section>
+    </main>
+  </div>`;
+}
+
+const root = document.getElementById("directions");
+root.innerHTML = DIRS.map((d) => `
+  <section class="direction" id="${d.id}" data-dir="${d.id}">
+    <h2>${d.name}</h2>
+    <p>${d.text}</p>
+    <div class="frames">
+      <div class="desktop-wrap"><p class="frame-label">Desktop · 1200px</p><div class="frame desktop" data-shot="${d.id}-desktop">${profile(d)}</div></div>
+      <div class="phone-wrap"><p class="frame-label">Phone · 390px</p><div class="frame phone" data-shot="${d.id}-phone">${profile(d)}</div></div>
+    </div>
+  </section>`).join("");
+
+function applyHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const view = h.get("view") || "both";
+  const dir = h.get("dir");
+  document.documentElement.dataset.view = view;
+  document.querySelectorAll(".view-switch a").forEach((a) => a.classList.toggle("on", a.dataset.view === view));
+  document.querySelectorAll(".direction").forEach((s) => { s.hidden = !!dir && s.id !== dir; });
+}
+window.addEventListener("hashchange", applyHash);
+applyHash();
+</script>
+</body>
+</html>
