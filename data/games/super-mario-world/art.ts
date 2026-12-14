@@ -6,6 +6,30 @@ import type { ArtManifest } from "@/lib/games/schema";
  */
 const art: ArtManifest = {
   // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
+  "card-smw-ach-star-world-cleared": {
+    file: "card-655e4e93ba.webp",
+    alt: "Cleared Star World card",
+    source: "https://www.nintendo.com",
+    owner: "Nintendo",
+    license: "official-unlicensed",
+  },
+  // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
+  "card-smw-ach-secret-exits-24": {
+    file: "card-5ab1411029.webp",
+    alt: "All 24 secret exits card",
+    source: "https://www.nintendo.com",
+    owner: "Nintendo",
+    license: "official-unlicensed",
+  },
+  // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
+  "card-smw-ach-dragon-coins-250": {
+    file: "card-85167047de.webp",
+    alt: "All 250 Dragon Coins card",
+    source: "https://www.nintendo.com",
+    owner: "Nintendo",
+    license: "official-unlicensed",
+  },
+  // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
   "card-smw-ach-bowser-both-doors": {
     file: "card-94cf91f4ab.webp",
     alt: "Beat Bowser both ways card",
