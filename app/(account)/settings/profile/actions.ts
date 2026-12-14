@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
-import { listGames } from "@/lib/games/load";
+import { getCard, listGames } from "@/lib/games/load";
 import { checkShowcaseChoice, progressBySlug } from "@/lib/profiles/showcase";
 import { mergeProfileTheme, profileLookInputSchema } from "@/lib/profiles/theme";
 import { getPlayerProgressRows } from "@/lib/progress/queries";
@@ -109,7 +109,7 @@ export async function saveShowcase(choice: unknown): Promise<ShowcaseSaveResult>
   if (!user) redirect("/login?next=/settings/profile");
 
   const rows = await getPlayerProgressRows(user.id);
-  const checked = checkShowcaseChoice(listGames(), progressBySlug(rows), choice);
+  const checked = checkShowcaseChoice(listGames(), progressBySlug(rows), choice, getCard);
   if (!checked.ok) return checked;
 
   const supabase = await createClient();

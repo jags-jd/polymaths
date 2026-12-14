@@ -35,8 +35,8 @@ export function coverFileName(hexDigest: string, ext: CoverImageExt): string {
   return imageFileName("cover", hexDigest, ext);
 }
 
-/** `<kind>-<hash>.<ext>`: a cover or a platinum hero image (/dev/heroes). */
-export function imageFileName(kind: ArtImageKey, hexDigest: string, ext: CoverImageExt): string {
+/** `<kind>-<hash>.<ext>`: a cover, a platinum hero image (/dev/heroes) or an achievement card (/dev/cards). */
+export function imageFileName(kind: "cover" | "hero" | "card", hexDigest: string, ext: CoverImageExt): string {
   return `${kind}-${hexDigest.slice(0, 10).toLowerCase()}.${ext}`;
 }
 
@@ -54,13 +54,19 @@ export function buildCoverItem(file: string, details: CoverDetails): { ok: true;
   return { ok: true, item: parsed.data };
 }
 
-/** The art manifest entries the image tools write. */
-export type ArtImageKey = "cover" | "hero";
+/** The art manifest entries the image tools write: `cover`, `hero`, or an achievement card (`card-<achievement id>`, lib/games/cards.ts). */
+export type ArtImageKey = "cover" | "hero" | `card-${string}`;
 
-const COMMENTS: Record<ArtImageKey, string> = {
-  cover: `  // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.`,
-  hero: `  // Platinum hero image on profiles (see docs/themes.md, "Showcase"); how it's framed is in data/heroes.json.`,
-};
+function commentFor(key: ArtImageKey): string {
+  if (key === "cover") return `  // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.`;
+  if (key === "hero") return `  // Platinum hero image on profiles (see docs/themes.md, "Showcase"); how it's framed is in data/heroes.json.`;
+  return `  // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.`;
+}
+
+/** How a key is written in art.ts: bare when it's a plain identifier, quoted otherwise (`"card-smw-ach-…"`). */
+function keyText(key: string): string {
+  return /^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key);
+}
 
 /**
  * A game's art.ts with its `cover` entry replaced (or added at the top of the
@@ -71,16 +77,16 @@ export function setArtCover(source: string, item: ArtItem): string {
   return setArtImage(source, "cover", item);
 }
 
-/** Like `setArtCover`, for any entry the image tools write (`cover`, `hero`). */
+/** Like `setArtCover`, for any entry the image tools write (`cover`, `hero`, `card-…`). */
 export function setArtImage(source: string, key: ArtImageKey, item: ArtItem): string {
   const block = [
-    `  ${key}: {`,
+    `  ${keyText(key)}: {`,
     ...Object.entries(item).map(([k, v]) => `    ${k}: ${JSON.stringify(v)},`),
     "  },",
   ];
   const lines = source.split("\n");
 
-  const start = lines.findIndex((l) => l === `  ${key}: {`);
+  const start = lines.findIndex((l) => l === `  ${keyText(key)}: {`);
   if (start !== -1) {
     const end = lines.findIndex((l, i) => i > start && l === "  },");
     if (end === -1) throw new Error(`art.ts: can't find the end of the ${key} entry`);
@@ -91,10 +97,26 @@ export function setArtImage(source: string, key: ArtImageKey, item: ArtItem): st
   const open = lines.findIndex((l) => /^const art: ArtManifest = \{\s*(\};)?\s*$/.test(l));
   if (open === -1) throw new Error("art.ts isn't in the shape the image tools expect (no `const art: ArtManifest = {` line)");
   if (lines[open]!.includes("};")) {
-    lines.splice(open, 1, "const art: ArtManifest = {", COMMENTS[key], ...block, "};");
+    lines.splice(open, 1, "const art: ArtManifest = {", commentFor(key), ...block, "};");
   } else {
-    lines.splice(open + 1, 0, COMMENTS[key], ...block);
+    lines.splice(open + 1, 0, commentFor(key), ...block);
   }
+  return lines.join("\n");
+}
+
+/**
+ * A game's art.ts without one entry the image tools wrote (and the tool's
+ * comment line right above it). Unchanged when there's no such entry. Throws
+ * when the entry isn't in the shape the tools write, so nothing is written.
+ */
+export function removeArtImage(source: string, key: ArtImageKey): string {
+  const lines = source.split("\n");
+  const start = lines.findIndex((l) => l === `  ${keyText(key)}: {`);
+  if (start === -1) return source;
+  const end = lines.findIndex((l, i) => i > start && l === "  },");
+  if (end === -1) throw new Error(`art.ts: can't find the end of the ${key} entry`);
+  const from = start > 0 && lines[start - 1] === commentFor(key) ? start - 1 : start;
+  lines.splice(from, end - from + 1);
   return lines.join("\n");
 }
 

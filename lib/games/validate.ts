@@ -1,6 +1,7 @@
 import type { z } from "zod";
 
 import { countMatchTotal, findDoneTarget, otherAchievements, reachedEntries, type DoneTarget } from "@/lib/games/achievements";
+import { cardArtProblems } from "@/lib/games/cards";
 import { coverCropSchema } from "@/lib/games/cover";
 import { heroCropsSchema } from "@/lib/games/hero";
 import { autoGoalValue } from "@/lib/games/progress";
@@ -79,6 +80,7 @@ export function validateRegistry(registry: RegistryInput, fileExists: (publicPat
       const path = `games/${game.slug}/${item.file}`;
       if (!fileExists(path)) problems.push(`${label} art: "${key}" points to public/${path}, which doesn't exist`);
     }
+    problems.push(...cardArtProblems(game, art).map((p) => `${label} art: ${p}`));
 
     // cover.json (the crop tool's output) only makes sense with a cover to crop.
     if (raw.cover !== undefined) {

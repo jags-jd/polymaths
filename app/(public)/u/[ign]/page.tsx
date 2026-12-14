@@ -6,11 +6,11 @@ import { ProfileSkeleton } from "@/components/loading/PageSkeletons";
 import { ProfileBody } from "@/components/profile/ProfileBody";
 import { ProfileThemeStyle, ThemeStyle } from "@/components/themes/ThemeStyle";
 import { getSessionUser } from "@/lib/auth/session";
-import { getHero, listGames } from "@/lib/games/load";
+import { getCard, getHero, listGames } from "@/lib/games/load";
 import { summarizeGames } from "@/lib/games/my-games";
 import { getProfileByIgn, getShowcaseRows } from "@/lib/profiles/queries";
 import { LIGHT_PRESETS } from "@/lib/profiles/theme";
-import { progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
+import { cardRow, progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
 import { profileGameOrder, profileTotals } from "@/lib/profiles/summary";
 import { getPlayerProgressRows } from "@/lib/progress/queries";
 
@@ -61,14 +61,14 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
 
   // Spoilers follow the viewer's progress, never the owner's (scope decision).
   const viewerRows = viewer && !isOwner ? await getPlayerProgressRows(viewer.id) : [];
+  const ownerGames = games.map((g) => g.game);
+  const ownerProgress = progressBySlug(rows);
+  // The showcase (up to 12), then the card row (every earned achievement with a custom card).
   const cards = showcaseCards(
-    resolveShowcase(
-      games.map((g) => g.game),
-      progressBySlug(rows),
-      showcaseRows,
-    ),
+    [...resolveShowcase(ownerGames, ownerProgress, showcaseRows, getCard), ...cardRow(ownerGames, ownerProgress, getCard)],
     { isOwner, progressBySlug: progressBySlug(viewerRows) },
     getHero,
+    getCard,
   );
 
   return (

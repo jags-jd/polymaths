@@ -1,5 +1,6 @@
 import { games, registry } from "@/data/games/registry";
 import heroes from "@/data/heroes.json";
+import { canHaveCard, cardArtKey } from "@/lib/games/cards";
 import { DEFAULT_COVER_CROP, type CoverCrop } from "@/lib/games/cover";
 import { DEFAULT_HERO_CROP, type HeroCrop } from "@/lib/games/hero";
 import { parseItemId } from "@/lib/games/ids";
@@ -51,6 +52,21 @@ export function getHero(game: Pick<Game, "slug">): Hero | null {
   const art = registry.find((r) => r.game.slug === game.slug)?.art.hero;
   if (!art) return null;
   return { src: `/games/${game.slug}/${art.file}`, alt: art.alt, crop: heroCrops[game.slug] ?? DEFAULT_HERO_CROP };
+}
+
+export type CardArt = { src: string; alt: string };
+
+/**
+ * An achievement's custom card (the art manifest's `card-<achievement id>`
+ * entry), or null when it has none. Only achievements that may have a card
+ * count (lib/games/cards.ts).
+ */
+export function getCard(game: Pick<Game, "slug" | "achievements">, achievementId: string): CardArt | null {
+  const achievement = game.achievements?.find((a) => a.id === achievementId);
+  if (!achievement || !canHaveCard(achievement)) return null;
+  const art = registry.find((r) => r.game.slug === game.slug)?.art[cardArtKey(achievementId)];
+  if (!art) return null;
+  return { src: `/games/${game.slug}/${art.file}`, alt: art.alt };
 }
 
 export type TrackableRef = {

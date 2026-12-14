@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { toProgressMap } from "@/lib/games/progress";
 import type { Achievement, Game } from "@/lib/games/schema";
-import { checkShowcaseChoice, progressBySlug, resolveShowcase, showcaseCards, type ShowcaseRow } from "@/lib/profiles/showcase";
+import { cardRow, checkShowcaseChoice, earnedForShowcase, progressBySlug, resolveShowcase, showcaseCards, type ShowcaseRow } from "@/lib/profiles/showcase";
 import { clone, fixtureGame } from "@/tests/unit/fixtures/games";
 
 /** The profile showcase — docs/decisions/2026-12-03-profile-achievements.md. */
@@ -125,5 +125,39 @@ describe("checkShowcaseChoice", () => {
     expect(check([{ id: "Not An ID", featured: false }])).toMatchObject({ ok: false });
     expect(check("nope")).toMatchObject({ ok: false });
     expect(check([{ id: "fq-ach-boss", featured: false, extra: 1 }])).toMatchObject({ ok: false });
+  });
+});
+
+describe("the card row (custom cards, lib/games/cards.ts)", () => {
+  // The gold "Cleared Cave 1" has a card; nothing else does.
+  const CARD = { src: "/games/fq/card-0123456789.webp", alt: "Cave card" };
+  const cardOf = (_: Game, id: string) => (id === "fq-ach-cave" ? CARD : null);
+  const done = progress({ ...BOSS, ...THREE_COINS, "fq-cave-1-exit": 1, "fq-cave-1-coins#1": 1, "fq-cave-1-gems": 3 });
+
+  it("holds every earned achievement with a card, never in the showcase too", () => {
+    expect(ids(cardRow(games, done, cardOf))).toEqual(["fq-ach-cave"]);
+    expect(ids(resolveShowcase(games, done, [], cardOf))).not.toContain("fq-ach-cave");
+    // Chosen before it got its card: it moves to the card row.
+    expect(ids(resolveShowcase(games, done, rows(["fq-ach-cave", true], ["fq-ach-boss"]), cardOf))).toEqual(["fq-ach-boss"]);
+    expect(cardRow(games, progress(BOSS), cardOf)).toEqual([]);
+  });
+
+  it("stops at 16", () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({ ...ACH.boss, id: `fq-ach-boss-${i}`, tier: "gold" as const }));
+    const big = { ...game, achievements: many };
+    expect(cardRow([big], progress(BOSS), () => CARD)).toHaveLength(16);
+  });
+
+  it("gives the card to its showcase card, and to no other", () => {
+    const cards = showcaseCards([...resolveShowcase(games, done, [], cardOf), ...cardRow(games, done, cardOf)], { isOwner: true, progressBySlug: new Map() }, undefined, cardOf);
+    expect(cards.filter((c) => c.card).map((c) => [c.id, c.card])).toEqual([["fq-ach-cave", CARD]]);
+  });
+
+  it("isn't choosable in settings: left out of the list, and dropped from a saved choice", () => {
+    expect(earnedForShowcase(games, done, cardOf).map((e) => e.achievement.id)).not.toContain("fq-ach-cave");
+    expect(checkShowcaseChoice(games, done, [{ id: "fq-ach-cave", featured: true }, { id: "fq-ach-boss", featured: false }], cardOf)).toEqual({
+      ok: true,
+      items: [{ id: "fq-ach-boss", featured: false }],
+    });
   });
 });
