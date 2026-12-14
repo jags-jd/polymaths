@@ -11,10 +11,10 @@ import { ShowcaseEditor, type EditorItem } from "@/components/settings/ShowcaseE
 import { ProfileThemeStyle } from "@/components/themes/ThemeStyle";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
 import { defaultShowcase } from "@/lib/games/achievements";
-import { getHero, listGames } from "@/lib/games/load";
+import { getCard, getHero, listGames } from "@/lib/games/load";
 import { formatChangeDate, nextIgnChangeAt } from "@/lib/profiles/ign-change";
 import { getShowcaseRows } from "@/lib/profiles/queries";
-import { earnedForShowcase, progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
+import { cardRow, earnedForShowcase, progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
 import { summarizeGames } from "@/lib/games/my-games";
 import { profileGameOrder, profileTotals } from "@/lib/profiles/summary";
 import { getPlayerProgressRows } from "@/lib/progress/queries";
@@ -55,8 +55,9 @@ async function Settings() {
   const [rows, showcaseRows] = await Promise.all([getPlayerProgressRows(user.id), getShowcaseRows(user.id)]);
   const games = listGames();
   const progress = progressBySlug(rows);
-  const shown = resolveShowcase(games, progress, showcaseRows);
-  const earned = defaultShowcase(earnedForShowcase(games, progress), Number.POSITIVE_INFINITY);
+  // Achievements with a custom card aren't here: they show in the card row by themselves.
+  const shown = resolveShowcase(games, progress, showcaseRows, getCard);
+  const earned = defaultShowcase(earnedForShowcase(games, progress, getCard), Number.POSITIVE_INFINITY);
   const items: EditorItem[] = earned.map(({ game, achievement }) => ({
     id: achievement.id,
     name: achievement.name,
@@ -73,14 +74,12 @@ async function Settings() {
   // showcase), drawn by the same component as /u/[ign].
   const { started } = summarizeGames(games, rows);
   const startedGames = profileGameOrder(started);
+  const previewGames = startedGames.map((g) => g.game);
   const previewCards = showcaseCards(
-    resolveShowcase(
-      startedGames.map((g) => g.game),
-      progress,
-      showcaseRows,
-    ),
+    [...resolveShowcase(previewGames, progress, showcaseRows, getCard), ...cardRow(previewGames, progress, getCard)],
     { isOwner: false, progressBySlug: new Map() },
     getHero,
+    getCard,
   );
   // In parts, so the preview can put the sections in the chosen, unsaved order.
   const preview = profileParts({

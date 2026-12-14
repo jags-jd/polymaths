@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Keyb
 import { AchievementBadge } from "@/components/profile/AchievementBadge";
 import { TrophyImage } from "@/components/profile/TrophyImage";
 import { heroImageStyle } from "@/lib/games/hero";
-import type { Hero } from "@/lib/games/load";
+import type { CardArt, Hero } from "@/lib/games/load";
 import type { ShowcaseCard } from "@/lib/profiles/showcase";
 import { TIER_CARD_MUTED, TIER_CARD_TEXT, TIER_CARDS, TIER_COLORS, TIER_INK } from "@/lib/themes/tokens";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
  * keys) that never moves by itself. CSS scroll-snap, no carousel package.
  * Below, the shelf: 4 across on desktop, 2 on phones, "tier plates" with
  * Jan's trophy images. Design: docs/design/showcase-options.html.
+ * Between them, the card row (Jan, 2026-12-14): every earned achievement with
+ * a custom card, as the whole portrait card, 4 across (2 on phones), up to 16.
  *
  * Spoiler cards ("Spoiler · Gold · Elden Ring · tap to reveal") follow the
  * viewer's progress (worked out on the server); a reveal lasts for this visit.
@@ -31,12 +33,22 @@ export function Showcase({ cards }: { cards: readonly ShowcaseCard[] }) {
   const reveal = useCallback((id: string) => setRevealed((r) => new Set(r).add(id)), []);
   const isHidden = (card: ShowcaseCard) => card.hidden && !revealed.has(card.id);
 
-  const featured = cards.filter((c) => c.featured);
-  const shelf = cards.filter((c) => !c.featured);
+  const featured = cards.filter((c) => c.featured && !c.card);
+  const carded = cards.filter((c) => c.card);
+  const shelf = cards.filter((c) => !c.featured && !c.card);
 
   return (
     <div className="flex flex-col gap-3 sm:gap-3.5">
       {featured.length > 0 && <Hero cards={featured} isHidden={isHidden} reveal={reveal} />}
+      {carded.length > 0 && (
+        <ul aria-label="Cards" className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-4 sm:gap-3">
+          {carded.map((card) => (
+            <li key={card.id} className="flex">
+              {isHidden(card) ? <SpoilerCard card={card} onReveal={() => reveal(card.id)} /> : <AchievementCard card={card} art={card.card!} />}
+            </li>
+          ))}
+        </ul>
+      )}
       {shelf.length > 0 && (
         <ul aria-label="Shelf" className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-4 sm:gap-3">
           {shelf.map((card) => (
@@ -242,6 +254,51 @@ function SpoilerHero({ card, onReveal }: { card: ShowcaseCard; onReveal: () => v
       <AchievementBadge name="spoiler" className="absolute top-5 right-5 size-16 sm:top-6 sm:right-7 sm:size-20" />
       <span className="m-0 font-(family-name:--font-display) text-[calc(24px*var(--display-size,1))] [font-weight:var(--display-weight,700)] [text-transform:var(--display-case,none)] text-(--text) sm:text-[calc(30px*var(--display-size,1))]">Spoiler</span>
       <span className="mt-2 text-sm sm:text-[15px]">
+        {TIER_WORD[card.tier]} · {card.gameTitle} · tap to reveal
+      </span>
+    </button>
+  );
+}
+
+// --- Card row ------------------------------------------------------------------
+
+/**
+ * A custom achievement card (lib/games/cards.ts): the whole portrait image,
+ * which carries its own name and words. Hover: it lifts, tips and glows in the
+ * tier's edge colour. Exported for the card tool's preview (/dev/cards).
+ */
+export function AchievementCard({ card, art }: { card: Pick<ShowcaseCard, "tier" | "name" | "gameTitle">; art: CardArt }) {
+  return (
+    <article
+      data-pf="card"
+      aria-label={`${TIER_WORD[card.tier]}: ${card.name}, ${card.gameTitle}`}
+      className="group w-full transition-[translate,rotate,filter] duration-200 hover:drop-shadow-[0_10px_16px_var(--card-glow)] motion-safe:hover:-translate-y-1 motion-safe:hover:-rotate-1 motion-reduce:transition-none"
+      style={{ "--card-glow": `color-mix(in srgb, ${TIER_CARDS[card.tier].edge} 55%, transparent)` } as CSSProperties}
+    >
+      <Image
+        src={art.src}
+        alt={art.alt}
+        width={500}
+        height={700}
+        sizes="(min-width: 640px) 250px, 50vw"
+        className="block aspect-[5/7] h-auto w-full rounded-[3.5%/2.5%] object-cover"
+      />
+    </article>
+  );
+}
+
+function SpoilerCard({ card, onReveal }: { card: ShowcaseCard; onReveal: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onReveal}
+      data-pf="card-spoiler"
+      aria-label={`Spoiler, ${TIER_WORD[card.tier]}, ${card.gameTitle}. Reveal`}
+      className="flex aspect-[5/7] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[14px] border-[1.5px] border-dashed border-(--border) bg-(--surface-2) p-3 text-center text-(--muted) outline-offset-2 hover:border-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)"
+    >
+      <AchievementBadge name="spoiler" className="size-12 sm:size-14" />
+      <span className="text-sm leading-[1.3] font-bold text-(--text)">Spoiler</span>
+      <span className="text-xs">
         {TIER_WORD[card.tier]} · {card.gameTitle} · tap to reveal
       </span>
     </button>

@@ -5,6 +5,14 @@ import type { ArtManifest } from "@/lib/games/schema";
  * pixel icons (components/icons/super-mario-world); the only image is the cover.
  */
 const art: ArtManifest = {
+  // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
+  "card-smw-ach-bowser-both-doors": {
+    file: "card-94cf91f4ab.webp",
+    alt: "Beat Bowser both ways card",
+    source: "https://www.nintendo.com",
+    owner: "Nintendo",
+    license: "official-unlicensed",
+  },
   // Platinum hero image on profiles (see docs/themes.md, "Showcase"); how it's framed is in data/heroes.json.
   hero: {
     file: "hero-c63772fb90.webp",
