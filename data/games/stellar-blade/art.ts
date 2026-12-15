@@ -24,7 +24,7 @@ const art: ArtManifest = {
   },
   // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
   "card-sb-ach-all-bosses": {
-    file: "card-43792c019b.webp",
+    file: "card-e27f523283.webp",
     alt: "Every boss defeated card",
     source: "https://www.playstation.com/en-us/games/stellar-blade/",
     owner: "Sony Interactive Entertainment / Shift Up",
@@ -32,7 +32,7 @@ const art: ArtManifest = {
   },
   // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
   "card-sb-ach-all-endings": {
-    file: "card-bee8d49381.webp",
+    file: "card-3a788852aa.webp",
     alt: "Every ending card",
     source: "https://www.playstation.com/en-us/games/stellar-blade/",
     owner: "Sony Interactive Entertainment / Shift Up",
