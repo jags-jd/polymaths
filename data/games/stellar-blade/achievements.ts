@@ -14,7 +14,8 @@ const achievements = [
   // --- Gold ---
   { id: "sb-ach-all-suits", name: "Every Nano Suit", tier: "gold", why: "All 115, New Game+ included", badge: "suit", when: { count: { match: { entryKind: "suit" } }, atLeast: 115, ladder: "nano-suits" } },
   { id: "sb-ach-scarlet", name: "Scarlet defeated", tier: "gold", why: "Boss Challenge extra boss", badge: "skull", when: { done: "sb-extra-boss-scarlet" } },
-  { id: "sb-ach-mann", name: "Mann defeated", tier: "gold", why: "Boss Challenge extra boss", badge: "skull", when: { done: "sb-extra-boss-mann" } },
+  // Retired (Jan, 2026-12-15): Mann is no longer a gold achievement. Never reuse the ID.
+  { id: "sb-ach-mann", name: "Mann defeated", tier: "gold", why: "Boss Challenge extra boss", badge: "skull", when: { done: "sb-extra-boss-mann" }, retired: true },
   { id: "sb-ach-all-bosses", name: "Every boss defeated", tier: "gold", why: "All 21, both final bosses", badge: "skull", when: { count: { match: { entryKind: "boss" } }, atLeast: 21 } },
   { id: "sb-ach-all-endings", name: "Every ending", tier: "gold", why: "All three endings seen", badge: "credits", when: { count: { match: { entryKind: "ending" }, section: "sb-endings" }, atLeast: 3, ladder: "endings" } },
   { id: "sb-ach-all-side-quests", name: "Every side quest", tier: "gold", why: "All 35, before they lock", badge: "flag", when: { done: "sb-side-all-side-quests" } },
