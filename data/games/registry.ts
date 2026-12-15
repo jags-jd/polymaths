@@ -16,6 +16,18 @@ import yoshisCraftedWorld from "@/data/games/yoshis-crafted-world/index";
 import donkeyKongBananzaArt from "@/data/games/donkey-kong-bananza/art";
 import donkeyKongBananzaCover from "@/data/games/donkey-kong-bananza/cover.json";
 import donkeyKongBananza from "@/data/games/donkey-kong-bananza/index";
+import deathStrandingDirectorsCutArt from "@/data/games/death-stranding-directors-cut/art";
+import deathStrandingDirectorsCutCover from "@/data/games/death-stranding-directors-cut/cover.json";
+import deathStrandingDirectorsCut from "@/data/games/death-stranding-directors-cut/index";
+import metroidPrime4BeyondArt from "@/data/games/metroid-prime-4-beyond/art";
+import metroidPrime4BeyondCover from "@/data/games/metroid-prime-4-beyond/cover.json";
+import metroidPrime4Beyond from "@/data/games/metroid-prime-4-beyond/index";
+import ratchetClankRiftApartArt from "@/data/games/ratchet-clank-rift-apart/art";
+import ratchetClankRiftApartCover from "@/data/games/ratchet-clank-rift-apart/cover.json";
+import ratchetClankRiftApart from "@/data/games/ratchet-clank-rift-apart/index";
+import theLegendOfZeldaLinksAwakeningArt from "@/data/games/the-legend-of-zelda-links-awakening/art";
+import theLegendOfZeldaLinksAwakeningCover from "@/data/games/the-legend-of-zelda-links-awakening/cover.json";
+import theLegendOfZeldaLinksAwakening from "@/data/games/the-legend-of-zelda-links-awakening/index";
 import type { CoverCrop } from "@/lib/games/cover";
 import type { ArtManifest, Game } from "@/lib/games/schema";
 
@@ -33,6 +45,10 @@ export const registry: readonly RegisteredGame[] = [
   { game: eldenRing, art: eldenRingArt, cover: eldenRingCover as CoverCrop },
   { game: finalFantasyViiRemakeIntergrade, art: finalFantasyViiRemakeIntergradeArt, cover: finalFantasyViiRemakeIntergradeCover as CoverCrop },
   { game: donkeyKongBananza, art: donkeyKongBananzaArt, cover: donkeyKongBananzaCover as CoverCrop },
+  { game: deathStrandingDirectorsCut, art: deathStrandingDirectorsCutArt, cover: deathStrandingDirectorsCutCover as CoverCrop },
+  { game: metroidPrime4Beyond, art: metroidPrime4BeyondArt, cover: metroidPrime4BeyondCover as CoverCrop },
+  { game: ratchetClankRiftApart, art: ratchetClankRiftApartArt, cover: ratchetClankRiftApartCover as CoverCrop },
+  { game: theLegendOfZeldaLinksAwakening, art: theLegendOfZeldaLinksAwakeningArt, cover: theLegendOfZeldaLinksAwakeningCover as CoverCrop },
 ];
 
 export const games: readonly Game[] = registry.map((entry) => entry.game);
