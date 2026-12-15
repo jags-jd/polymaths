@@ -214,6 +214,11 @@ export const PROFILE_BOXES: Record<string, ProfileBox> = {
   "final-fantasy-vii-remake-intergrade": { fill: "#1E8A6A", empty: "#0B0F13", font: `var(--font-rajdhani, ${SANS})`, uppercase: true },
   // Not in the mockup: Donkey Kong's fur brown (banana yellow can't hold white text).
   "donkey-kong-bananza": { fill: "#9A5418", empty: "#1C1209" },
+  // Placeholder choices, not from a mockup (2026-12-15 import).
+  "death-stranding-directors-cut": { fill: "#2F6470", empty: "#0E1619" },
+  "metroid-prime-4-beyond": { fill: "#B4471B", empty: "#1E0E07" },
+  "ratchet-clank-rift-apart": { fill: "#6A3DB0", empty: "#140C22" },
+  "the-legend-of-zelda-links-awakening": { fill: "#2B7149", empty: "#0D2016" },
 };
 
 /**
