@@ -219,6 +219,11 @@ export const PROFILE_BOXES: Record<string, ProfileBox> = {
   "metroid-prime-4-beyond": { fill: "#B4471B", empty: "#1E0E07" },
   "ratchet-clank-rift-apart": { fill: "#6A3DB0", empty: "#140C22" },
   "the-legend-of-zelda-links-awakening": { fill: "#2B7149", empty: "#0D2016" },
+  // Placeholder choices, not from a mockup (2026-12-15, second import).
+  "mario-vs-donkey-kong-switch": { fill: "#B3261E", empty: "#240B09" },
+  "metroid-dread": { fill: "#1F5F8B", empty: "#0A1621" },
+  "pokemon-legends-z-a": { fill: "#4A7A1E", empty: "#121D08" },
+  "super-metroid": { fill: "#8C3A1C", empty: "#1C0D07" },
 };
 
 /**
