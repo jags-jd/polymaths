@@ -99,7 +99,7 @@ Research 2026-11-19; every list was read from these pages, not written from memo
 
 ## Achievements
 
-Hand-picked profile achievements in `data/games/stellar-blade/achievements.ts` (rules: `docs/decisions/2026-12-03-profile-achievements.md`). Reviewed by Jan on 2026-12-07. Hardest first within each tier. Ladders: **nano-suits** (30 / 60 / 115) and **endings** (1 / 3); the profile shows only the highest step earned.
+Hand-picked profile achievements in `data/games/stellar-blade/achievements.ts` (rules: `docs/decisions/2026-12-03-profile-achievements.md`). Reviewed by Jan on 2026-12-07. "Mann defeated" (`sb-ach-mann`) was retired on 2026-12-15 (Jan): Mann stays a checklist item but is no longer an achievement. Every gold achievement has a card (Jan's set, 2026-12-15, added like `/dev/cards` does). Hardest first within each tier. Ladders: **nano-suits** (30 / 60 / 115) and **endings** (1 / 3); the profile shows only the highest step earned.
 
 | Name | Tier | Condition (plain words) | Spoiler? | Why |
 | ---- | ---- | ----------------------- | -------- | --- |
@@ -107,7 +107,6 @@ Hand-picked profile achievements in `data/games/stellar-blade/achievements.ts` (
 | Platinum trophy | platinum | "Platinum trophy" ticked | No | The trophy list, done |
 | Every Nano Suit | gold | All 115 Nano Suits owned (ladder step 3) | No | New Game+ and update suits included |
 | Scarlet defeated | gold | Scarlet (Extra Bosses) ticked | No | Boss Challenge extra boss |
-| Mann defeated | gold | Mann (Extra Bosses) ticked | No | Boss Challenge extra boss |
 | Every boss defeated | gold | All 21 bosses ticked | No | Needs both final bosses, so both routes |
 | Every ending | gold | All 3 endings seen (ladder step 2) | No | Three routes |
 | Every side quest | gold | The automatic "Every side quest" goal (35) | No | Missable after the point of no return |
