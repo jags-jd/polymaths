@@ -1,0 +1,104 @@
+# Gold achievements
+
+Every gold achievement, by game, and whether it has a card yet. Cards are added with the dev-only card tool `/dev/cards` (see `docs/themes.md`, "Showcase"). The ID in brackets is what the tool and `art.ts` use (`card-<id>`).
+
+Listed 2026-12-15: 63 gold achievements, 7 with a card.
+
+## Super Mario World (7) — all have cards
+
+- [x] All 250 Dragon Coins: every Dragon Coin (`smw-ach-dragon-coins-250`)
+- [x] All 96 exits: every exit (`smw-ach-exits-96`)
+- [x] Cleared the Special Zone: secret world, every course (`smw-ach-special-zone-cleared`)
+- [x] All 24 secret exits: every secret exit (`smw-ach-secret-exits-24`)
+- [x] Cleared Star World: all 10 Star World exits (`smw-ach-star-world-cleared`)
+- [x] All 7 3-Up Moons: every hidden moon (`smw-ach-moons-7`)
+- [x] Beat Bowser both ways: Front Door and Back Door (`smw-ach-bowser-both-doors`)
+
+## Stellar Blade (8)
+
+- [ ] Every Nano Suit: all 115, New Game+ included (`sb-ach-all-suits`)
+- [ ] Scarlet defeated: Boss Challenge extra boss (`sb-ach-scarlet`)
+- [ ] Mann defeated: Boss Challenge extra boss (`sb-ach-mann`)
+- [ ] Every boss defeated: all 21, both final bosses (`sb-ach-all-bosses`)
+- [ ] Every ending: all three endings seen (`sb-ach-all-endings`)
+- [ ] Every side quest: all 35, before they lock (`sb-ach-all-side-quests`)
+- [ ] Can Collector: all 49 cans (`sb-ach-all-cans`)
+- [ ] New Game+ finished: the story, twice (`sb-ach-new-game-plus`)
+
+## Elden Ring (11)
+
+- [ ] All 168 base game bosses felled (`er-ach-bosses-168`)
+- [ ] All 51 Shadow of the Erdtree bosses felled (`er-ach-dlc-bosses-51`)
+- [ ] Felled Promised Consort Radahn: the DLC's final boss (`er-ach-promised-consort-radahn`)
+- [ ] Felled Malenia, Blade of Miquella (`er-ach-malenia`)
+- [ ] All 6 endings (`er-ach-endings-6`)
+- [ ] All 48 questlines (`er-ach-questlines-48`)
+- [ ] All 156 armor sets (`er-ach-armor-sets-156`)
+- [ ] All 84 spirit ashes (`er-ach-spirit-ashes-84`)
+- [ ] All 30 legendary items (`er-ach-legendary-30`)
+- [ ] 50 Scadutree Fragments: Scadutree Blessing maxed (`er-ach-scadutree-fragments-50`)
+- [ ] 30 Golden Seeds: flasks fully upgraded (`er-ach-golden-seeds-30`)
+
+## Yoshi's Crafted World (8)
+
+- [ ] Every Smiley Flower: all 693 (`ycw-ach-every-smiley-flower`)
+- [ ] Every boss challenge: all 18 (`ycw-ach-every-boss-challenge`)
+- [ ] Every costume: all 170 (`ycw-ach-every-costume`)
+- [ ] Every craft request: all 121 (`ycw-ach-every-craft`)
+- [ ] Every Red Coin set: all 43 courses (`ycw-ach-every-red-coin-set`)
+- [ ] Found every Sprout: Blockafeller costume (`ycw-ach-every-sprout`)
+- [ ] Beat Kamek Kerfuffle: secret post-game boss (`ycw-ach-beat-kamek`)
+- [ ] Cleared every level: Kamek costume (`ycw-ach-every-level`)
+
+## Final Fantasy VII Remake Intergrade (7)
+
+- [ ] Every boss: all 32, Weiss included (`ff7r-ach-every-boss`)
+- [ ] Weiss the Immaculate: the hardest fight in the game (`ff7r-ach-weiss`)
+- [ ] Every manuscript: all 74 (`ff7r-ach-every-manuscript`)
+- [ ] Hardened Veteran: every chapter on Hard (`ff7r-ach-hardened-veteran`)
+- [ ] Pride and Joy Prototype: Top Secrets on Hard (`ff7r-ach-pride-and-joy-prototype`)
+- [ ] The Road to Revenge: INTERmission on Hard (`ff7r-ach-road-to-revenge`)
+- [ ] Pride and Joy Mk 0.5: INTERmission's Top Secrets on Hard (`ff7r-ach-pride-and-joy-mk-05`)
+
+## The Legend of Zelda: Link's Awakening (6)
+
+- [ ] Hero without a scratch: Hero Mode with zero deaths (`zla-ach-hero-deathless`)
+- [ ] Deathless on Normal: Normal Mode with zero deaths (`zla-ach-normal-deathless`)
+- [ ] Hero Mode cleared (`zla-ach-hero-mode`)
+- [ ] Dampé's master builder: all 24 Chamber Dungeon challenges (`zla-ach-all-chamber-dungeons`)
+- [ ] All 50 Secret Seashells (`zla-ach-all-seashells`)
+- [ ] All 32 Pieces of Heart (`zla-ach-all-heart-pieces`)
+
+## Metroid Prime 4: Beyond (5)
+
+- [ ] Hard Mode cleared (`mp4-ach-hard-mode`)
+- [ ] The full story: see the 100% ending (`mp4-ach-best-ending`)
+- [ ] All 45 Shot Expansions (`mp4-ach-all-shot-expansions`)
+- [ ] All 48 Missile Expansions (`mp4-ach-all-missile-expansions`)
+- [ ] All 14 Energy Tanks (`mp4-ach-all-energy-tanks`)
+
+## Ratchet & Clank: Rift Apart (5)
+
+Not reviewed yet: these came from the import and may be renamed or re-picked.
+
+- [ ] Zurpstone collection complete: all 60 (`rcra-ach-zurpstone-collection-complete`)
+- [ ] Weapon collection complete: all 60 (`rcra-ach-weapon-collection-complete`)
+- [ ] Trophy collection complete: all 47 (`rcra-ach-trophy-collection-complete`)
+- [ ] Crystal collection complete: all 30 (`rcra-ach-crystal-collection-complete`)
+- [ ] Gold Bolt collection complete: all 25 (`rcra-ach-gold-bolt-collection-complete`)
+
+## Death Stranding Director's Cut (5)
+
+Not reviewed yet: these came from the import and may be renamed or re-picked.
+
+- [ ] Trophy collection complete: all 57 (`dsdc-ach-trophy-collection-complete`)
+- [ ] Chip collection complete: all 56 (`dsdc-ach-chip-collection-complete`)
+- [ ] Star collection complete: all 36 (`dsdc-ach-star-collection-complete`)
+- [ ] Challenge collection complete: all 32 (`dsdc-ach-challenge-collection-complete`)
+- [ ] Structure collection complete: all 24 (`dsdc-ach-structure-collection-complete`)
+
+## Donkey Kong Bananza (1)
+
+Not reviewed yet: this came from the import and may be renamed or re-picked.
+
+- [ ] Check collection complete: all 54 (`dkb-ach-check-collection-complete`)

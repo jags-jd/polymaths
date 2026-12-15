@@ -28,6 +28,18 @@ import ratchetClankRiftApart from "@/data/games/ratchet-clank-rift-apart/index";
 import theLegendOfZeldaLinksAwakeningArt from "@/data/games/the-legend-of-zelda-links-awakening/art";
 import theLegendOfZeldaLinksAwakeningCover from "@/data/games/the-legend-of-zelda-links-awakening/cover.json";
 import theLegendOfZeldaLinksAwakening from "@/data/games/the-legend-of-zelda-links-awakening/index";
+import marioVsDonkeyKongSwitchArt from "@/data/games/mario-vs-donkey-kong-switch/art";
+import marioVsDonkeyKongSwitchCover from "@/data/games/mario-vs-donkey-kong-switch/cover.json";
+import marioVsDonkeyKongSwitch from "@/data/games/mario-vs-donkey-kong-switch/index";
+import metroidDreadArt from "@/data/games/metroid-dread/art";
+import metroidDreadCover from "@/data/games/metroid-dread/cover.json";
+import metroidDread from "@/data/games/metroid-dread/index";
+import pokemonLegendsZAArt from "@/data/games/pokemon-legends-z-a/art";
+import pokemonLegendsZACover from "@/data/games/pokemon-legends-z-a/cover.json";
+import pokemonLegendsZA from "@/data/games/pokemon-legends-z-a/index";
+import superMetroidArt from "@/data/games/super-metroid/art";
+import superMetroidCover from "@/data/games/super-metroid/cover.json";
+import superMetroid from "@/data/games/super-metroid/index";
 import type { CoverCrop } from "@/lib/games/cover";
 import type { ArtManifest, Game } from "@/lib/games/schema";
 
@@ -49,6 +61,10 @@ export const registry: readonly RegisteredGame[] = [
   { game: metroidPrime4Beyond, art: metroidPrime4BeyondArt, cover: metroidPrime4BeyondCover as CoverCrop },
   { game: ratchetClankRiftApart, art: ratchetClankRiftApartArt, cover: ratchetClankRiftApartCover as CoverCrop },
   { game: theLegendOfZeldaLinksAwakening, art: theLegendOfZeldaLinksAwakeningArt, cover: theLegendOfZeldaLinksAwakeningCover as CoverCrop },
+  { game: marioVsDonkeyKongSwitch, art: marioVsDonkeyKongSwitchArt, cover: marioVsDonkeyKongSwitchCover as CoverCrop },
+  { game: metroidDread, art: metroidDreadArt, cover: metroidDreadCover as CoverCrop },
+  { game: pokemonLegendsZA, art: pokemonLegendsZAArt, cover: pokemonLegendsZACover as CoverCrop },
+  { game: superMetroid, art: superMetroidArt, cover: superMetroidCover as CoverCrop },
 ];
 
 export const games: readonly Game[] = registry.map((entry) => entry.game);
