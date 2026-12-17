@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import { saveCover } from "@/app/dev/covers/actions";
+import { GamePicker } from "@/components/dev/GamePicker";
 import { CoverArt } from "@/components/games/CoverArt";
 import { ShelfTile } from "@/components/home/Shelf";
 import { Spotlight } from "@/components/home/Spotlight";
@@ -118,28 +119,18 @@ export function CoverCropper({ games }: { games: CropperGame[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label="Game" className="flex flex-wrap gap-2">
-        {games.map(({ game }) => (
-          <button
-            key={game.slug}
-            role="tab"
-            type="button"
-            aria-selected={game.slug === slug}
-            onClick={() => {
-              setSlug(game.slug);
-              setStatus(null);
-            }}
-            className={cn(
-              "rounded-full border px-3.5 py-1.5 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              game.slug === slug ? "border-foreground bg-foreground text-background" : "hover:bg-muted",
-            )}
-          >
-            {game.title}
-            {!saved[game.slug]!.cover && <span className="ml-1.5 font-normal opacity-70">(no cover)</span>}
-            {dirty(game.slug) && <span className="ml-1.5" aria-label="(unsaved)">•</span>}
-          </button>
-        ))}
-      </div>
+      <GamePicker
+        games={games.map(({ game }) => {
+          const missing = !saved[game.slug]!.cover;
+          return { slug: game.slug, title: game.title, missing, note: missing ? "No cover" : undefined, unsaved: dirty(game.slug) };
+        })}
+        value={slug}
+        onChange={(next) => {
+          setSlug(next);
+          setStatus(null);
+        }}
+        missingLabel="No cover"
+      />
 
       <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
         <div className="flex flex-col gap-5">

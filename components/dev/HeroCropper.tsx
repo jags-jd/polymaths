@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import { saveHero } from "@/app/dev/heroes/actions";
 import { Field, ImageDrop, LICENSES, Preview, Slider, without } from "@/components/dev/CoverCropper";
+import { GamePicker } from "@/components/dev/GamePicker";
 import { HeroCard } from "@/components/profile/Showcase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -108,28 +109,18 @@ export function HeroCropper({ games }: { games: HeroToolGame[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label="Game" className="flex flex-wrap gap-2">
-        {games.map((g) => (
-          <button
-            key={g.slug}
-            role="tab"
-            type="button"
-            aria-selected={g.slug === slug}
-            onClick={() => {
-              setSlug(g.slug);
-              setStatus(null);
-            }}
-            className={cn(
-              "rounded-full border px-3.5 py-1.5 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              g.slug === slug ? "border-foreground bg-foreground text-background" : "hover:bg-muted",
-            )}
-          >
-            {g.title}
-            {!saved[g.slug]!.hero && <span className="ml-1.5 font-normal opacity-70">(no image)</span>}
-            {dirty(g.slug) && <span className="ml-1.5" aria-label="(unsaved)">•</span>}
-          </button>
-        ))}
-      </div>
+      <GamePicker
+        games={games.map((g) => {
+          const missing = !saved[g.slug]!.hero;
+          return { slug: g.slug, title: g.title, missing, note: missing ? "No image" : undefined, unsaved: dirty(g.slug) };
+        })}
+        value={slug}
+        onChange={(next) => {
+          setSlug(next);
+          setStatus(null);
+        }}
+        missingLabel="No image"
+      />
 
       <Preview label={hero ? "Desktop: drag to move, scroll to zoom" : "Desktop (no image yet: the game's colour shows)"}>
         {hero ? (

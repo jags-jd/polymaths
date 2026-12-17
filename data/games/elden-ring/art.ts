@@ -6,6 +6,46 @@ import type { ArtManifest } from "@/lib/games/schema";
  * with its source logged here).
  */
 const art: ArtManifest = {
+  // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
+  "card-er-ach-malenia": {
+    file: "card-7511457f9c.webp",
+    alt: "Malenia in her winged helmet — Felled Malenia, Blade of Miquella",
+    source: "https://wallpaperbat.com/img/141072754-malenia-blade-of-miquella-elden-ring.jpg",
+    owner: "FromSoftware / Bandai Namco Entertainment",
+    license: "official-unlicensed",
+  },
+  // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
+  "card-er-ach-promised-consort-radahn": {
+    file: "card-b156442554.webp",
+    alt: "Radahn and Miquella — Felled Promised Consort Radahn",
+    source: "https://static.tvtropes.org/pmwiki/pub/images/consort_of_miquella.png",
+    owner: "FromSoftware / Bandai Namco Entertainment",
+    license: "official-unlicensed",
+  },
+  // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
+  "card-er-ach-dlc-bosses-51": {
+    file: "card-39b029e57f.webp",
+    alt: "Messmer the Impaler in flames — All 51 Shadow of the Erdtree bosses felled",
+    source: "https://media.esports.gg/uploads/2024/02/messmer-the-impaler-elden-ring-shadow-of-the-erdtree.jpg",
+    owner: "FromSoftware / Bandai Namco Entertainment",
+    license: "official-unlicensed",
+  },
+  // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
+  "card-er-ach-endings-6": {
+    file: "card-367cd16364.webp",
+    alt: "Ranni in moonlight — All six endings",
+    source: "https://artfiles.alphacoders.com/153/153320.jpg",
+    owner: "FromSoftware / Bandai Namco Entertainment",
+    license: "official-unlicensed",
+  },
+  // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
+  "card-er-ach-bosses-168": {
+    file: "card-6f51c6e2ae.webp",
+    alt: "Radagon raising his hammer — All 168 base game bosses felled",
+    source: "https://artfiles.alphacoders.com/154/thumb-1920-154340.jpg",
+    owner: "FromSoftware / Bandai Namco Entertainment",
+    license: "official-unlicensed",
+  },
   // Platinum hero image on profiles (see docs/themes.md, "Showcase"); how it's framed is in data/heroes.json.
   hero: {
     file: "hero-f1d2439b9a.webp",
