@@ -1,5 +1,5 @@
 import { autoGoalValue, entryProgress, gameProgress, goalProgress, isComplete, isGoalDone, isPipDone, trackableProgress, type ProgressMap } from "@/lib/games/progress";
-import { ACHIEVEMENT_TIERS, type Achievement, type AchievementTier, type Entry, type Game, type Section, type Trackable } from "@/lib/games/schema";
+import { type Achievement, type AchievementTier, type Entry, type Game, type Section, type Trackable } from "@/lib/games/schema";
 import { isEntryHidden, isSpoiler } from "@/lib/games/visibility";
 
 /**
@@ -162,24 +162,7 @@ export function earnedAchievements(game: Game, progress: ProgressMap): Achieveme
   return earned.filter((a) => !("count" in a.when) || !a.when.ladder || best.get(a.when.ladder) === a);
 }
 
-export function tierRank(tier: AchievementTier): number {
-  return ACHIEVEMENT_TIERS.indexOf(tier);
-}
-
 export type EarnedAchievement = { game: Game; achievement: Achievement };
-
-/**
- * The default showcase when a player hasn't chosen: their best achievements
- * across games, highest tier first, then each game's own order (lists are
- * hardest first), games in the order given. The first is featured.
- */
-export function defaultShowcase(earned: readonly EarnedAchievement[], limit = 12): EarnedAchievement[] {
-  return earned
-    .map((item, index) => ({ item, index }))
-    .sort((a, b) => tierRank(b.item.achievement.tier) - tierRank(a.item.achievement.tier) || a.index - b.index)
-    .slice(0, limit)
-    .map(({ item }) => item);
-}
 
 /** How high a count achievement could go: the matched trackables (or units). For data:validate. */
 export function countMatchTotal(game: Game, achievement: Achievement): number {

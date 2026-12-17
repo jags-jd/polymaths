@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { achievementValue, defaultShowcase, earnedAchievements, isAchievementEarned, isAchievementHidden, isAchievementSpoiler } from "@/lib/games/achievements";
+import { achievementValue, earnedAchievements, isAchievementEarned, isAchievementHidden, isAchievementSpoiler } from "@/lib/games/achievements";
 import { toProgressMap } from "@/lib/games/progress";
 import { gameSchema, type Achievement, type Game } from "@/lib/games/schema";
 import { achievementProblems } from "@/lib/games/validate";
-import { clone, fixtureGame, otherGame } from "@/tests/unit/fixtures/games";
+import { clone, fixtureGame } from "@/tests/unit/fixtures/games";
 
 /** Profile achievements — docs/decisions/2026-12-03-profile-achievements.md. */
 
@@ -183,20 +183,5 @@ describe("achievements: spoilers", () => {
     expect(isAchievementHidden(game, ACH.cave, map({ "fq-cave-1-exit": 1, "fq-cave-1-coins#1": 1, "fq-cave-1-gems": 3 }), false)).toBe(false);
     expect(isAchievementHidden(game, ACH.caves, map({ "fq-cave-1-gems": 1 }), false)).toBe(false);
     expect(isAchievementHidden(game, ACH.boss, map({}), false)).toBe(false);
-  });
-});
-
-describe("defaultShowcase", () => {
-  it("orders by tier, then each game's own order, and stops at the limit", () => {
-    const other = { ...(otherGame as Game) };
-    const earned = [
-      { game, achievement: { ...ACH.boss, tier: "bronze" } as Achievement },
-      { game, achievement: { ...ACH.coins6, tier: "silver" } as Achievement },
-      { game: other, achievement: ACH.goal as Achievement },
-      { game, achievement: { ...ACH.caves, tier: "silver" } as Achievement },
-      { game, achievement: ACH.all as Achievement },
-    ];
-    expect(defaultShowcase(earned).map((e) => e.achievement.id)).toEqual(["fq-ach-all", "fq-ach-goal", "fq-ach-coins-6", "fq-ach-caves", "fq-ach-boss"]);
-    expect(defaultShowcase(earned, 2)).toHaveLength(2);
   });
 });

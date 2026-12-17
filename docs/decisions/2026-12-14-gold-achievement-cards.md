@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-14 · **Decided by:** Jan
 
+> **Superseded in part (2026-12-17):** the card row is gone. Cards are now the shelf, and players choose which golds go there, up to 32. See `2026-12-17-gold-card-shelf.md`.
+
 ## Context
 
 Jan made custom portrait trading cards (5 × 7) for some Super Mario World gold achievements and wants them on profiles. A card carries its own name and words, so it doesn't fit the shelf's short "tier plate" or the featured hero.

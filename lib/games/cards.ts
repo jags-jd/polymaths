@@ -2,10 +2,9 @@ import type { Achievement, AchievementTier, ArtManifest, Game } from "@/lib/game
 
 /**
  * Custom achievement cards (Jan, 2026-12-14): a portrait trading-card image
- * for a chosen gold achievement. On a profile, every earned achievement with
- * a card shows in its own row between the featured hero and the shelf (up to
- * CARD_ROW_MAX), automatically: never on the shelf, never featured, and not
- * counted in the 12 showcase places. See docs/themes.md, "Showcase".
+ * for a gold achievement. Since 2026-12-17 the profile shelf is these cards:
+ * a gold achievement goes on the shelf only once it has a card (the player
+ * picks which, up to 32; lib/profiles/showcase.ts). See docs/themes.md, "Showcase".
  *
  * A card is an entry in the game's art.ts keyed `card-<achievement id>`
  * (`public/games/<slug>/card-<hash>.webp`), written by the card tool at
@@ -14,9 +13,6 @@ import type { Achievement, AchievementTier, ArtManifest, Game } from "@/lib/game
 
 /** Which tiers may have a card (Jan: "certain gold achievements"). */
 export const CARD_TIERS: readonly AchievementTier[] = ["gold"];
-
-/** At most this many cards in a profile's card row (Jan: "at least four and at most 16"; 4 across on desktop). */
-export const CARD_ROW_MAX = 16;
 
 /** Saved images: WebP, the longest side at most 1000px (a card shows ~250px wide, 2× for sharp screens, with room). */
 export const CARD_MAX_SIDE = 1000;

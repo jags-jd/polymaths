@@ -10,7 +10,7 @@ import { getCard, getHero, listGames } from "@/lib/games/load";
 import { summarizeGames } from "@/lib/games/my-games";
 import { getProfileByIgn, getShowcaseRows } from "@/lib/profiles/queries";
 import { LIGHT_PRESETS } from "@/lib/profiles/theme";
-import { cardRow, progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
+import { progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
 import { profileGameOrder, profileTotals } from "@/lib/profiles/summary";
 import { getPlayerProgressRows } from "@/lib/progress/queries";
 
@@ -66,9 +66,9 @@ async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
   const games = profileGameOrder(started);
   const ownerGames = games.map((g) => g.game);
   const ownerProgress = progressBySlug(rows);
-  // The showcase (up to 12), then the card row (every earned achievement with a custom card).
+  // The showcase: up to 4 featured platinums, then up to 32 gold cards on the shelf.
   const cards = showcaseCards(
-    [...resolveShowcase(ownerGames, ownerProgress, showcaseRows, getCard), ...cardRow(ownerGames, ownerProgress, getCard)],
+    resolveShowcase(ownerGames, ownerProgress, showcaseRows, getCard),
     { isOwner, progressBySlug: progressBySlug(viewerRows) },
     getHero,
     getCard,
