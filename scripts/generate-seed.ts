@@ -16,8 +16,10 @@ import { join } from "node:path";
 import { games } from "../data/games/registry";
 import { pipId } from "../lib/games/ids";
 import { earnedAchievements } from "../lib/games/achievements";
+import { getCard } from "../lib/games/load";
 import { sectionTrackables, toProgressMap } from "../lib/games/progress";
 import type { Game } from "../lib/games/schema";
+import { showcasePart } from "../lib/profiles/showcase";
 import { profileLookInputSchema, type ProfileLookInput } from "../lib/profiles/theme";
 
 type SeedPlayer = {
@@ -62,11 +64,12 @@ const PLAYERS: SeedPlayer[] = [
     displayName: "Professor Quillsworth the Completionist",
     bio: "",
     joined: "2026-11-21T07:05:00Z",
-    games: { "elden-ring": 1, "yoshis-crafted-world": 1, "super-mario-world": 0.12, "stellar-blade": 0.3, "final-fantasy-vii-remake-intergrade": 0.05 },
-    // A chosen showcase with a carousel and spoilers; "50 bosses" shows as its highest earned step.
+    games: { "elden-ring": 1, "yoshis-crafted-world": 1, "super-mario-world": 1, "stellar-blade": 0.3, "final-fantasy-vii-remake-intergrade": 0.05 },
+    // A chosen showcase: four platinums in the carousel, and a hand-picked shelf of
+    // gold cards (some of Super Mario World's, in Quill's order, spoilers included).
     showcase: {
-      featured: ["er-ach-malenia", "er-ach-100-percent", "ycw-ach-100-percent", "er-ach-promised-consort-radahn"],
-      shelf: ["er-ach-bosses-50", "er-ach-platinum-trophy", "ycw-ach-every-red-coin-set", "ycw-ach-beat-kamek", "er-ach-legendary-30"],
+      featured: ["er-ach-100-percent", "ycw-ach-100-percent", "er-ach-platinum-trophy", "ycw-ach-every-achievement"],
+      shelf: ["smw-ach-special-zone-cleared", "smw-ach-exits-96", "smw-ach-bowser-both-doors", "smw-ach-star-world-cleared"],
     },
   },
   {
@@ -208,6 +211,13 @@ for (const player of PLAYERS) {
   );
   const ids = [...player.showcase.featured, ...player.showcase.shelf];
   for (const id of ids) if (!earned.has(id)) throw new Error(`${player.ign} hasn't earned showcase achievement ${id}`);
+  // Featured: platinums only; the shelf: golds with a card only (docs/decisions/2026-12-17-gold-card-shelf.md).
+  for (const id of ids) {
+    const game = games.find((g) => g.achievements?.some((a) => a.id === id))!;
+    const part = showcasePart(game, game.achievements!.find((a) => a.id === id)!, getCard);
+    const wanted = player.showcase.featured.includes(id) ? "featured" : "shelf";
+    if (part !== wanted) throw new Error(`${player.ign}'s showcase achievement ${id} can't go in ${wanted}`);
+  }
   out.push(
     "",
     `-- ${player.displayName}: chosen showcase`,

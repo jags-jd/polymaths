@@ -414,19 +414,6 @@ body {
   right: -22px;
   transform: rotate(36deg);
 }
-/* Shelf plates: stitched in their tier's colour. */
-[data-preset="yoshi"] [data-pf="plate"]::after,
-[data-preset="yoshi"] [data-pf="plate-spoiler"]::after {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1.5px dashed color-mix(in srgb, var(--plate-edge, #8c6230) 70%, transparent);
-  border-radius: 10px;
-  pointer-events: none;
-}
-[data-preset="yoshi"] [data-pf="plate-spoiler"]::after {
-  border-color: rgb(140 98 48 / 0.45);
-}
 /* Game boxes: sewn felt patches over the cover. */
 [data-preset="yoshi"] [data-pf="box"] {
   border: 3px solid #86602f;

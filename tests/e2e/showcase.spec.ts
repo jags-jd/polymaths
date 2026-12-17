@@ -3,24 +3,28 @@ import { expect, test } from "@playwright/test";
 import { admin, canUseLocalSupabase, createOnboardedUser, deleteTestUsers, signInAs, SKIP_REASON } from "./support/local-supabase";
 
 /**
- * The profile showcase, phase 0.5 step 4 — docs/decisions/2026-12-03-profile-achievements.md:
- * the default (best achievement featured), a chosen showcase as a carousel
- * that only moves when asked, and spoilers that follow the VIEWER.
+ * The profile showcase — docs/decisions/2026-12-03-profile-achievements.md and
+ * docs/decisions/2026-12-17-gold-card-shelf.md: platinums in the featured
+ * carousel (it only moves when asked), gold achievements with a card on the
+ * shelf as their cards. (Spoiler cards: tests/unit/components/profile/showcase-cards.test.tsx.)
  */
 
 test.skip(!canUseLocalSupabase, SKIP_REASON);
 test.afterAll(deleteTestUsers);
 
-const ER = "elden-ring";
-const FRAGMENTS = "er-collect-scadutree-fragments"; // gold, a meter to 50
-const SEEDS = "er-collect-golden-seeds"; // gold, a meter to 30
-const MALENIA = "er-boss-malenia-blade-of-miquella"; // gold, a spoiler entry
-const GODRICK = "er-boss-godrick-the-grafted"; // bronze: hidden
-const PLACIDUSAX = "er-boss-dragonlord-placidusax"; // silver: hidden
-const VALUES: Record<string, number> = { [FRAGMENTS]: 50, [SEEDS]: 30 };
+// Each earned by one tick.
+const ER_PLATINUM = ["elden-ring", "er-milestone-platinum-trophy"] as const; // platinum "Platinum trophy"
+const FF7R_PLATINUM = ["final-fantasy-vii-remake-intergrade", "ff7r-mastery-platinum"] as const; // platinum "Platinum Trophy"
+const SCARLET = ["stellar-blade", "sb-extra-boss-scarlet"] as const; // gold with a card, "Scarlet defeated"
+const NG_PLUS = ["stellar-blade", "sb-ngplus-complete"] as const; // gold with a card, "New Game+ finished"
+const SEEDS = ["elden-ring", "er-collect-golden-seeds", 30] as const; // gold, no card: never shown
+const FRAGMENTS = ["elden-ring", "er-collect-scadutree-fragments", 50] as const; // gold, no card: never shown
+const GODRICK = ["elden-ring", "er-boss-godrick-the-grafted"] as const; // bronze: hidden
 
-async function tick(userId: string, ...itemIds: string[]) {
-  const { error } = await admin.from("progress").insert(itemIds.map((item_id) => ({ user_id: userId, game_slug: ER, item_id, value: VALUES[item_id] ?? 1 })));
+type Tick = readonly [gameSlug: string, itemId: string, value?: number];
+
+async function tick(userId: string, ...ticks: Tick[]) {
+  const { error } = await admin.from("progress").insert(ticks.map(([game_slug, item_id, value]) => ({ user_id: userId, game_slug, item_id, value: value ?? 1 })));
   if (error) throw error;
 }
 
@@ -30,52 +34,46 @@ async function choose(userId: string, featured: string[], shelf: string[]) {
   if (error) throw error;
 }
 
-test("with nothing chosen, the best achievement is featured and the rest sit on the shelf", async ({ page }) => {
+test("with nothing chosen, the first platinum is featured and every gold with a card is on the shelf", async ({ page }) => {
   const owner = await createOnboardedUser("Default Owner");
-  await tick(owner.id, FRAGMENTS, SEEDS);
+  await tick(owner.id, ER_PLATINUM, SCARLET, NG_PLUS, SEEDS);
 
   await page.goto(`/u/${owner.ign}`);
   const showcase = page.getByRole("region", { name: "Showcase" });
-  await expect(showcase.getByText("2 achievements")).toBeVisible();
+  await expect(showcase.getByText("3 achievements")).toBeVisible();
   const featured = showcase.getByRole("region", { name: "Featured achievements" });
-  await expect(featured.getByRole("heading", { name: "50 Scadutree Fragments" })).toBeVisible();
+  await expect(featured.getByRole("heading", { name: "Platinum trophy" })).toBeVisible();
   // One featured: no carousel controls.
   await expect(featured.getByRole("button", { name: "Next featured achievement" })).toHaveCount(0);
-  await expect(showcase.getByRole("list", { name: "Shelf" }).getByRole("heading", { name: "30 Golden Seeds" })).toBeVisible();
 
-  // Jan's trophy images, not icons (2026-12-08), on the featured card and the shelf.
-  const trophy = /trophies(%2F|\/)(bronze|silver|gold|platinum)\.webp/;
-  await expect(featured.locator("img").first()).toHaveAttribute("src", trophy);
-  const card = showcase.getByRole("list", { name: "Shelf" }).getByRole("article").first();
-  await expect(card.locator("img")).toHaveAttribute("src", trophy);
-  // Hover firms up the tier plate's border (only where a pointer can hover: not the phone project).
-  if (test.info().project.name !== "desktop") return;
-  const border = () => card.evaluate((el) => getComputedStyle(el).borderTopColor);
-  const before = await border();
-  await card.hover();
-  await expect.poll(border).not.toBe(before);
+  // The shelf: each gold as its whole card, in game order.
+  const shelf = showcase.getByRole("list", { name: "Shelf" });
+  await expect(shelf.getByRole("article")).toHaveCount(2);
+  await expect(shelf.getByRole("article", { name: "Gold: Scarlet defeated, Stellar Blade" })).toBeVisible();
+  await expect(shelf.getByRole("article", { name: "Gold: New Game+ finished, Stellar Blade" })).toBeVisible();
+  await expect(shelf.locator("img").first()).toHaveAttribute("src", /card-[0-9a-f]{10}\.webp/);
+
+  // A gold without a card isn't shown anywhere.
+  await expect(showcase.getByText("30 Golden Seeds")).toHaveCount(0);
 });
 
-test("a chosen showcase is a carousel; spoilers stay hidden from visitors until revealed", async ({ page }) => {
+test("a chosen showcase: platinums in a carousel, golds in the player's order", async ({ page }) => {
   const owner = await createOnboardedUser("Carousel Owner");
-  await tick(owner.id, FRAGMENTS, SEEDS, MALENIA);
-  await choose(owner.id, ["er-ach-malenia", "er-ach-scadutree-fragments-50"], ["er-ach-golden-seeds-30"]);
+  await tick(owner.id, ER_PLATINUM, FF7R_PLATINUM, SCARLET, NG_PLUS);
+  await choose(owner.id, ["ff7r-ach-platinum-trophy", "er-ach-platinum-trophy"], ["sb-ach-new-game-plus", "sb-ach-scarlet"]);
 
   await page.goto(`/u/${owner.ign}`);
   const featured = page.getByRole("region", { name: "Featured achievements" });
   await expect(featured.getByText("1 / 2")).toBeVisible();
-  // A signed-out visitor hasn't beaten Malenia: the first card is a spoiler.
-  await expect(featured.getByRole("button", { name: "Spoiler, Gold, Elden Ring. Reveal" })).toBeVisible();
-  await expect(page.getByText("Felled Malenia, Blade of Miquella")).toHaveCount(0);
+  await expect(featured.getByRole("heading", { name: "Platinum Trophy", exact: true })).toBeVisible();
 
   await featured.getByRole("button", { name: "Next featured achievement" }).click();
   await expect(featured.getByText("2 / 2")).toBeVisible();
-  await expect(featured.getByRole("heading", { name: "50 Scadutree Fragments" })).toBeInViewport();
+  await expect(featured.getByRole("heading", { name: "Platinum trophy", exact: true })).toBeInViewport();
   await expect(featured.getByRole("button", { name: "Next featured achievement" })).toBeDisabled();
 
   // Arrow keys move it too.
   await featured.getByRole("button", { name: "Previous featured achievement" }).focus();
-  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowLeft");
   await expect(featured.getByText("1 / 2")).toBeVisible();
 
@@ -83,29 +81,32 @@ test("a chosen showcase is a carousel; spoilers stay hidden from visitors until 
   await page.waitForTimeout(1500);
   await expect(featured.getByText("1 / 2")).toBeVisible();
 
-  await featured.getByRole("button", { name: "Spoiler, Gold, Elden Ring. Reveal" }).click();
-  await expect(featured.getByRole("heading", { name: "Felled Malenia, Blade of Miquella" })).toBeVisible();
+  const labels = await page.getByRole("list", { name: "Shelf" }).getByRole("article").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
+  expect(labels).toEqual(["Gold: New Game+ finished, Stellar Blade", "Gold: Scarlet defeated, Stellar Blade"]);
 });
 
-test("bronze and silver achievements never show, even when chosen before", async ({ page }) => {
+test("golds without a card, golds saved as featured, and bronze never take a platinum's place", async ({ page }) => {
   const owner = await createOnboardedUser("Hidden Tiers");
-  await tick(owner.id, GODRICK, PLACIDUSAX, SEEDS);
-  await choose(owner.id, ["er-ach-godrick"], ["er-ach-placidusax", "er-ach-golden-seeds-30"]);
+  await tick(owner.id, GODRICK, SEEDS, SCARLET, FRAGMENTS);
+  // Saved before the 2026-12-17 rules: a gold as featured and golds without cards.
+  await choose(owner.id, ["sb-ach-scarlet", "er-ach-godrick"], ["er-ach-golden-seeds-30", "er-ach-scadutree-fragments-50"]);
 
   await page.goto(`/u/${owner.ign}`);
   const showcase = page.getByRole("region", { name: "Showcase" });
   await expect(showcase.getByText("1 achievement", { exact: true })).toBeVisible();
-  await expect(showcase.getByRole("heading", { name: "30 Golden Seeds" })).toBeVisible();
-  await expect(showcase.getByText(/Godrick|Placidusax|Spoiler/)).toHaveCount(0);
+  // The gold moves to the shelf; there's no carousel.
+  await expect(showcase.getByRole("region", { name: "Featured achievements" })).toHaveCount(0);
+  await expect(showcase.getByRole("list", { name: "Shelf" }).getByRole("article", { name: "Gold: Scarlet defeated, Stellar Blade" })).toBeVisible();
+  await expect(showcase.getByText(/Godrick|Golden Seeds|Scadutree|Spoiler/)).toHaveCount(0);
 });
 
-test("the owner sees their own spoilers; a player with nothing earned gets a plain line", async ({ page, context }) => {
-  const owner = await createOnboardedUser("Spoiler Owner");
-  await tick(owner.id, MALENIA);
+test("the owner sees their own platinum; a player with nothing earned gets a plain line", async ({ page, context }) => {
+  const owner = await createOnboardedUser("Platinum Owner");
+  await tick(owner.id, ER_PLATINUM);
   await signInAs(context, owner);
 
   await page.goto(`/u/${owner.ign}`);
-  await expect(page.getByRole("region", { name: "Featured achievements" }).getByRole("heading", { name: "Felled Malenia, Blade of Miquella" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Featured achievements" }).getByRole("heading", { name: "Platinum trophy" })).toBeVisible();
 
   const empty = await createOnboardedUser("Empty Shelf");
   await page.goto(`/u/${empty.ign}`);

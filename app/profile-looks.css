@@ -256,69 +256,6 @@
     text-transform: none !important;
   }
 
-  /* Shelf: a ruled list. */
-  & [data-pf="shelf"] {
-    display: block;
-    border-top: 2px solid var(--text);
-  }
-  & [data-pf="plate"],
-  & [data-pf="plate-spoiler"] {
-    display: grid;
-    grid-template-columns: 44px 1fr auto;
-    grid-template-areas:
-      "img name tier"
-      "img game tier";
-    column-gap: 16px;
-    row-gap: 2px;
-    align-items: center;
-    min-height: 0;
-    padding: 12px 10px;
-    border: 1px solid transparent;
-    border-bottom-color: rgb(22 21 26 / 0.18);
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    translate: none;
-  }
-  & [data-pf="plate"]:hover {
-    border-color: var(--text);
-    border-radius: 12px;
-    background: var(--surface);
-  }
-  & [data-pf="plate"] > span:first-child,
-  & [data-pf="plate-spoiler"] > svg {
-    grid-area: img;
-    grid-row: span 2;
-    width: 44px;
-    height: 44px;
-  }
-  & [data-pf="plate-words"],
-  & [data-pf="plate-words"] > p {
-    display: contents;
-  }
-  & [data-pf="plate"] h3,
-  & [data-pf="plate-spoiler"] [data-pf="plate-words"] > span:first-child {
-    grid-area: name;
-    font: 700 17px var(--font-body);
-  }
-  & [data-pf="plate-spoiler"] [data-pf="plate-words"] > span:last-child {
-    grid-area: game;
-    font-size: 13px;
-  }
-  & [data-pf="plate-game"] {
-    grid-area: game;
-    font-size: 13px;
-  }
-  & [data-pf="tier"] {
-    grid-area: tier;
-    font: 800 13px var(--font-display);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  & [data-pf="tier-dot"] {
-    display: none;
-  }
-
   /* Games: a small cover beside a big number and a bar. */
   & [data-pf="box"] {
     display: grid;
@@ -629,80 +566,6 @@
     font-weight: 900;
   }
 
-  /* Shelf: die-cut stickers stuck on the paper. */
-  & [data-pf="shelf"] {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px 18px;
-    padding: 6px;
-  }
-  & [data-pf="shelf"] > li {
-    width: 196px;
-  }
-  & [data-pf="shelf"] > li:nth-child(3n + 1) {
-    rotate: -3deg;
-  }
-  & [data-pf="shelf"] > li:nth-child(3n + 2) {
-    rotate: 2deg;
-  }
-  & [data-pf="shelf"] > li:nth-child(3n) {
-    rotate: -1deg;
-  }
-  & [data-pf="plate"],
-  & [data-pf="plate-spoiler"] {
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    min-height: 0;
-    padding: 14px 14px 16px;
-    border: 2px solid #fff;
-    border-radius: 22px;
-    background: #fff;
-    text-align: center;
-    box-shadow:
-      0 0 0 5px #fff,
-      0 0 0 6px rgb(0 0 0 / 0.08),
-      0 10px 18px -8px rgb(0 0 0 / 0.35);
-  }
-  & [data-pf="plate"]:hover {
-    border-color: var(--plate-edge);
-    translate: 0 -3px;
-  }
-  & [data-pf="plate"] > span:first-child {
-    width: 76px;
-    height: 76px;
-  }
-  & [data-pf="plate-words"] {
-    align-items: center;
-    gap: 2px;
-  }
-  & [data-pf="plate"] h3 {
-    font-size: 15px;
-    font-weight: 800;
-  }
-  & [data-pf="plate-words"] > p {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  & [data-pf="tier"] {
-    order: 2;
-    margin-top: 8px;
-    padding: 4px 9px;
-    border-radius: 999px;
-    background: var(--text);
-    color: #fff !important;
-    font: 900 11px var(--font-display);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-  & [data-tier="platinum"] [data-pf="tier"] {
-    background: var(--cool);
-  }
-  & [data-pf="tier-dot"] {
-    display: none;
-  }
-
   /* Games: cartridges. */
   & [data-pf="box"] {
     display: grid;
@@ -813,9 +676,6 @@
     }
     & [data-pf="hero-card"] {
       min-height: 260px;
-    }
-    & [data-pf="shelf"] > li {
-      width: calc(50% - 9px);
     }
   }
 }
@@ -957,52 +817,6 @@
     font-weight: 900;
   }
 
-  /* Shelf: sticker tiles in a grid. */
-  & [data-pf="shelf"] {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 14px;
-  }
-  & [data-pf="plate"],
-  & [data-pf="plate-spoiler"] {
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    min-height: 0;
-    padding: 14px 10px 12px;
-    border: 2px solid var(--text);
-    border-radius: 18px;
-    background: #fff;
-    text-align: center;
-    box-shadow: 0 4px 0 var(--text);
-  }
-  & [data-tier="platinum"] {
-    border-color: var(--cool);
-    background: #e9edff;
-    box-shadow: 0 4px 0 var(--cool);
-  }
-  & [data-pf="plate"]:hover {
-    border-color: var(--hot);
-    translate: 0 -2px;
-  }
-  & [data-pf="plate"] > span:first-child {
-    width: 64px;
-    height: 64px;
-  }
-  & [data-pf="plate-words"] {
-    align-items: center;
-    gap: 3px;
-  }
-  & [data-pf="plate"] h3 {
-    font-size: 13px;
-  }
-  & [data-pf="plate-words"] > p {
-    font-size: 11px;
-  }
-  & [data-pf="tier"],
-  & [data-pf="tier-dot"] {
-    display: none;
-  }
-
   /* Games: the cover in an ink frame, the number on a badge. */
   & [data-pf="box"] {
     border: 3px solid var(--text);
@@ -1079,10 +893,6 @@
     }
     & [data-pf="hero-card"] {
       min-height: 240px;
-    }
-    & [data-pf="shelf"] {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
     }
   }
 }

@@ -263,10 +263,10 @@ Rules:
 | ------ | ---- | ----- |
 | `user_id` | uuid | |
 | `achievement_id` | text | an achievement ID from the game data (see below) |
-| `position` | smallint | 1–12 |
+| `position` | smallint | 1–36 (up to 4 featured, then up to 32 on the shelf) |
 | `featured` | boolean | in the hero carousel; featured rows come first (`position` ≤ 4, a check constraint), so at most 4 |
 
-PK `(user_id, achievement_id)`, unique `(user_id, position)`. Public read, owner insert/delete, no update: settings replace the whole list through `replace_showcase(items jsonb)` (one transaction, `security invoker`, so RLS applies). An achievement can only be chosen if it's earned (`checkShowcaseChoice` in the `saveShowcase` action; the database doesn't know the game data). If it later stops being earned, the row stays but the profile hides it until it's earned again. A row for a ladder step shows the highest step earned in that ladder. With no rows, the profile shows the player's best 12 earned achievements, the best one featured. Rules in `lib/profiles/showcase.ts`; see `docs/decisions/2026-12-03-profile-achievements.md`.
+PK `(user_id, achievement_id)`, unique `(user_id, position)`. Public read, owner insert/delete, no update: settings replace the whole list through `replace_showcase(items jsonb)` (one transaction, `security invoker`, so RLS applies). An achievement can only be chosen if it's earned and in its part: platinums featured, golds with a card on the shelf (`checkShowcaseChoice` in the `saveShowcase` action; the database doesn't know the game data). If it later stops being earned, the row stays but the profile hides it until it's earned again. A row for a ladder step shows the highest step earned in that ladder. With no rows, the profile features the player's first platinum and shelves every earned gold with a card (up to 32). Rules in `lib/profiles/showcase.ts`; see `docs/decisions/2026-12-03-profile-achievements.md` and `docs/decisions/2026-12-17-gold-card-shelf.md`.
 
 **Achievements in the game data** (`data/games/<slug>/achievements.ts`, Zod `achievementSchema` in `lib/games/schema.ts`, worked out in `lib/games/achievements.ts`): hand-picked, permanent IDs with the game's prefix (never renamed or reused; `retired: true` to drop one). Each has `name`, `tier` (`bronze | silver | gold | platinum`), optional `why` (shown under the name), a `badge` (one of our own icons) and one condition in `when`:
 

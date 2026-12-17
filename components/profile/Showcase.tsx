@@ -8,7 +8,7 @@ import { TrophyImage } from "@/components/profile/TrophyImage";
 import { heroImageStyle } from "@/lib/games/hero";
 import type { CardArt, Hero } from "@/lib/games/load";
 import type { ShowcaseCard } from "@/lib/profiles/showcase";
-import { TIER_CARD_MUTED, TIER_CARD_TEXT, TIER_CARDS, TIER_COLORS, TIER_INK } from "@/lib/themes/tokens";
+import { TIER_COLORS, TIER_EDGES, TIER_INK } from "@/lib/themes/tokens";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,13 +17,11 @@ import { cn } from "@/lib/utils";
  * game's look (a platinum shows its game's hero image, "Poster", Jan
  * 2026-12-08); with 2–4 it's a carousel (arrows, dots, "2 / 4", swipe, arrow
  * keys) that never moves by itself. CSS scroll-snap, no carousel package.
- * Below, the shelf: 4 across on desktop, 2 on phones, "tier plates" with
- * Jan's trophy images. Design: docs/design/showcase-options.html. The paper
- * looks (Jan, 2026-12-17) restyle the hero and the shelf in
- * app/profile-looks.css (`data-pf` hooks): Big type makes the shelf a ruled
- * list, Player card stickers, Sticker sheet tiles.
- * Between them, the card row (Jan, 2026-12-14): every earned achievement with
- * a custom card, as the whole portrait card, 4 across (2 on phones), up to 16.
+ * Featured holds platinums only. The paper looks (Jan, 2026-12-17) restyle the
+ * hero in app/profile-looks.css (`data-pf` hooks).
+ * Below, the shelf (Jan, 2026-12-17, docs/decisions/2026-12-17-gold-card-shelf.md):
+ * the gold achievements the player picked, each as its whole custom portrait
+ * card, 4 across (2 on phones), up to 32. The same on every look.
  *
  * Spoiler cards ("Spoiler · Gold · Elden Ring · tap to reveal") follow the
  * viewer's progress (worked out on the server); a reveal lasts for this visit.
@@ -36,27 +34,18 @@ export function Showcase({ cards }: { cards: readonly ShowcaseCard[] }) {
   const reveal = useCallback((id: string) => setRevealed((r) => new Set(r).add(id)), []);
   const isHidden = (card: ShowcaseCard) => card.hidden && !revealed.has(card.id);
 
-  const featured = cards.filter((c) => c.featured && !c.card);
-  const carded = cards.filter((c) => c.card);
-  const shelf = cards.filter((c) => !c.featured && !c.card);
+  const featured = cards.filter((c) => c.featured);
+  // A gold without a card isn't shown (resolveShowcase never sends one).
+  const shelf = cards.filter((c) => !c.featured && c.card);
 
   return (
     <div className="flex flex-col gap-3 sm:gap-3.5">
       {featured.length > 0 && <Hero cards={featured} isHidden={isHidden} reveal={reveal} />}
-      {carded.length > 0 && (
-        <ul aria-label="Cards" className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-4 sm:gap-3">
-          {carded.map((card) => (
-            <li key={card.id} className="flex">
-              {isHidden(card) ? <SpoilerCard card={card} onReveal={() => reveal(card.id)} /> : <AchievementCard card={card} art={card.card!} />}
-            </li>
-          ))}
-        </ul>
-      )}
       {shelf.length > 0 && (
-        <ul aria-label="Shelf" data-pf="shelf" className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-4 sm:gap-3">
+        <ul aria-label="Shelf" className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-4 sm:gap-3">
           {shelf.map((card) => (
             <li key={card.id} className="flex">
-              {isHidden(card) ? <SpoilerTrophy card={card} onReveal={() => reveal(card.id)} /> : <Trophy card={card} />}
+              {isHidden(card) ? <SpoilerCard card={card} onReveal={() => reveal(card.id)} /> : <AchievementCard card={card} art={card.card!} />}
             </li>
           ))}
         </ul>
@@ -168,7 +157,7 @@ const HERO =
   "group relative isolate flex min-h-[230px] flex-col justify-end overflow-hidden rounded-[calc(var(--radius-card)*0.85)] border-2 border-(--hero-border) transition-[border-color,box-shadow] duration-200 hover:border-(--hero-edge) hover:shadow-[inset_0_0_0_2px_var(--hero-edge)] motion-reduce:transition-none sm:min-h-[280px]";
 
 function heroVars(card: ShowcaseCard): CSSProperties {
-  return { "--hero-border": card.look.border, "--hero-edge": TIER_CARDS[card.tier].edge } as CSSProperties;
+  return { "--hero-border": card.look.border, "--hero-edge": TIER_EDGES[card.tier] } as CSSProperties;
 }
 
 /** One featured card; exported for the hero tool's live preview (/dev/heroes). */
@@ -268,7 +257,7 @@ function SpoilerHero({ card, onReveal }: { card: ShowcaseCard; onReveal: () => v
   );
 }
 
-// --- Card row ------------------------------------------------------------------
+// --- Shelf ---------------------------------------------------------------------
 
 /**
  * A custom achievement card (lib/games/cards.ts): the whole portrait image,
@@ -281,7 +270,7 @@ export function AchievementCard({ card, art }: { card: Pick<ShowcaseCard, "tier"
       data-pf="card"
       aria-label={`${TIER_WORD[card.tier]}: ${card.name}, ${card.gameTitle}`}
       className="group w-full transition-[translate,rotate,filter] duration-200 hover:drop-shadow-[0_10px_16px_var(--card-glow)] motion-safe:hover:-translate-y-1 motion-safe:hover:-rotate-1 motion-reduce:transition-none"
-      style={{ "--card-glow": `color-mix(in srgb, ${TIER_CARDS[card.tier].edge} 55%, transparent)` } as CSSProperties}
+      style={{ "--card-glow": `color-mix(in srgb, ${TIER_EDGES[card.tier]} 55%, transparent)` } as CSSProperties}
     >
       <Image
         src={art.src}
@@ -308,69 +297,6 @@ function SpoilerCard({ card, onReveal }: { card: ShowcaseCard; onReveal: () => v
       <span className="text-sm leading-[1.3] font-bold text-(--text)">Spoiler</span>
       <span className="text-xs">
         {TIER_WORD[card.tier]} · {card.gameTitle} · tap to reveal
-      </span>
-    </button>
-  );
-}
-
-// --- Shelf ---------------------------------------------------------------------
-
-/**
- * "Tier plates" (Jan, 2026-12-08; docs/design/showcase-options.html, shelf 1):
- * each tier has one look on every profile (TIER_CARDS). Hover: the border
- * firms up to the tier's edge colour and the card lifts.
- */
-// Phones: the trophy sits above the words (two cards across leave no room beside them).
-const TROPHY = "relative flex min-h-[96px] w-full flex-col items-start gap-2 rounded-[14px] border-[1.5px] p-3 sm:flex-row sm:items-center sm:gap-3 sm:px-3.5";
-
-function Trophy({ card }: { card: ShowcaseCard }) {
-  const plate = TIER_CARDS[card.tier];
-  return (
-    <article
-      data-pf="plate"
-      data-tier={card.tier}
-      aria-label={`${TIER_WORD[card.tier]}: ${card.name}, ${card.gameTitle}`}
-      className={cn(
-        TROPHY,
-        "group border-(--plate-soft) bg-(--plate-bg) transition-[border-color,box-shadow,translate] duration-150 hover:border-(--plate-edge) hover:shadow-[inset_0_0_0_1.5px_var(--plate-edge),0_8px_18px_-10px_var(--plate-edge)] motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none",
-      )}
-      style={{ "--plate-bg": plate.bg, "--plate-edge": plate.edge, "--plate-word": plate.word, "--plate-soft": `color-mix(in srgb, ${plate.edge} 45%, transparent)` } as CSSProperties}
-    >
-      <TrophyImage
-        tier={card.tier}
-        className="size-12 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none motion-reduce:group-hover:transform-none sm:size-14"
-      />
-      <div data-pf="plate-words" className="flex min-w-0 flex-col gap-1.5">
-        <h3 className="m-0 text-sm leading-[1.3] font-bold" style={{ color: TIER_CARD_TEXT }}>
-          {card.name}
-        </h3>
-        <p className="m-0 text-xs" style={{ color: TIER_CARD_MUTED }}>
-          <span data-pf="tier" className="font-bold" style={{ color: plate.word }}>
-            {TIER_WORD[card.tier]}
-          </span>
-          <span data-pf="tier-dot"> · </span>
-          <span data-pf="plate-game">{card.gameTitle}</span>
-        </p>
-      </div>
-    </article>
-  );
-}
-
-function SpoilerTrophy({ card, onReveal }: { card: ShowcaseCard; onReveal: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onReveal}
-      data-pf="plate-spoiler"
-      aria-label={`Spoiler, ${TIER_WORD[card.tier]}, ${card.gameTitle}. Reveal`}
-      className={cn(TROPHY, "cursor-pointer border-dashed border-(--border) bg-(--surface-2) text-left text-(--muted) outline-offset-2 hover:border-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)")}
-    >
-      <AchievementBadge name="spoiler" className="size-10 shrink-0 sm:size-12" />
-      <span data-pf="plate-words" className="flex min-w-0 flex-col gap-1.5">
-        <span className="text-sm leading-[1.3] font-bold text-(--text)">Spoiler</span>
-        <span className="text-xs">
-          {TIER_WORD[card.tier]} · {card.gameTitle} · tap to reveal
-        </span>
       </span>
     </button>
   );

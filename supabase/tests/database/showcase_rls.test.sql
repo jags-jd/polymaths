@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(11);
+select plan(13);
 
 insert into auth.users (id, email)
 values
@@ -49,16 +49,27 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$ select public.replace_showcase('[{"achievement_id":"a-1"},{"achievement_id":"a-2"},{"achievement_id":"a-3"},{"achievement_id":"a-4"},{"achievement_id":"a-5"},{"achievement_id":"a-6"},{"achievement_id":"a-7"},{"achievement_id":"a-8"},{"achievement_id":"a-9"},{"achievement_id":"a-10"},{"achievement_id":"a-11"},{"achievement_id":"a-12"},{"achievement_id":"a-13"}]') $$,
+  $$ select public.replace_showcase('[{"achievement_id":"a-1"},{"achievement_id":"a-2"},{"achievement_id":"a-3"},{"achievement_id":"a-4"},{"achievement_id":"a-5"},{"achievement_id":"a-6"},{"achievement_id":"a-7"},{"achievement_id":"a-8"},{"achievement_id":"a-9"},{"achievement_id":"a-10"},{"achievement_id":"a-11"},{"achievement_id":"a-12"},{"achievement_id":"a-13"},{"achievement_id":"a-14"},{"achievement_id":"a-15"},{"achievement_id":"a-16"},{"achievement_id":"a-17"},{"achievement_id":"a-18"},{"achievement_id":"a-19"},{"achievement_id":"a-20"},{"achievement_id":"a-21"},{"achievement_id":"a-22"},{"achievement_id":"a-23"},{"achievement_id":"a-24"},{"achievement_id":"a-25"},{"achievement_id":"a-26"},{"achievement_id":"a-27"},{"achievement_id":"a-28"},{"achievement_id":"a-29"},{"achievement_id":"a-30"},{"achievement_id":"a-31"},{"achievement_id":"a-32"},{"achievement_id":"a-33"},{"achievement_id":"a-34"},{"achievement_id":"a-35"},{"achievement_id":"a-36"},{"achievement_id":"a-37"}]') $$,
   '23514',
   null,
-  'at most 12 achievements'
+  'at most 36 achievements (4 featured + a 32-place shelf)'
 );
 
 select is(
   (select achievement_id from public.showcase where user_id = '11111111-1111-1111-1111-111111111111'),
   'sb-ach-story',
   'a refused save leaves the showcase as it was'
+);
+
+select lives_ok(
+  $$ select public.replace_showcase('[{"achievement_id":"a-1"},{"achievement_id":"a-2"},{"achievement_id":"a-3"},{"achievement_id":"a-4"},{"achievement_id":"a-5"},{"achievement_id":"a-6"},{"achievement_id":"a-7"},{"achievement_id":"a-8"},{"achievement_id":"a-9"},{"achievement_id":"a-10"},{"achievement_id":"a-11"},{"achievement_id":"a-12"},{"achievement_id":"a-13"},{"achievement_id":"a-14"},{"achievement_id":"a-15"},{"achievement_id":"a-16"},{"achievement_id":"a-17"},{"achievement_id":"a-18"},{"achievement_id":"a-19"},{"achievement_id":"a-20"},{"achievement_id":"a-21"},{"achievement_id":"a-22"},{"achievement_id":"a-23"},{"achievement_id":"a-24"},{"achievement_id":"a-25"},{"achievement_id":"a-26"},{"achievement_id":"a-27"},{"achievement_id":"a-28"},{"achievement_id":"a-29"},{"achievement_id":"a-30"},{"achievement_id":"a-31"},{"achievement_id":"a-32"},{"achievement_id":"a-33"},{"achievement_id":"a-34"},{"achievement_id":"a-35"},{"achievement_id":"a-36"}]') $$,
+  'a full showcase fits: 36 places'
+);
+
+select is(
+  (select max(position)::int from public.showcase where user_id = '11111111-1111-1111-1111-111111111111'),
+  36,
+  'the last place is 36'
 );
 
 select throws_ok(

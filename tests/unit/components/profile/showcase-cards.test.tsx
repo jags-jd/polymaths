@@ -5,7 +5,7 @@ import { Showcase } from "@/components/profile/Showcase";
 import type { ShowcaseCard } from "@/lib/profiles/showcase";
 import { profileHero } from "@/lib/themes/tokens";
 
-/** The card row sits between the featured hero and the shelf (Jan, 2026-12-14). */
+/** The shelf is the gold cards, below the featured hero (Jan, 2026-12-17; docs/decisions/2026-12-17-gold-card-shelf.md). */
 
 const base = (id: string, over: Partial<ShowcaseCard> = {}): ShowcaseCard => ({
   id,
@@ -23,33 +23,34 @@ const base = (id: string, over: Partial<ShowcaseCard> = {}): ShowcaseCard => ({
   ...over,
 });
 
-describe("Showcase card row", () => {
+describe("Showcase shelf", () => {
   const html = renderToStaticMarkup(
     <Showcase
       cards={[
-        base("featured-one", { featured: true }),
-        base("shelf-one", { tier: "silver" }),
+        base("featured-one", { tier: "platinum", featured: true }),
+        base("no-card-gold"),
         base("carded-one", { card: { src: "/games/super-mario-world/card-0123456789.webp", alt: "Dragon Coin card" } }),
         base("carded-spoiler", { card: { src: "/games/super-mario-world/card-abcdef0123.webp", alt: "Special Zone card" }, hidden: true }),
       ]}
     />,
   );
+  const shelf = html.slice(html.indexOf('aria-label="Shelf"'));
 
-  it("puts the cards between the hero and the shelf", () => {
+  it("puts the shelf below the hero", () => {
     const hero = html.indexOf('aria-label="Featured achievements"');
-    const cards = html.indexOf('aria-label="Cards"');
-    const shelf = html.indexOf('aria-label="Shelf"');
     expect(hero).toBeGreaterThanOrEqual(0);
-    expect(cards).toBeGreaterThan(hero);
-    expect(shelf).toBeGreaterThan(cards);
+    expect(html.indexOf('aria-label="Shelf"')).toBeGreaterThan(hero);
   });
 
-  it("shows the whole card image with its alt text, and a spoiler card face down", () => {
-    const row = html.slice(html.indexOf('aria-label="Cards"'), html.indexOf('aria-label="Shelf"'));
-    expect(row).toContain('alt="Dragon Coin card"');
-    expect(row).toContain('aria-label="Gold: carded-one, Super Mario World"');
-    expect(row).not.toContain("Special Zone card");
-    expect(row).toContain("tap to reveal");
-    expect(row).not.toContain("shelf-one");
+  it("shows each whole card image with its alt text, and a spoiler card face down", () => {
+    expect(shelf).toContain('alt="Dragon Coin card"');
+    expect(shelf).toContain('aria-label="Gold: carded-one, Super Mario World"');
+    expect(shelf).not.toContain("Special Zone card");
+    expect(shelf).toContain("tap to reveal");
+  });
+
+  it("never shows a gold without a card, and has no tier plates", () => {
+    expect(html).not.toContain("no-card-gold");
+    expect(html).not.toContain('data-pf="plate"');
   });
 });

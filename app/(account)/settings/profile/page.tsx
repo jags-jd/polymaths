@@ -10,11 +10,10 @@ import { ProfileSettingsForm } from "@/components/settings/ProfileSettingsForm";
 import { ShowcaseEditor, type EditorItem } from "@/components/settings/ShowcaseEditor";
 import { ProfileThemeStyle } from "@/components/themes/ThemeStyle";
 import { getMyProfile, getSessionUser } from "@/lib/auth/session";
-import { defaultShowcase } from "@/lib/games/achievements";
 import { getCard, getHero, listGames } from "@/lib/games/load";
 import { formatChangeDate, nextIgnChangeAt } from "@/lib/profiles/ign-change";
 import { getShowcaseRows } from "@/lib/profiles/queries";
-import { cardRow, earnedForShowcase, progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
+import { earnedForShowcase, progressBySlug, resolveShowcase, showcaseCards } from "@/lib/profiles/showcase";
 import { summarizeGames } from "@/lib/games/my-games";
 import { profileGameOrder, profileTotals } from "@/lib/profiles/summary";
 import { getPlayerProgressRows } from "@/lib/progress/queries";
@@ -55,9 +54,9 @@ async function Settings() {
   const [rows, showcaseRows] = await Promise.all([getPlayerProgressRows(user.id), getShowcaseRows(user.id)]);
   const games = listGames();
   const progress = progressBySlug(rows);
-  // Achievements with a custom card aren't here: they show in the card row by themselves.
+  // Platinums (featured) and golds with a card (the shelf); other golds aren't shown until they get a card.
   const shown = resolveShowcase(games, progress, showcaseRows, getCard);
-  const earned = defaultShowcase(earnedForShowcase(games, progress, getCard), Number.POSITIVE_INFINITY);
+  const earned = earnedForShowcase(games, progress, getCard);
   const items: EditorItem[] = earned.map(({ game, achievement }) => ({
     id: achievement.id,
     name: achievement.name,
@@ -76,7 +75,7 @@ async function Settings() {
   const startedGames = profileGameOrder(started);
   const previewGames = startedGames.map((g) => g.game);
   const previewCards = showcaseCards(
-    [...resolveShowcase(previewGames, progress, showcaseRows, getCard), ...cardRow(previewGames, progress, getCard)],
+    resolveShowcase(previewGames, progress, showcaseRows, getCard),
     { isOwner: false, progressBySlug: new Map() },
     getHero,
     getCard,

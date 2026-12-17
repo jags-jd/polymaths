@@ -1,6 +1,6 @@
 # Gold achievements
 
-Every gold achievement, by game, and whether it has a card yet. Cards are added with the dev-only card tool `/dev/cards` (see `docs/themes.md`, "Showcase"). The ID in brackets is what the tool and `art.ts` use (`card-<id>`).
+Every gold achievement, by game, and whether it has a card yet. A gold shows on profiles only once it has a card: the shelf is cards (`docs/decisions/2026-12-17-gold-card-shelf.md`). Cards are added with the dev-only card tool `/dev/cards` (see `docs/themes.md`, "Showcase"). The ID in brackets is what the tool and `art.ts` use (`card-<id>`).
 
 Listed 2026-12-15, the last three games updated 2026-12-17. Card ticks may be behind: `/dev/cards` is the live count. Games added after 2026-12-15 are not listed yet.
 

@@ -12,8 +12,8 @@ export const metadata: Metadata = { title: "Card tool · Polymaths", robots: { i
 
 /**
  * The card tool (Jan, 2026-12-14): add, replace or remove a custom card for a
- * gold achievement. On a profile, every earned achievement with a card shows
- * in the card row between the featured hero and the shelf (lib/games/cards.ts).
+ * gold achievement. A gold achievement goes on the profile shelf only once it
+ * has a card; players pick which (lib/profiles/showcase.ts).
  * Save writes the image and its art.ts entry. Development only: under
  * `pnpm build` / production this page is a 404. See docs/themes.md, "Showcase".
  */
