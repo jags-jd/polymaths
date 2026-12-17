@@ -83,7 +83,7 @@ async function Settings() {
   );
   // In parts, so the preview can put the sections in the chosen, unsaved order.
   const preview = profileParts({
-    profile: { ign: profile.ign, displayName: profile.displayName, bio: profile.bio, avatarUrl: profile.shownAvatarUrl, createdAt: profile.createdAt },
+    profile: { ign: profile.ign, displayName: profile.displayName, bio: profile.bio, avatarUrl: profile.shownAvatarUrl },
     totals: profileTotals(started),
     games: startedGames,
     cards: previewCards,

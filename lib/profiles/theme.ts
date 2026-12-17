@@ -15,12 +15,19 @@ import { z } from "zod";
  * are kept when saving.
  */
 
-/** The six presets are the site's looks (names as in docs/design/profile.html). Stored: never rename one. */
-export const PROFILE_PRESETS = ["default", "smw", "yoshi", "stellar", "souls", "square"] as const;
+/**
+ * The presets: `default`, `card` and `stickers` are the three paper looks
+ * (Jan, 2026-12-17; docs/design/profile-default-options.html: B, A and C);
+ * the rest are the site's game looks (docs/design/profile.html), now hidden.
+ * Stored: never rename one.
+ */
+export const PROFILE_PRESETS = ["default", "card", "stickers", "smw", "yoshi", "stellar", "souls", "square"] as const;
 export type ProfilePreset = (typeof PROFILE_PRESETS)[number];
 
 export const PROFILE_PRESET_NAMES: Record<ProfilePreset, string> = {
-  default: "Default",
+  default: "Big type",
+  card: "Player card",
+  stickers: "Sticker sheet",
   smw: "Super Mario World",
   yoshi: "Yoshi's Crafted World",
   stellar: "Stellar Blade",
@@ -29,16 +36,17 @@ export const PROFILE_PRESET_NAMES: Record<ProfilePreset, string> = {
 };
 
 /** Presets on a light page; tier colours there need a disc behind them (see Showcase). */
-export const LIGHT_PRESETS: ReadonlySet<ProfilePreset> = new Set(["default", "smw", "yoshi"]);
+export const LIGHT_PRESETS: ReadonlySet<ProfilePreset> = new Set(["default", "card", "stickers", "smw", "yoshi"]);
 
 export const DEFAULT_PRESET = "default" satisfies ProfilePreset;
 
 /**
- * The looks a player can pick (Jan, 2026-12-08). The others stay in the code
+ * The looks a player can pick: the three paper looks, Big type first as the
+ * default (Jan, 2026-12-17; Yoshi hidden the same day). The others stay in the code
  * (and in PROFILE_PRESET_TOKENS) but are hidden: a profile saved with one
  * shows as the default. To bring one back, add it here.
  */
-export const PICKABLE_PRESETS = ["default", "yoshi"] as const satisfies readonly ProfilePreset[];
+export const PICKABLE_PRESETS = ["default", "card", "stickers"] as const satisfies readonly ProfilePreset[];
 export type PickablePreset = (typeof PICKABLE_PRESETS)[number];
 
 export function isPickablePreset(preset: string): preset is PickablePreset {
@@ -46,17 +54,18 @@ export function isPickablePreset(preset: string): preset is PickablePreset {
 }
 
 /**
- * The profile's sections, in their default order (docs/spec.md, `sectionOrder`;
- * docs/design/profile.html): showcase, games, about. Phase 0.6 adds Top 8 and
- * activity here; saved orders then get them at the end (`normalizeSectionOrder`).
+ * The profile's sections, in their default order (docs/spec.md, `sectionOrder`):
+ * showcase, games. "About" (`bio`) was a section until Jan took it out on
+ * 2026-12-17: the bio now sits under the name, and a stored `bio` is dropped
+ * on read. Phase 0.6 adds Top 8 and activity here; saved orders then get them
+ * at the end (`normalizeSectionOrder`).
  */
-export const PROFILE_SECTIONS = ["showcase", "games", "bio"] as const;
+export const PROFILE_SECTIONS = ["showcase", "games"] as const;
 export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
 
 export const PROFILE_SECTION_NAMES: Record<ProfileSection, string> = {
   showcase: "Showcase",
   games: "Games",
-  bio: "About",
 };
 
 /**

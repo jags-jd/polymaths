@@ -23,12 +23,12 @@ export function Panel({ id, title, count, children }: { id: string; title: strin
           <span data-pf="label">{title}</span>
         </h2>
         {count !== undefined && (
-          <span className="font-(family-name:--font-number) text-sm text-(--muted) tabular-nums in-data-[preset=smw]:text-[10px] in-data-[preset=smw]:text-(--panel-head-text)">
+          <span data-pf="count" className="font-(family-name:--font-number) text-sm text-(--muted) tabular-nums in-data-[preset=smw]:text-[10px] in-data-[preset=smw]:text-(--panel-head-text)">
             {count}
           </span>
         )}
       </div>
-      <div className="px-4 pt-3 pb-4 sm:px-5 sm:pt-4 sm:pb-5 in-data-[preset=smw]:pt-4 sm:in-data-[preset=smw]:p-4">{children}</div>
+      <div data-pf="panel-body" className="px-4 pt-3 pb-4 sm:px-5 sm:pt-4 sm:pb-5 in-data-[preset=smw]:pt-4 sm:in-data-[preset=smw]:p-4">{children}</div>
     </section>
   );
 }

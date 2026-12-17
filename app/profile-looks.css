@@ -1,0 +1,1088 @@
+/*
+ * The paper profile looks (Jan, 2026-12-17; docs/design/profile-default-options.html,
+ * learned from verdiqt.app): Big type (`default`, B), Player card (`card`, A)
+ * and Sticker sheet (`stickers`, C). Colours and fonts are tokens
+ * (PROFILE_PRESET_TOKENS in lib/themes/tokens.ts); this is the layout and
+ * dressing, through the `data-pf` hooks on the profile components. One
+ * markup serves all three, so the settings preview can switch looks by
+ * changing `data-preset` alone.
+ *
+ * Unlayered on purpose: these rules beat Tailwind's utilities (which sit in
+ * a layer). Inline styles still win, hence the few `!important`s (a game
+ * box's own colour and font).
+ */
+
+/* ===== Shared by the three paper looks ==================================== */
+
+:is([data-preset="default"], [data-preset="card"], [data-preset="stickers"]) {
+  /* Sections sit straight on the paper: no panels. */
+  & [data-pf="panel"] {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  & [data-pf="panel"]:not([data-hero]) {
+    margin-top: 28px;
+  }
+  & [data-pf="panel-head"] {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0;
+    margin-bottom: 18px;
+    background: none;
+  }
+  & [data-pf="panel-body"] {
+    padding: 0;
+  }
+  & [data-pf="count"] {
+    font: 700 12px/1 var(--font-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  & [data-pf="band"] {
+    display: none;
+  }
+  & [data-pf="hero-body"] {
+    padding: 0;
+  }
+  & [data-pf="avatar"] {
+    margin: 0;
+    border: 0;
+  }
+  & [data-pf="total"] {
+    flex: none;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+  }
+  & [data-pf="total-n"] {
+    font-family: var(--font-number);
+  }
+  /* The handwritten note under the "at 100%" total, with its arrow. */
+  & [data-pf="note"] {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    width: max-content;
+    max-width: min(320px, 60vw);
+    font: 400 21px/1.1 var(--font-hand);
+    color: var(--hot-text);
+    text-align: left;
+    white-space: normal;
+    pointer-events: none;
+  }
+  & [data-pf="note-arrow"] {
+    position: absolute;
+    width: 44px;
+    height: 36px;
+  }
+  /* Room under the header for the note. */
+  & [data-hero]:has([data-pf="note"]) {
+    margin-bottom: 44px;
+  }
+  /* Game boxes: no dark shading on the covers (the looks put the words elsewhere or on a badge). */
+  & [data-pf="box"] {
+    text-shadow: none;
+  }
+  & [data-pf="box-count"] {
+    display: none;
+  }
+  & :is([data-pf="box-pct"], [data-pf="box-title"]) {
+    text-shadow: none;
+  }
+  /* A spoiler slide fills the carousel's height (the other slides can be taller). */
+  & [data-pf="track"] > div > button {
+    height: 100%;
+  }
+}
+
+/* ===== B · Big type (default) ============================================= */
+
+[data-preset="default"] {
+  & [data-pf="hero-body"] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "av ign edit"
+      "name name name"
+      "bio bio bio"
+      "totals totals totals";
+    align-items: center;
+    column-gap: 14px;
+    padding-top: 28px;
+  }
+  & [data-pf="who"] {
+    display: contents;
+  }
+  & [data-pf="avatar"] {
+    grid-area: av;
+    width: 52px;
+    height: 52px;
+    box-shadow: none;
+  }
+  & [data-pf="avatar"] [data-slot="avatar-fallback"] {
+    font-size: 18px;
+  }
+  & [data-pf="ign"] {
+    grid-area: ign;
+    margin: 0;
+    font: 600 16px var(--font-body);
+    color: var(--text);
+  }
+  & [data-pf="edit-wrap"] {
+    grid-area: edit;
+    margin: 0;
+  }
+  & [data-pf="edit"] {
+    border: 2px solid var(--text);
+    background: transparent;
+    color: var(--text);
+    font-weight: 700;
+  }
+  & [data-pf="edit"]:hover {
+    background: var(--text);
+    color: var(--surface);
+  }
+  & [data-pf="name"] {
+    grid-area: name;
+    margin-top: 22px;
+    font-size: clamp(46px, 9.5vw, 112px);
+    line-height: 0.88;
+    letter-spacing: -0.035em;
+  }
+  /* A red full stop: drawn, so it's not part of the name's text (empty alt: screen readers skip it). */
+  & [data-pf="name"]::after {
+    content: "." / "";
+    color: var(--hot);
+  }
+  & [data-pf="bio"] {
+    grid-area: bio;
+    margin-top: 18px;
+    max-width: 52ch;
+    font: 500 17px/1.45 var(--font-body);
+    color: var(--muted);
+  }
+  & [data-pf="totals"] {
+    grid-area: totals;
+    gap: 22px 56px;
+    margin-top: 36px;
+    padding-top: 22px;
+    border-top: 2px solid var(--text);
+  }
+  & [data-pf="total-n"] {
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  & [data-pf="total-label"] {
+    margin-top: 4px;
+    font: 600 14px var(--font-body);
+  }
+  & [data-total="complete"]:has([data-pf="note"]) [data-pf="total-n"] {
+    color: var(--hot-text);
+  }
+  & [data-pf="note"] {
+    top: calc(100% + 12px);
+    left: 46px;
+    rotate: -4deg;
+  }
+  & [data-pf="note-arrow"] {
+    left: -40px;
+    top: -26px;
+  }
+
+  /* The ribbon of games, tilted, running off both edges. */
+  & [data-pf="ribbon"] {
+    display: block;
+    margin: 36px calc(50% - 50vw) 8px;
+    overflow: hidden;
+    rotate: -2deg;
+    background: var(--text);
+    color: var(--surface);
+    padding: 14px 0;
+  }
+  & [data-pf="ribbon-text"] {
+    white-space: nowrap;
+    font: 800 26px/1 var(--font-display);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  & [data-pf="ribbon-star"] {
+    margin: 0 22px;
+    color: #2fcb8f;
+  }
+
+  & [data-pf="panel"] h2 {
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  /* Featured: the image on the left, the words on an ink panel on the right. */
+  & [data-pf="hero-card"][data-kind="poster"] {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    padding: 0;
+    border: 0;
+  }
+  & [data-pf="hero-art"] {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    min-height: 300px;
+    overflow: hidden;
+  }
+  & [data-pf="hero-caption"] {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    max-width: none;
+    border-radius: 0;
+    background: var(--text);
+    padding: 28px;
+  }
+  & [data-pf="hero-caption"] > span {
+    width: 72px;
+    height: 72px;
+  }
+  & [data-pf="hero-caption"] h3 {
+    font: 800 38px/0.95 var(--font-display) !important;
+    letter-spacing: -0.02em;
+    text-transform: none !important;
+  }
+
+  /* Shelf: a ruled list. */
+  & [data-pf="shelf"] {
+    display: block;
+    border-top: 2px solid var(--text);
+  }
+  & [data-pf="plate"],
+  & [data-pf="plate-spoiler"] {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    grid-template-areas:
+      "img name tier"
+      "img game tier";
+    column-gap: 16px;
+    row-gap: 2px;
+    align-items: center;
+    min-height: 0;
+    padding: 12px 10px;
+    border: 1px solid transparent;
+    border-bottom-color: rgb(22 21 26 / 0.18);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    translate: none;
+  }
+  & [data-pf="plate"]:hover {
+    border-color: var(--text);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  & [data-pf="plate"] > span:first-child,
+  & [data-pf="plate-spoiler"] > svg {
+    grid-area: img;
+    grid-row: span 2;
+    width: 44px;
+    height: 44px;
+  }
+  & [data-pf="plate-words"],
+  & [data-pf="plate-words"] > p {
+    display: contents;
+  }
+  & [data-pf="plate"] h3,
+  & [data-pf="plate-spoiler"] [data-pf="plate-words"] > span:first-child {
+    grid-area: name;
+    font: 700 17px var(--font-body);
+  }
+  & [data-pf="plate-spoiler"] [data-pf="plate-words"] > span:last-child {
+    grid-area: game;
+    font-size: 13px;
+  }
+  & [data-pf="plate-game"] {
+    grid-area: game;
+    font-size: 13px;
+  }
+  & [data-pf="tier"] {
+    grid-area: tier;
+    font: 800 13px var(--font-display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  & [data-pf="tier-dot"] {
+    display: none;
+  }
+
+  /* Games: a small cover beside a big number and a bar. */
+  & [data-pf="box"] {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    grid-template-areas:
+      "art pct"
+      "art title"
+      "art bar";
+    align-content: end;
+    column-gap: 16px;
+    aspect-ratio: auto;
+    padding: 0;
+    border: 0;
+    background: none !important;
+    color: var(--text);
+    overflow: visible;
+  }
+  & [data-pf="box-art"] {
+    position: relative;
+    inset: auto;
+    grid-area: art;
+    aspect-ratio: 3 / 4;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  & [data-pf="box-shade"],
+  & [data-pf="box-line"],
+  & [data-pf="crown"] {
+    display: none;
+  }
+  & [data-pf="box-numbers"] {
+    display: contents;
+  }
+  & [data-pf="box-pct"] {
+    grid-area: pct;
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+  }
+  & [data-pf="box-title"] {
+    grid-area: title;
+    padding: 0;
+    margin-top: 4px;
+    font: 600 14px/1.3 var(--font-body) !important;
+    text-transform: none !important;
+    color: var(--muted);
+  }
+  & [data-pf="box-bar"] {
+    grid-area: bar;
+    display: block;
+    height: 6px;
+    margin-top: 10px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgb(22 21 26 / 0.12);
+  }
+  & [data-pf="box-bar"] > span {
+    display: block;
+    height: 100%;
+    background: var(--text);
+  }
+  & [data-complete] [data-pf="box-pct"] {
+    color: var(--hot-text);
+  }
+  & [data-complete] [data-pf="box-bar"] > span {
+    background: var(--hot);
+  }
+}
+
+@media (min-width: 640px) {
+  /* 3 across (GameBoxes is 4 across): each needs room for the big number. */
+  [data-preset="default"] ul:has(> li > [data-pf="box"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+}
+
+@media (max-width: 639px) {
+  [data-preset="default"] {
+    & [data-pf="hero-body"] {
+      padding-top: 12px;
+    }
+    & [data-pf="totals"] {
+      justify-content: space-between;
+      gap: 12px;
+    }
+    & [data-pf="total-n"] {
+      font-size: 36px;
+    }
+    & [data-pf="total-label"] {
+      font-size: 12px;
+    }
+    & [data-pf="note"] {
+      left: 30px;
+      font-size: 19px;
+    }
+    & [data-pf="ribbon"] {
+      margin-top: 28px;
+    }
+    & [data-pf="ribbon-text"] {
+      font-size: 18px;
+    }
+    & [data-pf="panel"] h2 {
+      font-size: 30px;
+    }
+    & [data-pf="hero-card"][data-kind="poster"] {
+      grid-template-columns: 1fr;
+    }
+    & [data-pf="hero-art"] {
+      min-height: 190px;
+    }
+    & [data-pf="hero-caption"] {
+      padding: 20px;
+    }
+    & [data-pf="hero-caption"] h3 {
+      font-size: 28px !important;
+    }
+    & ul:has(> li > [data-pf="box"]) {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    & [data-pf="box"] {
+      grid-template-columns: 70px 1fr;
+    }
+    & [data-pf="box-pct"] {
+      font-size: 40px;
+    }
+  }
+}
+
+/* ===== A · Player card ===================================================== */
+
+[data-preset="card"] {
+  /* The card: red, a thick cobalt edge, a dashed line just inside. */
+  & [data-hero] {
+    position: relative;
+    border-radius: 28px;
+    background: var(--hot);
+    color: #fff;
+    padding: 30px 34px;
+    box-shadow:
+      0 10px 0 var(--cool),
+      0 24px 36px -14px rgb(22 21 26 / 0.35);
+  }
+  & [data-hero]::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 2px dashed rgb(255 255 255 / 0.38);
+    border-radius: 20px;
+    pointer-events: none;
+  }
+  & [data-pf="hero-body"] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "av kicker totals"
+      "av name totals"
+      "av ign totals"
+      "av bio totals";
+    align-content: center;
+    align-items: center;
+    column-gap: 28px;
+  }
+  & [data-pf="who"] {
+    display: contents;
+  }
+  & [data-pf="avatar"] {
+    grid-area: av;
+    width: 118px;
+    height: 118px;
+    border: 6px solid #fff;
+    box-shadow: 0 6px 0 rgb(0 0 0 / 0.18);
+    rotate: -4deg;
+  }
+  & [data-pf="avatar"] [data-slot="avatar-fallback"] {
+    font-size: 40px;
+    background: var(--text);
+    color: #fff;
+  }
+  & [data-pf="kicker"] {
+    grid-area: kicker;
+    display: block;
+    align-self: end;
+    font: 700 12px var(--font-body);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  & [data-pf="name"] {
+    grid-area: name;
+    margin: 6px 0 4px;
+    font-size: clamp(32px, 5vw, 56px);
+    line-height: 0.95;
+  }
+  & [data-pf="ign"] {
+    grid-area: ign;
+    align-self: start;
+    margin: 0;
+    font: 600 16px var(--font-body);
+    color: #fff;
+    opacity: 0.9;
+  }
+  & [data-pf="bio"] {
+    grid-area: bio;
+    align-self: start;
+    max-width: 46ch;
+    font: 500 15px/1.45 var(--font-body);
+  }
+  & [data-pf="edit-wrap"] {
+    position: absolute;
+    top: -16px;
+    right: 40px;
+    z-index: 2;
+    margin: 0;
+  }
+  & [data-pf="edit"] {
+    border: 0;
+    background: var(--text);
+    color: #fff;
+    font-weight: 700;
+    rotate: 3deg;
+    box-shadow: 0 3px 0 rgb(0 0 0 / 0.25);
+  }
+  & [data-pf="edit"]:focus-visible {
+    outline-color: #fff;
+  }
+  /* The totals: three big round buttons. */
+  & [data-pf="totals"] {
+    grid-area: totals;
+    flex-wrap: nowrap;
+    gap: 14px;
+    margin: 0;
+  }
+  & [data-pf="total"] {
+    display: grid;
+    place-content: center;
+    width: 118px;
+    height: 118px;
+    padding: 0 10px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--text);
+    text-align: center;
+    box-shadow:
+      inset 0 -6px 0 #d7d5df,
+      0 5px 0 rgb(0 0 0 / 0.22);
+  }
+  & [data-pf="total-n"] {
+    font-size: 30px;
+    font-weight: 900;
+    font-stretch: 85%;
+    line-height: 1;
+  }
+  & [data-pf="total-label"] {
+    margin-top: 4px;
+    font: 600 11px/1.2 var(--font-body);
+  }
+  & [data-total="complete"]:has([data-pf="note"]) {
+    background: #ffd23f;
+    box-shadow:
+      inset 0 -6px 0 #e0b422,
+      0 5px 0 rgb(0 0 0 / 0.22);
+  }
+  & [data-total="complete"]:has([data-pf="note"]) [data-pf="total-label"] {
+    color: #5a4600;
+  }
+  & [data-pf="note"] {
+    top: calc(100% + 40px);
+    right: 50%;
+    rotate: -3deg;
+  }
+  & [data-pf="note-arrow"] {
+    right: -46px;
+    top: -34px;
+    rotate: 180deg;
+    scale: -1 1;
+  }
+
+  & [data-pf="panel"] h2 {
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  /* Featured: the caption as a white plate with a cobalt edge. */
+  & [data-pf="hero-card"] {
+    min-height: 360px;
+    border: 0;
+  }
+  & [data-pf="track"] {
+    border-radius: 24px;
+  }
+  & [data-pf="hero-caption"] {
+    background: #fff;
+    color: var(--text);
+    border-radius: 18px;
+    padding: 14px 18px 14px 14px;
+    rotate: -2deg;
+    box-shadow: 0 6px 0 var(--cool);
+    margin: 0 0 8px 8px;
+  }
+  & [data-pf="hero-caption"] p {
+    color: var(--muted);
+  }
+  & [data-pf="hero-caption"] h3 {
+    font-family: var(--font-display) !important;
+    font-weight: 900;
+  }
+
+  /* Shelf: die-cut stickers stuck on the paper. */
+  & [data-pf="shelf"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 18px;
+    padding: 6px;
+  }
+  & [data-pf="shelf"] > li {
+    width: 196px;
+  }
+  & [data-pf="shelf"] > li:nth-child(3n + 1) {
+    rotate: -3deg;
+  }
+  & [data-pf="shelf"] > li:nth-child(3n + 2) {
+    rotate: 2deg;
+  }
+  & [data-pf="shelf"] > li:nth-child(3n) {
+    rotate: -1deg;
+  }
+  & [data-pf="plate"],
+  & [data-pf="plate-spoiler"] {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-height: 0;
+    padding: 14px 14px 16px;
+    border: 2px solid #fff;
+    border-radius: 22px;
+    background: #fff;
+    text-align: center;
+    box-shadow:
+      0 0 0 5px #fff,
+      0 0 0 6px rgb(0 0 0 / 0.08),
+      0 10px 18px -8px rgb(0 0 0 / 0.35);
+  }
+  & [data-pf="plate"]:hover {
+    border-color: var(--plate-edge);
+    translate: 0 -3px;
+  }
+  & [data-pf="plate"] > span:first-child {
+    width: 76px;
+    height: 76px;
+  }
+  & [data-pf="plate-words"] {
+    align-items: center;
+    gap: 2px;
+  }
+  & [data-pf="plate"] h3 {
+    font-size: 15px;
+    font-weight: 800;
+  }
+  & [data-pf="plate-words"] > p {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  & [data-pf="tier"] {
+    order: 2;
+    margin-top: 8px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--text);
+    color: #fff !important;
+    font: 900 11px var(--font-display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  & [data-tier="platinum"] [data-pf="tier"] {
+    background: var(--cool);
+  }
+  & [data-pf="tier-dot"] {
+    display: none;
+  }
+
+  /* Games: cartridges. */
+  & [data-pf="box"] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "art art"
+      "title pct";
+    align-items: center;
+    gap: 10px 8px;
+    aspect-ratio: auto;
+    padding: 10px 10px 14px;
+    border: 0;
+    border-radius: 16px 16px 22px 22px;
+    background: var(--text) !important;
+    box-shadow: 0 6px 0 #000;
+  }
+  & [data-pf="box"][data-complete] {
+    box-shadow:
+      0 6px 0 #000,
+      0 0 0 4px #ffd23f;
+  }
+  & [data-pf="box-art"] {
+    position: relative;
+    inset: auto;
+    grid-area: art;
+    aspect-ratio: 3 / 4;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  & [data-pf="box-shade"] {
+    display: none;
+  }
+  & [data-pf="crown"] {
+    top: 18px;
+    right: 18px;
+  }
+  & [data-pf="box-numbers"] {
+    display: contents;
+  }
+  & [data-pf="box-title"] {
+    grid-area: title;
+    padding: 0 0 0 4px;
+    font: 600 12px/1.2 var(--font-body) !important;
+    text-transform: none !important;
+    opacity: 0.8;
+  }
+  & [data-pf="box-pct"] {
+    grid-area: pct;
+    padding-right: 4px;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+  }
+}
+
+@media (max-width: 639px) {
+  [data-preset="card"] {
+    & [data-hero] {
+      padding: 24px 20px 26px;
+      border-radius: 22px;
+    }
+    & [data-pf="hero-body"] {
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        "av kicker"
+        "av name"
+        "av ign"
+        "bio bio"
+        "totals totals";
+      column-gap: 16px;
+    }
+    & [data-pf="avatar"] {
+      width: 78px;
+      height: 78px;
+      border-width: 4px;
+    }
+    & [data-pf="avatar"] [data-slot="avatar-fallback"] {
+      font-size: 26px;
+    }
+    & [data-pf="bio"] {
+      margin-top: 12px;
+    }
+    & [data-pf="totals"] {
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    & [data-pf="total"] {
+      width: 92px;
+      height: 92px;
+    }
+    & [data-pf="total-n"] {
+      font-size: 24px;
+    }
+    & [data-pf="edit-wrap"] {
+      right: 18px;
+    }
+    & [data-pf="note"] {
+      right: auto;
+      left: 30%;
+      font-size: 19px;
+    }
+    & [data-pf="note-arrow"] {
+      right: auto;
+      left: -38px;
+      rotate: none;
+      scale: none;
+    }
+    & [data-pf="hero-card"] {
+      min-height: 260px;
+    }
+    & [data-pf="shelf"] > li {
+      width: calc(50% - 9px);
+    }
+  }
+}
+
+/* ===== C · Sticker sheet =================================================== */
+
+[data-preset="stickers"] {
+  & [data-pf="hero-body"] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "av name edit"
+      "av ign edit"
+      "av bio edit"
+      "totals totals totals";
+    align-items: center;
+    column-gap: 26px;
+    padding-top: 16px;
+  }
+  & [data-pf="who"] {
+    display: contents;
+  }
+  & [data-pf="avatar"] {
+    grid-area: av;
+    width: 112px;
+    height: 112px;
+    rotate: -6deg;
+    box-shadow:
+      0 0 0 7px #fff,
+      0 0 0 8px rgb(0 0 0 / 0.08),
+      0 12px 20px -6px rgb(0 0 0 / 0.35);
+  }
+  & [data-pf="avatar"] [data-slot="avatar-fallback"] {
+    font-size: 38px;
+  }
+  & [data-pf="name"] {
+    grid-area: name;
+    align-self: end;
+    font-size: clamp(28px, 4.4vw, 46px);
+    line-height: 1;
+  }
+  & [data-pf="ign"] {
+    grid-area: ign;
+    align-self: start;
+    margin-top: 6px;
+    font: 600 16px var(--font-body);
+  }
+  & [data-pf="bio"] {
+    grid-area: bio;
+    align-self: start;
+    max-width: 52ch;
+    font: 500 15px/1.45 var(--font-body);
+  }
+  & [data-pf="edit-wrap"] {
+    grid-area: edit;
+    margin: 0;
+  }
+  & [data-pf="edit"] {
+    border: 0;
+    border-radius: 12px;
+    background: var(--text);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 0 #000;
+  }
+  /* The totals: chunky chips with a hard ink shadow. */
+  & [data-pf="totals"] {
+    grid-area: totals;
+    gap: 14px;
+    margin-top: 26px;
+  }
+  & [data-pf="total"] {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 16px;
+    border: 2px solid var(--text);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 0 var(--text);
+  }
+  & [data-pf="total-n"] {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  & [data-pf="total-label"] {
+    font: 600 13px var(--font-body);
+  }
+  & [data-total="complete"]:has([data-pf="note"]) {
+    border-color: var(--hot);
+    background: var(--hot);
+    color: #fff;
+    box-shadow: 0 4px 0 #9c1216;
+  }
+  & [data-total="complete"]:has([data-pf="note"]) [data-pf="total-label"] {
+    color: #fff;
+  }
+  & [data-pf="note"] {
+    top: calc(100% + 26px);
+    left: 40px;
+    rotate: -3deg;
+  }
+  & [data-pf="note-arrow"] {
+    left: -40px;
+    top: -30px;
+  }
+
+  & [data-pf="panel"] h2 {
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  /* Featured: an ink frame with a hard shadow; the caption a white label. */
+  & [data-pf="track"] {
+    border: 3px solid var(--text);
+    border-radius: 20px;
+    box-shadow: 0 6px 0 var(--text);
+  }
+  & [data-pf="hero-card"] {
+    min-height: 330px;
+    border: 0;
+    border-radius: 0;
+  }
+  & [data-pf="hero-caption"] {
+    align-self: flex-end;
+    border: 3px solid var(--text);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  & [data-pf="hero-caption"] p {
+    color: var(--muted);
+  }
+  & [data-pf="hero-caption"] h3 {
+    font-family: var(--font-display) !important;
+    font-weight: 900;
+  }
+
+  /* Shelf: sticker tiles in a grid. */
+  & [data-pf="shelf"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+  }
+  & [data-pf="plate"],
+  & [data-pf="plate-spoiler"] {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    padding: 14px 10px 12px;
+    border: 2px solid var(--text);
+    border-radius: 18px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 4px 0 var(--text);
+  }
+  & [data-tier="platinum"] {
+    border-color: var(--cool);
+    background: #e9edff;
+    box-shadow: 0 4px 0 var(--cool);
+  }
+  & [data-pf="plate"]:hover {
+    border-color: var(--hot);
+    translate: 0 -2px;
+  }
+  & [data-pf="plate"] > span:first-child {
+    width: 64px;
+    height: 64px;
+  }
+  & [data-pf="plate-words"] {
+    align-items: center;
+    gap: 3px;
+  }
+  & [data-pf="plate"] h3 {
+    font-size: 13px;
+  }
+  & [data-pf="plate-words"] > p {
+    font-size: 11px;
+  }
+  & [data-pf="tier"],
+  & [data-pf="tier-dot"] {
+    display: none;
+  }
+
+  /* Games: the cover in an ink frame, the number on a badge. */
+  & [data-pf="box"] {
+    border: 3px solid var(--text);
+    border-radius: 14px;
+    box-shadow: 0 5px 0 var(--text);
+  }
+  & [data-pf="box"][data-complete] {
+    border-color: var(--hot);
+    box-shadow: 0 5px 0 #9c1216;
+  }
+  & [data-pf="box-shade"] {
+    background: linear-gradient(180deg, #000a 0%, #0000 30%);
+  }
+  & [data-pf="crown"] {
+    display: none;
+  }
+  /* The title stays on the cover here: keep it readable. */
+  & [data-pf="box-title"] {
+    text-shadow: 0 1px 2px #0009;
+  }
+  & [data-pf="box-numbers"] {
+    align-self: flex-end;
+  }
+  & [data-pf="box-pct"] {
+    padding: 3px 8px;
+    border: 2px solid var(--text);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  & [data-complete] [data-pf="box-pct"] {
+    border-color: var(--hot);
+    background: var(--hot);
+    color: #fff;
+  }
+}
+
+@media (max-width: 639px) {
+  [data-preset="stickers"] {
+    & [data-pf="hero-body"] {
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        "av name"
+        "av ign"
+        "bio bio"
+        "edit edit"
+        "totals totals";
+      column-gap: 18px;
+    }
+    & [data-pf="avatar"] {
+      width: 72px;
+      height: 72px;
+    }
+    & [data-pf="avatar"] [data-slot="avatar-fallback"] {
+      font-size: 24px;
+    }
+    & [data-pf="edit-wrap"] {
+      margin-top: 14px;
+    }
+    & [data-pf="totals"] {
+      gap: 10px;
+    }
+    & [data-pf="total"] {
+      padding: 8px 12px;
+    }
+    & [data-pf="total-n"] {
+      font-size: 20px;
+    }
+    & [data-pf="note"] {
+      font-size: 19px;
+    }
+    & [data-pf="hero-card"] {
+      min-height: 240px;
+    }
+    & [data-pf="shelf"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
+}

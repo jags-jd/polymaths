@@ -61,7 +61,9 @@ test("a player edits their name, bio and photo option, and the profile shows the
 
   await page.locator("form").getByRole("status").getByRole("link", { name: "View my profile" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Renamed Player" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "About" }).getByText("One world at a time.")).toBeVisible();
+  // The bio sits under the name in the header (About was removed, 2026-12-17).
+  await expect(page.getByRole("region", { name: "Renamed Player" }).getByText("One world at a time.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "About" })).toHaveCount(0);
   // Initials, no photo, in the profile and in the header.
   await expect(mainImages(page)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Account menu" }).locator("img")).toHaveCount(0);

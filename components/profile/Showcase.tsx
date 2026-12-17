@@ -18,7 +18,10 @@ import { cn } from "@/lib/utils";
  * 2026-12-08); with 2–4 it's a carousel (arrows, dots, "2 / 4", swipe, arrow
  * keys) that never moves by itself. CSS scroll-snap, no carousel package.
  * Below, the shelf: 4 across on desktop, 2 on phones, "tier plates" with
- * Jan's trophy images. Design: docs/design/showcase-options.html.
+ * Jan's trophy images. Design: docs/design/showcase-options.html. The paper
+ * looks (Jan, 2026-12-17) restyle the hero and the shelf in
+ * app/profile-looks.css (`data-pf` hooks): Big type makes the shelf a ruled
+ * list, Player card stickers, Sticker sheet tiles.
  * Between them, the card row (Jan, 2026-12-14): every earned achievement with
  * a custom card, as the whole portrait card, 4 across (2 on phones), up to 16.
  *
@@ -50,7 +53,7 @@ export function Showcase({ cards }: { cards: readonly ShowcaseCard[] }) {
         </ul>
       )}
       {shelf.length > 0 && (
-        <ul aria-label="Shelf" className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-4 sm:gap-3">
+        <ul aria-label="Shelf" data-pf="shelf" className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-4 sm:gap-3">
           {shelf.map((card) => (
             <li key={card.id} className="flex">
               {isHidden(card) ? <SpoilerTrophy card={card} onReveal={() => reveal(card.id)} /> : <Trophy card={card} />}
@@ -98,6 +101,7 @@ function Hero({ cards, isHidden, reveal }: { cards: readonly ShowcaseCard[]; isH
     <section data-pf="carousel" aria-roledescription="carousel" aria-label="Featured achievements" onKeyDown={many ? onKeyDown : undefined} className="relative">
       <div
         ref={track}
+        data-pf="track"
         className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[calc(var(--radius-card)*0.85)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {cards.map((card, i) => (
@@ -179,14 +183,16 @@ export function HeroCard({ card }: { card: ShowcaseCard }) {
 function PosterHero({ card, hero }: { card: ShowcaseCard; hero: Hero }) {
   return (
     <article
+      data-pf="hero-card"
+      data-kind="poster"
       aria-label={`${TIER_WORD[card.tier]}: ${card.name}, ${card.gameTitle}`}
       className={cn(HERO, "p-3 text-white sm:p-5")}
       style={{ ...heroVars(card), background: card.look.deep }}
     >
-      <div aria-hidden="true" className="absolute inset-0 -z-10 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+      <div data-pf="hero-art" aria-hidden="true" className="absolute inset-0 -z-10 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
         <Image src={hero.src} alt="" fill sizes="(min-width: 1180px) 1100px, 100vw" style={heroImageStyle(hero.crop)} />
       </div>
-      <div className="flex max-w-[340px] items-center gap-2.5 rounded-[10px] bg-[#0E0C0C]/90 p-2.5 pr-4 sm:max-w-[380px] sm:gap-3 sm:p-3 sm:pr-5">
+      <div data-pf="hero-caption" className="flex max-w-[340px] items-center gap-2.5 rounded-[10px] bg-[#0E0C0C]/90 p-2.5 pr-4 sm:max-w-[380px] sm:gap-3 sm:p-3 sm:pr-5">
         <TrophyImage tier={card.tier} sizes="48px" className="size-10 shrink-0 sm:size-12" />
         <HeroWords card={card} compact />
       </div>
@@ -198,6 +204,8 @@ function PosterHero({ card, hero }: { card: ShowcaseCard; hero: Hero }) {
 function SolidHero({ card }: { card: ShowcaseCard }) {
   return (
     <article
+      data-pf="hero-card"
+      data-kind="solid"
       aria-label={`${TIER_WORD[card.tier]}: ${card.name}, ${card.gameTitle}`}
       className={cn(HERO, "p-5 text-white sm:p-7")}
       style={{ ...heroVars(card), background: card.look.mid }}
@@ -320,26 +328,28 @@ function Trophy({ card }: { card: ShowcaseCard }) {
   return (
     <article
       data-pf="plate"
+      data-tier={card.tier}
       aria-label={`${TIER_WORD[card.tier]}: ${card.name}, ${card.gameTitle}`}
       className={cn(
         TROPHY,
         "group border-(--plate-soft) bg-(--plate-bg) transition-[border-color,box-shadow,translate] duration-150 hover:border-(--plate-edge) hover:shadow-[inset_0_0_0_1.5px_var(--plate-edge),0_8px_18px_-10px_var(--plate-edge)] motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none",
       )}
-      style={{ "--plate-bg": plate.bg, "--plate-edge": plate.edge, "--plate-soft": `color-mix(in srgb, ${plate.edge} 45%, transparent)` } as CSSProperties}
+      style={{ "--plate-bg": plate.bg, "--plate-edge": plate.edge, "--plate-word": plate.word, "--plate-soft": `color-mix(in srgb, ${plate.edge} 45%, transparent)` } as CSSProperties}
     >
       <TrophyImage
         tier={card.tier}
         className="size-12 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none motion-reduce:group-hover:transform-none sm:size-14"
       />
-      <div className="flex min-w-0 flex-col gap-1.5">
+      <div data-pf="plate-words" className="flex min-w-0 flex-col gap-1.5">
         <h3 className="m-0 text-sm leading-[1.3] font-bold" style={{ color: TIER_CARD_TEXT }}>
           {card.name}
         </h3>
         <p className="m-0 text-xs" style={{ color: TIER_CARD_MUTED }}>
-          <span className="font-bold" style={{ color: plate.word }}>
+          <span data-pf="tier" className="font-bold" style={{ color: plate.word }}>
             {TIER_WORD[card.tier]}
-          </span>{" "}
-          · {card.gameTitle}
+          </span>
+          <span data-pf="tier-dot"> · </span>
+          <span data-pf="plate-game">{card.gameTitle}</span>
         </p>
       </div>
     </article>
@@ -356,7 +366,7 @@ function SpoilerTrophy({ card, onReveal }: { card: ShowcaseCard; onReveal: () =>
       className={cn(TROPHY, "cursor-pointer border-dashed border-(--border) bg-(--surface-2) text-left text-(--muted) outline-offset-2 hover:border-(--accent) focus-visible:outline-3 focus-visible:outline-(--accent)")}
     >
       <AchievementBadge name="spoiler" className="size-10 shrink-0 sm:size-12" />
-      <span className="flex min-w-0 flex-col gap-1.5">
+      <span data-pf="plate-words" className="flex min-w-0 flex-col gap-1.5">
         <span className="text-sm leading-[1.3] font-bold text-(--text)">Spoiler</span>
         <span className="text-xs">
           {TIER_WORD[card.tier]} · {card.gameTitle} · tap to reveal

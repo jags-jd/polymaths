@@ -292,6 +292,15 @@ export const PROFILE_TOKEN_NAMES = [
   "band-rule",
   /** Body text size on the profile (Elden Ring's Garamond reads larger). */
   "body-size",
+  /**
+   * The paper looks' two colours (Jan, 2026-12-17): `hot` (the logo red, for
+   * fills under white text), `hot-text` (a darker red for red text on paper),
+   * `cool` (cobalt). And the handwritten note's font.
+   */
+  "hot",
+  "hot-text",
+  "cool",
+  "font-hand",
 ] as const;
 
 const SMW_BROWN = "#6B4700";
@@ -317,6 +326,52 @@ const DEFAULT_PROFILE_TOKENS: Record<(typeof PROFILE_TOKEN_NAMES)[number], strin
   "total-text": "var(--muted)",
   "band-rule": "var(--panel-border) solid var(--border)",
   "body-size": "16px",
+  hot: "#E3262B",
+  "hot-text": "#C8191E",
+  cool: "#2745D8",
+  "font-hand": "var(--font-gochi-hand, cursive)",
+};
+
+const ONEST = `var(--font-onest, ${SANS})`;
+const TEKTUR = `var(--font-tektur, ${SANS})`;
+
+/**
+ * The paper looks (Jan, 2026-12-17; docs/design/profile-default-options.html,
+ * after verdiqt.app): a cool grey page with a faint dot grid, ink text, one
+ * chunky display face. Big type (`default`), Player card (`card`) and Sticker
+ * sheet (`stickers`) differ in their display face and in the CSS in
+ * app/profile-looks.css. Sections sit straight on the paper (no panels).
+ */
+const PAPER: Record<string, string> = {
+  ...DEFAULT_PROFILE_TOKENS,
+  bg: "#ECEBF1",
+  surface: "#FFFFFF",
+  "surface-2": "#F5F4F8",
+  border: "#CFCDD8",
+  text: "#16151A",
+  muted: "#55535E",
+  accent: "#16151A",
+  "on-accent": "#FFFFFF",
+  "done-bg": "#F5F4F8",
+  "done-border": "#16151A",
+  "header-bg": "#FFFFFF",
+  "header-text": "#16151A",
+  "header-stripe": "#E7E5E2",
+  "radius-card": "20px",
+  "radius-control": "999px",
+  "radius-box": "5px",
+  "name-weight": "600",
+  "font-body": ONEST,
+  "display-case": "none",
+  "shadow-card": "none",
+  band: "none",
+  "band-rule": "none",
+  "panel-border": "0px",
+  "total-bg": "transparent",
+  "total-text": "#55535E",
+  "pattern-color": "rgba(22, 21, 26, 0.13)",
+  "pattern-image": "radial-gradient(circle, var(--pattern-color) 1px, transparent 1.2px)",
+  "pattern-size": "22px 22px",
 };
 
 /** FF7 Remake's grid lines, in its mako green (the profile band). */
@@ -341,7 +396,17 @@ const STELLAR_PALETTE: Record<string, string> = {
 };
 
 export const PROFILE_PRESET_TOKENS: Record<ProfilePreset, Record<string, string>> = {
-  default: { ...THEMES.default, ...DEFAULT_PROFILE_TOKENS },
+  // Big type: Bricolage Grotesque, huge.
+  default: {
+    ...THEMES.default,
+    ...PAPER,
+    "font-display": `var(--font-bricolage, ${SANS})`,
+    "font-number": `var(--font-bricolage, ${SANS})`,
+    "display-weight": "800",
+  },
+  // Player card and Sticker sheet: Tektur, the squarer, game-like face.
+  card: { ...THEMES.default, ...PAPER, "font-display": TEKTUR, "font-number": TEKTUR, "display-weight": "900" },
+  stickers: { ...THEMES.default, ...PAPER, "font-display": TEKTUR, "font-number": TEKTUR, "display-weight": "900" },
   smw: {
     // The save file's look (docs/design/profile.html, [data-preset="smw"]),
     // with SMW's fixed fonts: Press Start 2P for titles and numbers, Pixelify

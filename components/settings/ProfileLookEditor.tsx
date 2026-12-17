@@ -142,7 +142,7 @@ function LivePreview({
           data-preset={preset}
           data-tone={LIGHT_PRESETS.has(preset) ? "light" : "dark"}
           style={tokensToStyle(profileTokens(preset)) as CSSProperties}
-          className="bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) bg-(position:--pattern-position) font-(family-name:--font-body) text-(--text) [zoom:0.8] sm:[zoom:0.55]"
+          className="overflow-x-clip bg-(--bg) bg-(image:--pattern-image) bg-(size:--pattern-size) bg-(position:--pattern-position) font-(family-name:--font-body) text-(--text) [zoom:0.8] sm:[zoom:0.55]"
         >
           {/* The site header, as on every page: the same white bar and logo whatever the preset. */}
           <div className="site-header">
@@ -157,9 +157,8 @@ function LivePreview({
   );
 }
 
-/** A radio card: a mini profile (band, avatar dot, panel) in the preset's colours, and its name. */
+/** A radio card: a tiny drawing of the look (paper, and its header in miniature) and its name. */
 function PresetOption({ preset, checked, onSelect }: { preset: PickablePreset; checked: boolean; onSelect: () => void }) {
-  const t = profileTokens(preset);
   return (
     <label
       className={cn(
@@ -168,15 +167,7 @@ function PresetOption({ preset, checked, onSelect }: { preset: PickablePreset; c
       )}
     >
       <input type="radio" name="profile-preset" value={preset} checked={checked} onChange={onSelect} className="sr-only" />
-      <span
-        aria-hidden="true"
-        className="relative h-12 w-18 shrink-0 overflow-hidden rounded-md border"
-        style={{ background: t.bg, borderColor: t.border }}
-      >
-        <span className="absolute inset-x-0 top-0 h-4" style={{ background: t.band }} />
-        <span className="absolute top-2.5 left-2 size-4 rounded-full border-2" style={{ background: t.accent, borderColor: t.surface }} />
-        <span className="absolute right-1.5 bottom-1.5 left-1.5 h-3 rounded-sm" style={{ background: t.surface, boxShadow: `inset 0 0 0 1px ${t.border}` }} />
-      </span>
+      <Swatch preset={preset} />
       <span className="min-w-0 flex-1 text-[15px] font-semibold">{PROFILE_PRESET_NAMES[preset]}</span>
       <span
         aria-hidden="true"
@@ -185,5 +176,40 @@ function PresetOption({ preset, checked, onSelect }: { preset: PickablePreset; c
         {checked && <span className="size-2 rounded-full bg-(--on-accent)" />}
       </span>
     </label>
+  );
+}
+
+/** The look in miniature, drawn from its own tokens (docs/design/profile-default-options.html). */
+function Swatch({ preset }: { preset: PickablePreset }) {
+  const t = profileTokens(preset);
+  const paper: CSSProperties = { backgroundColor: t.bg, backgroundImage: "radial-gradient(circle, rgba(22,21,26,.22) 0.8px, transparent 1px)", backgroundSize: "6px 6px" };
+  return (
+    <span aria-hidden="true" className="relative h-12 w-18 shrink-0 overflow-hidden rounded-md border" style={{ ...paper, borderColor: t.border }}>
+      {preset === "default" && (
+        <>
+          {/* Big type: a huge name, a red full stop, a rule. */}
+          <span className="absolute top-2 left-2 h-2.5 w-11 rounded-[2px]" style={{ background: t.text }} />
+          <span className="absolute top-5.5 left-2 h-2.5 w-7 rounded-[2px]" style={{ background: t.text }} />
+          <span className="absolute top-7 left-9.5 size-1.5 rounded-full" style={{ background: t.hot }} />
+          <span className="absolute right-2 bottom-2.5 left-2 h-px" style={{ background: t.text }} />
+        </>
+      )}
+      {preset === "card" && (
+        <>
+          {/* Player card: a red card on a cobalt edge, a white photo. */}
+          <span className="absolute inset-x-1.5 top-2 h-7 rounded-[5px]" style={{ background: t.hot, boxShadow: `0 2px 0 ${t.cool}` }} />
+          <span className="absolute top-3.5 left-3 size-4 rounded-full border-2 border-white" style={{ background: t.text }} />
+          <span className="absolute top-4 right-3 size-3 rounded-full bg-white" />
+        </>
+      )}
+      {preset === "stickers" && (
+        <>
+          {/* Sticker sheet: a sticker photo, chips with a hard ink shadow. */}
+          <span className="absolute top-1.5 left-2 size-5 rounded-full" style={{ background: t.text, boxShadow: "0 0 0 2px #fff" }} />
+          <span className="absolute bottom-2 left-2 h-3 w-6 rounded-[3px] border bg-white" style={{ borderColor: t.text, boxShadow: `0 1.5px 0 ${t.text}` }} />
+          <span className="absolute right-2 bottom-2 h-3 w-6 rounded-[3px]" style={{ background: t.hot, boxShadow: "0 1.5px 0 #9c1216" }} />
+        </>
+      )}
+    </span>
   );
 }
