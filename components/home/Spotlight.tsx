@@ -35,7 +35,7 @@ export function Spotlight({
 
   return (
     <Link
-      href={`/games/${game.slug}`}
+      prefetch={true} href={`/games/${game.slug}`}
       className="group relative isolate grid items-center gap-6 overflow-hidden rounded-3xl bg-neutral-950 p-5 text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-offset-4 sm:grid-cols-[200px_1fr] sm:gap-8 sm:p-8"
     >
       {cover && (

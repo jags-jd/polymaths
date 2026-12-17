@@ -51,16 +51,19 @@ export default function ProfilePage({ params }: PageProps<"/u/[ign]">) {
 }
 
 async function Profile({ params }: Pick<PageProps<"/u/[ign]">, "params">) {
-  const profile = await getProfileByIgn((await params).ign);
+  const { ign } = await params;
+  const [profile, viewer] = await Promise.all([getProfileByIgn(ign), getSessionUser()]);
   if (!profile) notFound();
 
-  const [rows, showcaseRows, viewer] = await Promise.all([getPlayerProgressRows(profile.id), getShowcaseRows(profile.id), getSessionUser()]);
+  const isOwner = viewer?.id === profile.id;
+  const [rows, showcaseRows, viewerRows] = await Promise.all([
+    getPlayerProgressRows(profile.id),
+    getShowcaseRows(profile.id),
+    // Only another signed-in player needs a separate spoiler check.
+    viewer && !isOwner ? getPlayerProgressRows(viewer.id) : [],
+  ]);
   const { started } = summarizeGames(listGames(), rows);
   const games = profileGameOrder(started);
-  const isOwner = viewer?.id === profile.id;
-
-  // Spoilers follow the viewer's progress, never the owner's (scope decision).
-  const viewerRows = viewer && !isOwner ? await getPlayerProgressRows(viewer.id) : [];
   const ownerGames = games.map((g) => g.game);
   const ownerProgress = progressBySlug(rows);
   // The showcase (up to 12), then the card row (every earned achievement with a custom card).

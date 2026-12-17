@@ -7,11 +7,15 @@ import { expect, test } from "@playwright/test";
  */
 test.use({ javaScriptEnabled: false });
 
-test("a game page loads as a skeleton in the game's look, with its title", async ({ page }) => {
+test("a game page shows public entries while progress loads", async ({ page }) => {
   await page.goto("/games/elden-ring");
   const loading = page.getByRole("status").filter({ hasText: "Loading the Elden Ring checklist" });
   await expect(loading).toHaveAttribute("aria-busy", "true");
   await expect(loading.getByText("Elden Ring", { exact: true })).toBeVisible();
+  await expect(loading.getByText("Margit, the Fell Omen", { exact: true })).toBeVisible();
+  await expect(loading.getByText(/Malenia/)).toHaveCount(0);
+  await expect(loading.getByRole("button")).toHaveCount(0);
+  await expect(loading.getByRole("progressbar")).toHaveCount(0);
   // The game's own background (Elden Ring's black), not the default white.
   const bg = await loading.evaluate((el) => getComputedStyle(el.parentElement!).backgroundColor);
   expect(bg).toBe("rgb(11, 10, 8)");
