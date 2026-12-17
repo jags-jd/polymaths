@@ -20,7 +20,7 @@ export function ShelfTile({ game, cover, progress, priority = false }: { game: T
   const color = profileBox(game).fill;
 
   return (
-    <Link href={`/games/${game.slug}`} className="group flex flex-col gap-2.5 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-offset-4">
+    <Link prefetch={true} href={`/games/${game.slug}`} className="group flex flex-col gap-2.5 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-offset-4">
       <CoverArt
         game={game}
         cover={cover}

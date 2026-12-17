@@ -118,7 +118,7 @@ export function HeaderSearch({ games }: { games: { slug: string; title: string }
                 {matches.map((g) => (
                   <li key={g.slug}>
                     <Link
-                      href={`/games/${g.slug}`}
+                      prefetch={true} href={`/games/${g.slug}`}
                       onClick={close}
                       className="block rounded-lg px-3 py-2 text-sm font-semibold outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
                     >

@@ -67,10 +67,9 @@ async function PlayerGameShell({ params }: Pick<Props, "params">) {
 }
 
 async function PlayerGame({ ign, game }: { ign: string; game: Game }) {
-  const profile = await getProfileByIgn(ign);
+  const [profile, viewer] = await Promise.all([getProfileByIgn(ign), getSessionUser()]);
   if (!profile) notFound();
 
-  const viewer = await getSessionUser();
   // Your own list is the editable one.
   if (viewer?.id === profile.id) redirect(`/games/${game.slug}`);
 

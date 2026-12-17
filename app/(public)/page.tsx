@@ -30,7 +30,11 @@ export default function HomePage() {
 }
 
 async function HomeForViewer() {
-  const [user, profile] = await Promise.all([getSessionUser(), getMyProfile()]);
+  const user = await getSessionUser();
+  const [profile, rows] = await Promise.all([
+    getMyProfile(),
+    user ? getPlayerProgressRows(user.id) : [],
+  ]);
 
   if (!user || !profile) {
     return (
@@ -53,7 +57,6 @@ async function HomeForViewer() {
     );
   }
 
-  const rows = await getPlayerProgressRows(user.id);
   const { started, others } = summarizeGames(listGames(), rows);
   const [latest, ...rest] = started;
 

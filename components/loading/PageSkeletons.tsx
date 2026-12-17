@@ -1,5 +1,7 @@
 import { FramedPanel, InnerBox } from "@/components/checklist/skins/smw-save-file/parts";
 import { PANEL } from "@/components/profile/Panel";
+import { ChecklistEntries } from "./ChecklistEntries";
+import { isSpoiler } from "@/lib/games/visibility";
 import type { Game } from "@/lib/games/schema";
 import { cn } from "@/lib/utils";
 
@@ -51,18 +53,23 @@ function ShelfSkeleton() {
   );
 }
 
-type SkeletonGame = Pick<Game, "title" | "skin">;
-
-/** A game's checklist: the save-file skin's shape for SMW, the shared layout's for the rest. */
-export function GameSkeleton({ game }: { game: SkeletonGame }) {
-  return game.skin ? <SaveFileSkeleton title={game.title} /> : <ChecklistSkeleton title={game.title} />;
+/** Only send public labels to the preview, never guessed scores or spoiler names. */
+export function GameSkeleton({ game }: { game: Game }) {
+  const sections = game.sections.map((section) => ({
+    title: section.title,
+    names: [...section.entries, ...(section.extras ?? []).flatMap((group) => group.entries)]
+      .filter((entry) => !entry.retired)
+      .map((entry) => isSpoiler(section, entry) ? null : entry.name),
+  }));
+  const entries = <ChecklistEntries sections={sections} saveFile={Boolean(game.skin)} />;
+  return game.skin ? <SaveFileSkeleton title={game.title}>{entries}</SaveFileSkeleton> : <ChecklistSkeleton title={game.title}>{entries}</ChecklistSkeleton>;
 }
 
 /**
  * The shared layout (ChecklistPage): summary card, section nav, then sections
  * of tiles. Without a title (the game isn't known yet) the title is a block too.
  */
-export function ChecklistSkeleton({ title }: { title?: string }) {
+export function ChecklistSkeleton({ title, children }: { title?: string; children?: React.ReactNode }) {
   return (
     <div className="flex-1 bg-(--bg) font-(family-name:--font-body) text-(--text)">
       <Loading label={title ? `Loading the ${title} checklist` : "Loading checklist"} className="mx-auto flex max-w-[1040px] flex-col gap-3 px-4 pt-8 pb-20 sm:pt-12">
@@ -79,7 +86,7 @@ export function ChecklistSkeleton({ title }: { title?: string }) {
               ) : (
                 <Bone className="h-10 w-3/4 sm:h-12" />
               )}
-              <Bone className="mt-1 h-4 w-56" />
+              {title ? <p className="m-0 text-lg">Loading progress&hellip;</p> : <Bone className="mt-1 h-4 w-56" />}
             </div>
             <div aria-hidden="true" className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
               {Array.from({ length: 4 }, (_, i) => (
@@ -99,7 +106,7 @@ export function ChecklistSkeleton({ title }: { title?: string }) {
         </div>
 
         <div className="mt-4 flex flex-col gap-10">
-          {[6, 3].map((tiles, s) => (
+          {children ?? [6, 3].map((tiles, s) => (
             <div key={s} aria-hidden="true" className="flex flex-col gap-4">
               <div className="flex items-center gap-3 border-b-2 border-(--border) pb-3">
                 <Bone className="h-7 w-48" />
@@ -119,7 +126,7 @@ export function ChecklistSkeleton({ title }: { title?: string }) {
 }
 
 /** Super Mario World's save file (SaveFile): the title panel, then world panels with rows. */
-function SaveFileSkeleton({ title }: { title: string }) {
+function SaveFileSkeleton({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex-1 bg-(--smw-page) bg-[radial-gradient(circle_at_10px_10px,var(--smw-dots)_2px,transparent_3px)] bg-size-[28px_28px] pb-16 font-(family-name:--font-body) text-xs leading-[1.6] text-(--smw-ink)">
       <Loading label={`Loading the ${title} checklist`} className="mx-auto max-w-[1040px] px-4">
@@ -132,7 +139,7 @@ function SaveFileSkeleton({ title }: { title: string }) {
             </div>
             <InnerBox className="flex flex-wrap items-center gap-x-7 gap-y-4 px-3.5 py-3.5 sm:px-5 sm:py-4">
               <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5">
-                <Bone className="h-4 w-2/5" />
+                <span>Loading progress&hellip;</span>
                 <Bone className="h-3.5 rounded-sm" />
                 <Bone className="h-4 w-3/5" />
               </div>
@@ -148,19 +155,7 @@ function SaveFileSkeleton({ title }: { title: string }) {
           </div>
         </div>
         <div className="flex flex-col gap-6">
-          {[5, 4].map((rows, w) => (
-            <FramedPanel key={w}>
-              <div className="flex items-center gap-x-3 px-3.5 py-2.5 sm:px-5 sm:py-3">
-                <Bone className="h-5 w-48 sm:h-6" />
-                <Bone className="ml-auto h-4 w-16" />
-              </div>
-              <InnerBox className="flex flex-col gap-1.5 px-1.5 py-1.5 sm:px-2.5 sm:py-2.5">
-                {Array.from({ length: rows }, (_, i) => (
-                  <Bone key={i} className="h-10 rounded-sm sm:h-12" />
-                ))}
-              </InnerBox>
-            </FramedPanel>
-          ))}
+          {children}
         </div>
       </Loading>
     </div>
