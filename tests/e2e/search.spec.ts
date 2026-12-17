@@ -34,9 +34,9 @@ test("the header's game search finds games by title and opens one", async ({ pag
   await expect(found.getByRole("link")).toHaveCount(1);
   await expect(found.getByRole("link", { name: "Final Fantasy VII Remake Intergrade" })).toBeVisible();
 
-  await search.fill("zelda");
+  await search.fill("tetris");
   await expect(found).toHaveCount(0);
-  await expect(page.getByText("No game matches “zelda”.")).toBeVisible();
+  await expect(page.getByText("No game matches “tetris”.")).toBeVisible();
   await noHorizontalScroll(page);
 
   // Arrow down into the list, Enter follows the link.
