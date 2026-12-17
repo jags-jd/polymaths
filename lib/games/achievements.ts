@@ -9,6 +9,18 @@ import { isEntryHidden, isSpoiler } from "@/lib/games/visibility";
  * here (like `isGoalDone` for goals), never through progress rows directly.
  */
 
+/**
+ * The tiers players see (Jan, 2026-12-17): only gold and platinum. Bronze and
+ * silver stay in the game data, hidden, not deleted: they're never earned into
+ * a showcase and don't count towards "every achievement".
+ * docs/decisions/2026-12-17-gold-and-platinum-only.md
+ */
+export const SHOWN_TIERS: readonly AchievementTier[] = ["gold", "platinum"];
+
+export function isShownAchievement(achievement: Achievement): boolean {
+  return !achievement.retired && SHOWN_TIERS.includes(achievement.tier);
+}
+
 /** What a `done` condition points at: an entry, or one trackable in it. */
 export type DoneTarget = { section: Section | null; entry: Entry; trackable: Trackable | null };
 
@@ -84,9 +96,9 @@ export function achievementValue(game: Game, achievement: Achievement, progress:
   return { done: isComplete(gameProgress(game, progress)) ? 1 : 0, target: 1 };
 }
 
-/** What an `all` achievement needs: every live achievement that isn't platinum (so never itself). */
+/** What an `all` achievement needs: every shown achievement that isn't platinum (so never itself). */
 export function otherAchievements(game: Game): Achievement[] {
-  return (game.achievements ?? []).filter((a) => !a.retired && a.tier !== "platinum");
+  return (game.achievements ?? []).filter((a) => isShownAchievement(a) && a.tier !== "platinum");
 }
 
 export function isAchievementEarned(game: Game, achievement: Achievement, progress: ProgressMap): boolean {
@@ -136,10 +148,11 @@ export function isAchievementHidden(game: Game, achievement: Achievement, viewer
 
 /**
  * The achievements a player has earned in one game, in data order, keeping
- * only the highest earned step of each ladder.
+ * only the highest earned step of each ladder. Hidden tiers are left out
+ * (SHOWN_TIERS), so a ladder shows nothing until its gold step.
  */
 export function earnedAchievements(game: Game, progress: ProgressMap): Achievement[] {
-  const earned = (game.achievements ?? []).filter((a) => isAchievementEarned(game, a, progress));
+  const earned = (game.achievements ?? []).filter((a) => isShownAchievement(a) && isAchievementEarned(game, a, progress));
   const best = new Map<string, Achievement>();
   for (const a of earned) {
     if (!("count" in a.when) || !a.when.ladder) continue;

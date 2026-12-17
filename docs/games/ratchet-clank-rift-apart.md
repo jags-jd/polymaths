@@ -55,16 +55,20 @@ None listed.
 
 ## Achievements
 
-Hand-picked profile achievements in `data/games/ratchet-clank-rift-apart/achievements.ts`. Not yet reviewed by Jan.
+Hand-picked profile achievements in `data/games/ratchet-clank-rift-apart/achievements.ts`. Golds re-picked 2026-12-17; not yet reviewed by Jan. Silver and bronze are hidden (`docs/decisions/2026-12-17-gold-and-platinum-only.md`).
 
 | Name | Tier | Condition |
 | ---- | ---- | --------- |
 | Checklist complete | platinum | The whole game at 100% |
-| Zurpstone collection complete | gold | At least 60 of { entryKind: "zurpstone" } (ladder "zurpstone") |
-| Weapon collection complete | gold | At least 60 of { entryKind: "weapon" } (ladder "weapon") |
-| Trophy collection complete | gold | At least 47 of { entryKind: "trophy" } (ladder "trophy") |
-| Crystal collection complete | gold | At least 30 of { entryKind: "crystal" } (ladder "crystal") |
-| Gold Bolt collection complete | gold | At least 25 of { entryKind: "gold-bolt" } (ladder "gold-bolt") |
+| Every trophy | gold | All 47 trophies |
+| Challenge Mode finished | gold | The story, twice |
+| Full arsenal | gold | All 20 weapons, fully upgraded |
+| Battleplex champion | gold | All 14 arena challenges |
+| Every Gold Bolt | gold | All 25 Gold Bolts |
+| Every armor piece | gold | All 24 pieces |
+| Every Spybot | gold | All 10 Spybots |
+| Every Zurpstone | gold | All 60 on Sargasso |
+| Every Blizon Crystal | gold | All 30 crystals |
 | Zurpstone milestone | silver | At least 30 of { entryKind: "zurpstone" } (ladder "zurpstone") |
 | Weapon milestone | silver | At least 30 of { entryKind: "weapon" } (ladder "weapon") |
 | Trophy milestone | silver | At least 23 of { entryKind: "trophy" } (ladder "trophy") |

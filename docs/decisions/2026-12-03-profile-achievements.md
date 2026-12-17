@@ -45,6 +45,10 @@ Reviewing the lists, Jan widened platinum, for every game:
 
 `data:validate` checks that a platinum `done` points at a trophy check, and that `all` only appears in games without a platinum trophy achievement.
 
+## Update (Jan, 2026-12-17): only gold and platinum show
+
+Bronze and silver are hidden everywhere, and `all` needs every gold only. See `2026-12-17-gold-and-platinum-only.md`.
+
 ## Consequences
 - New game data: `achievements` per game, validated by Zod and `data:validate` (filters must match something; IDs unique and permanent). Each game needs an achievements pass, reviewed by Jan.
 - The `showcase` table stores achievement IDs, not entry/section/game targets, plus which are featured.

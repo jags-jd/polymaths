@@ -2,7 +2,7 @@
 
 Every gold achievement, by game, and whether it has a card yet. Cards are added with the dev-only card tool `/dev/cards` (see `docs/themes.md`, "Showcase"). The ID in brackets is what the tool and `art.ts` use (`card-<id>`).
 
-Listed 2026-12-15: 63 gold achievements, 7 with a card.
+Listed 2026-12-15, the last three games updated 2026-12-17. Card ticks may be behind: `/dev/cards` is the live count. Games added after 2026-12-15 are not listed yet.
 
 ## Super Mario World (7) — all have cards
 
@@ -77,28 +77,39 @@ Listed 2026-12-15: 63 gold achievements, 7 with a card.
 - [ ] All 48 Missile Expansions (`mp4-ach-all-missile-expansions`)
 - [ ] All 14 Energy Tanks (`mp4-ach-all-energy-tanks`)
 
-## Ratchet & Clank: Rift Apart (5)
+## Ratchet & Clank: Rift Apart (9)
 
-Not reviewed yet: these came from the import and may be renamed or re-picked.
+Re-picked 2026-12-17, not reviewed yet.
 
-- [ ] Zurpstone collection complete: all 60 (`rcra-ach-zurpstone-collection-complete`)
-- [ ] Weapon collection complete: all 60 (`rcra-ach-weapon-collection-complete`)
-- [ ] Trophy collection complete: all 47 (`rcra-ach-trophy-collection-complete`)
-- [ ] Crystal collection complete: all 30 (`rcra-ach-crystal-collection-complete`)
-- [ ] Gold Bolt collection complete: all 25 (`rcra-ach-gold-bolt-collection-complete`)
+- [ ] Every trophy: All 47 trophies (`rcra-ach-trophy-collection-complete`)
+- [ ] Challenge Mode finished: The story, twice (`rcra-ach-challenge-mode`)
+- [ ] Full arsenal: All 20 weapons, fully upgraded (`rcra-ach-weapon-collection-complete`)
+- [ ] Battleplex champion: All 14 arena challenges (`rcra-ach-battleplex`)
+- [ ] Every Gold Bolt: All 25 Gold Bolts (`rcra-ach-gold-bolt-collection-complete`)
+- [ ] Every armor piece: All 24 pieces (`rcra-ach-all-armor`)
+- [ ] Every Spybot: All 10 Spybots (`rcra-ach-all-spybots`)
+- [ ] Every Zurpstone: All 60 on Sargasso (`rcra-ach-zurpstone-collection-complete`)
+- [ ] Every Blizon Crystal: All 30 crystals (`rcra-ach-crystal-collection-complete`)
 
-## Death Stranding Director's Cut (5)
+## Death Stranding Director's Cut (7)
 
-Not reviewed yet: these came from the import and may be renamed or re-picked.
+Re-picked 2026-12-17, not reviewed yet.
 
-- [ ] Trophy collection complete: all 57 (`dsdc-ach-trophy-collection-complete`)
-- [ ] Chip collection complete: all 56 (`dsdc-ach-chip-collection-complete`)
-- [ ] Star collection complete: all 36 (`dsdc-ach-star-collection-complete`)
-- [ ] Challenge collection complete: all 32 (`dsdc-ach-challenge-collection-complete`)
-- [ ] Structure collection complete: all 24 (`dsdc-ach-structure-collection-complete`)
+- [ ] Every trophy: All 57 trophies (`dsdc-ach-trophy-collection-complete`)
+- [ ] Five stars everywhere: All 36 facilities at five stars (`dsdc-ach-star-collection-complete`)
+- [ ] Premium porter: All 80 Premium delivery milestones (`dsdc-ach-premium-deliveries`)
+- [ ] S rank on every course: All 12 racetrack S ranks (`dsdc-ach-race-s-ranks`)
+- [ ] Every drill and ranked event: 28 firing range drills, 4 ranked events (`dsdc-ach-challenge-collection-complete`)
+- [ ] Every Memory Chip: All 56 Memory Chips (`dsdc-ach-chip-collection-complete`)
+- [ ] Master of structures: All 14 built, all 10 upgraded (`dsdc-ach-structure-collection-complete`)
 
-## Donkey Kong Bananza (1)
+## Donkey Kong Bananza (6)
 
-Not reviewed yet: this came from the import and may be renamed or re-picked.
+Re-picked 2026-12-17, not reviewed yet.
 
-- [ ] Check collection complete: all 54 (`dkb-ach-check-collection-complete`)
+- [ ] Every Banandium Gem mission: All 777, on every layer (`dkb-ach-all-gem-missions`)
+- [ ] Every fossil: All 696, on every layer (`dkb-ach-all-fossils`)
+- [ ] 1,000 bananas: The counter at 1,000 (`dkb-ach-1000-bananas`)
+- [ ] Emerald Rush legend: 2,000 rating points (`dkb-ach-emerald-rush-2000`)
+- [ ] Every elder's rehearsal: Post-game challenge (`dkb-ach-elder-rehearsals`)
+- [ ] Every Banandiumtone puzzle: All 8 on DK Island (`dkb-ach-banandiumtone-puzzles`)

@@ -64,7 +64,7 @@ const PLAYERS: SeedPlayer[] = [
     // A chosen showcase with a carousel and spoilers; "50 bosses" shows as its highest earned step.
     showcase: {
       featured: ["er-ach-malenia", "er-ach-100-percent", "ycw-ach-100-percent", "er-ach-promised-consort-radahn"],
-      shelf: ["er-ach-bosses-50", "er-ach-platinum-trophy", "ycw-ach-every-red-coin-set", "ycw-ach-beat-kamek", "er-ach-reached-haligtree"],
+      shelf: ["er-ach-bosses-50", "er-ach-platinum-trophy", "ycw-ach-every-red-coin-set", "ycw-ach-beat-kamek", "er-ach-legendary-30"],
     },
   },
   {
