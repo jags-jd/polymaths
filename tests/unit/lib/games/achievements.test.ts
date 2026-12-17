@@ -11,11 +11,11 @@ import { clone, fixtureGame, otherGame } from "@/tests/unit/fixtures/games";
 const map = (entries: Record<string, number>) => toProgressMap(Object.entries(entries).map(([item_id, value]) => ({ item_id, value })));
 
 const ACH = {
-  boss: { id: "fq-ach-boss", name: "Beat the Meadow Boss", tier: "bronze", badge: "skull", when: { done: "fq-meadow-boss" } },
+  boss: { id: "fq-ach-boss", name: "Beat the Meadow Boss", tier: "gold", badge: "skull", when: { done: "fq-meadow-boss" } },
   cave: { id: "fq-ach-cave", name: "Cleared Cave 1", tier: "gold", badge: "skull", when: { done: "fq-cave-1" } },
-  coins3: { id: "fq-ach-coins-3", name: "3 coins", tier: "bronze", badge: "coin", when: { count: { match: { trackableKind: "pips" }, count: "units" }, atLeast: 3, ladder: "coins" } },
-  coins6: { id: "fq-ach-coins-6", name: "Every coin", tier: "silver", badge: "coin", when: { count: { match: { trackableKind: "pips" }, count: "units" }, atLeast: 6, ladder: "coins" } },
-  caves: { id: "fq-ach-caves", name: "Reached the Caves", tier: "silver", badge: "flag", when: { reached: { section: "fq-caves" } } },
+  coins3: { id: "fq-ach-coins-3", name: "3 coins", tier: "gold", badge: "coin", when: { count: { match: { trackableKind: "pips" }, count: "units" }, atLeast: 3, ladder: "coins" } },
+  coins6: { id: "fq-ach-coins-6", name: "Every coin", tier: "gold", badge: "coin", when: { count: { match: { trackableKind: "pips" }, count: "units" }, atLeast: 6, ladder: "coins" } },
+  caves: { id: "fq-ach-caves", name: "Reached the Caves", tier: "gold", badge: "flag", when: { reached: { section: "fq-caves" } } },
   goal: { id: "fq-ach-goal", name: "Every exit", tier: "gold", badge: "exit", when: { done: "fq-goal-all-exits" } },
   all: { id: "fq-ach-all", name: "Fixture Quest 100%", tier: "platinum", badge: "crown", when: { complete: true } },
   every: { id: "fq-ach-every", name: "Every achievement", tier: "platinum", badge: "trophy", when: { all: true } },
@@ -148,6 +148,13 @@ describe("achievements: earned", () => {
     expect(isAchievementSpoiler(g, ACH.every)).toBe(false);
   });
 
+  it("bronze and silver are hidden, and every achievement doesn't need them", () => {
+    const g = withAchievements(ACH.every, ACH.boss, { ...ACH.caves, tier: "silver" }, { ...ACH.coins3, tier: "bronze" });
+    const boss = map({ "fq-meadow-boss-exit": 1 });
+    expect(achievementValue(g, ACH.every, boss)).toEqual({ done: 1, target: 1 });
+    expect(earnedAchievements(g, map({ "fq-meadow-boss-exit": 1, "fq-cave-1-gems": 1 })).map((a) => a.id)).toEqual(["fq-ach-every", "fq-ach-boss"]);
+  });
+
   it("a retired achievement is never earned", () => {
     expect(isAchievementEarned(game, { ...ACH.boss, retired: true }, map({ "fq-meadow-boss-exit": 1 }))).toBe(false);
   });
@@ -183,10 +190,10 @@ describe("defaultShowcase", () => {
   it("orders by tier, then each game's own order, and stops at the limit", () => {
     const other = { ...(otherGame as Game) };
     const earned = [
-      { game, achievement: ACH.boss as Achievement },
-      { game, achievement: ACH.coins6 as Achievement },
+      { game, achievement: { ...ACH.boss, tier: "bronze" } as Achievement },
+      { game, achievement: { ...ACH.coins6, tier: "silver" } as Achievement },
       { game: other, achievement: ACH.goal as Achievement },
-      { game, achievement: ACH.caves as Achievement },
+      { game, achievement: { ...ACH.caves, tier: "silver" } as Achievement },
       { game, achievement: ACH.all as Achievement },
     ];
     expect(defaultShowcase(earned).map((e) => e.achievement.id)).toEqual(["fq-ach-all", "fq-ach-goal", "fq-ach-coins-6", "fq-ach-caves", "fq-ach-boss"]);

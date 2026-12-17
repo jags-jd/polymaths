@@ -59,16 +59,18 @@ None listed.
 
 ## Achievements
 
-Hand-picked profile achievements in `data/games/death-stranding-directors-cut/achievements.ts`. Not yet reviewed by Jan.
+Hand-picked profile achievements in `data/games/death-stranding-directors-cut/achievements.ts`. Golds re-picked 2026-12-17; not yet reviewed by Jan. Silver and bronze are hidden (`docs/decisions/2026-12-17-gold-and-platinum-only.md`).
 
 | Name | Tier | Condition |
 | ---- | ---- | --------- |
 | Checklist complete | platinum | The whole game at 100% |
-| Trophy collection complete | gold | At least 57 of { entryKind: "trophy" } (ladder "trophy") |
-| Chip collection complete | gold | At least 56 of { entryKind: "chip" } (ladder "chip") |
-| Star collection complete | gold | At least 36 of { entryKind: "star" } (ladder "star") |
-| Challenge collection complete | gold | At least 32 of { entryKind: "challenge" } (ladder "challenge") |
-| Structure collection complete | gold | At least 24 of { entryKind: "structure" } (ladder "structure") |
+| Every trophy | gold | All 57 trophies |
+| Five stars everywhere | gold | All 36 facilities at five stars |
+| Premium porter | gold | All 80 Premium delivery milestones |
+| S rank on every course | gold | All 12 racetrack S ranks |
+| Every drill and ranked event | gold | 28 firing range drills, 4 ranked events |
+| Every Memory Chip | gold | All 56 Memory Chips |
+| Master of structures | gold | All 14 built, all 10 upgraded |
 | Trophy milestone | silver | At least 28 of { entryKind: "trophy" } (ladder "trophy") |
 | Chip milestone | silver | At least 28 of { entryKind: "chip" } (ladder "chip") |
 | Star milestone | silver | At least 18 of { entryKind: "star" } (ladder "star") |

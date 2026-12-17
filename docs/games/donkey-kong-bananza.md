@@ -60,12 +60,17 @@ None listed.
 
 ## Achievements
 
-Hand-picked profile achievements in `data/games/donkey-kong-bananza/achievements.ts`. Not yet reviewed by Jan.
+Hand-picked profile achievements in `data/games/donkey-kong-bananza/achievements.ts`. Golds re-picked 2026-12-17; not yet reviewed by Jan. Silver and bronze are hidden (`docs/decisions/2026-12-17-gold-and-platinum-only.md`).
 
 | Name | Tier | Condition |
 | ---- | ---- | --------- |
 | Checklist complete | platinum | The whole game at 100% |
-| Check collection complete | gold | At least 54 of { entryKind: "check" } (ladder "check") |
+| Every Banandium Gem mission | gold | All 777, on every layer |
+| Every fossil | gold | All 696, on every layer |
+| 1,000 bananas | gold | The counter at 1,000 |
+| Emerald Rush legend | gold | 2,000 rating points |
+| Every elder's rehearsal | gold | Post-game challenge |
+| Every Banandiumtone puzzle | gold | All 8 on DK Island |
 | Check milestone | silver | At least 27 of { entryKind: "check" } (ladder "check") |
 | Explore Ingot Isle Cave-In | bronze | A tick in Ingot Isle Cave-In |
 | Explore Lagoon Layer | bronze | A tick in Lagoon Layer |

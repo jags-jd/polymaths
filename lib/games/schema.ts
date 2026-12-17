@@ -226,7 +226,7 @@ export const achievementConditionSchema = z.union([
   z.strictObject({ reached: z.strictObject({ section: id, group: text.optional() }) }),
   /** The whole game at 100%. Always platinum. */
   z.strictObject({ complete: z.literal(true) }),
-  /** Every other (non-platinum) achievement in this game. Always platinum; only in games without a platinum trophy. */
+  /** Every gold achievement in this game (the only other tier players see). Always platinum; only in games without a platinum trophy. */
   z.strictObject({ all: z.literal(true) }),
 ]);
 

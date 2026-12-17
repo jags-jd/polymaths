@@ -9,10 +9,10 @@ import { clone, fixtureGame } from "@/tests/unit/fixtures/games";
 
 const ACH = {
   cave: { id: "fq-ach-cave", name: "Cleared Cave 1", tier: "gold", badge: "skull", when: { done: "fq-cave-1" } },
-  caves: { id: "fq-ach-caves", name: "Reached the Caves", tier: "silver", badge: "map", when: { reached: { section: "fq-caves" } } },
-  coins6: { id: "fq-ach-coins-6", name: "Every coin", tier: "silver", badge: "coin", when: { count: { match: { trackableKind: "pips" }, count: "units" }, atLeast: 6, ladder: "coins" } },
-  coins3: { id: "fq-ach-coins-3", name: "3 coins", tier: "bronze", badge: "coin", when: { count: { match: { trackableKind: "pips" }, count: "units" }, atLeast: 3, ladder: "coins" } },
-  boss: { id: "fq-ach-boss", name: "Beat the Meadow Boss", tier: "bronze", badge: "skull", when: { done: "fq-meadow-boss" } },
+  caves: { id: "fq-ach-caves", name: "Reached the Caves", tier: "gold", badge: "map", when: { reached: { section: "fq-caves" } } },
+  coins6: { id: "fq-ach-coins-6", name: "Every coin", tier: "gold", badge: "coin", when: { count: { match: { trackableKind: "pips" }, count: "units" }, atLeast: 6, ladder: "coins" } },
+  coins3: { id: "fq-ach-coins-3", name: "3 coins", tier: "gold", badge: "coin", when: { count: { match: { trackableKind: "pips" }, count: "units" }, atLeast: 3, ladder: "coins" } },
+  boss: { id: "fq-ach-boss", name: "Beat the Meadow Boss", tier: "gold", badge: "skull", when: { done: "fq-meadow-boss" } },
 } satisfies Record<string, Achievement>;
 
 const game = clone(fixtureGame) as Game;
@@ -34,6 +34,24 @@ describe("resolveShowcase: the default", () => {
 
   it("is empty with nothing earned", () => {
     expect(resolveShowcase(games, progress({}), [])).toEqual([]);
+  });
+});
+
+describe("hidden tiers (only gold and platinum show)", () => {
+  const mixed = clone(game) as Game;
+  const tiers: Record<string, Achievement["tier"]> = { "fq-ach-boss": "bronze", "fq-ach-caves": "silver", "fq-ach-coins-3": "silver" };
+  mixed.achievements = mixed.achievements!.map((a) => ({ ...a, tier: tiers[a.id] ?? a.tier }));
+  const some = progress({ ...BOSS, ...THREE_COINS, "fq-cave-1-gems": 1 });
+
+  it("leaves them out of the default, a saved choice and settings", () => {
+    expect(resolveShowcase([mixed], some, [])).toEqual([]);
+    expect(resolveShowcase([mixed], some, rows(["fq-ach-boss", true], ["fq-ach-caves"]))).toEqual([]);
+    expect(earnedForShowcase([mixed], some)).toEqual([]);
+    expect(checkShowcaseChoice([mixed], some, [{ id: "fq-ach-boss", featured: false }])).toMatchObject({ ok: false });
+  });
+
+  it("a saved silver ladder step comes back as its gold step once that's earned", () => {
+    expect(ids(resolveShowcase([mixed], progress(SIX_COINS), rows(["fq-ach-coins-3", true])))).toEqual(["fq-ach-coins-6*"]);
   });
 });
 
@@ -82,7 +100,7 @@ describe("showcaseCards", () => {
 
   it("sends plain data with the game's look", () => {
     const [card] = showcaseCards(items, { isOwner: true, progressBySlug: new Map() });
-    expect(card).toMatchObject({ id: "fq-ach-caves", tier: "silver", gameSlug: game.slug, gameTitle: game.title, featured: true, why: null });
+    expect(card).toMatchObject({ id: "fq-ach-caves", tier: "gold", gameSlug: game.slug, gameTitle: game.title, featured: true, why: null });
     expect(card!.look.mid).toMatch(/^#[0-9A-F]{6}$/);
   });
 });

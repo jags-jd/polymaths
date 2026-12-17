@@ -274,7 +274,9 @@ PK `(user_id, achievement_id)`, unique `(user_id, position)`. Public read, owner
 - `{ count: { match, section?, count? }, atLeast, ladder? }`: matched trackables (or their units) counted like an automatic goal. Steps sharing a `ladder` must count the same thing; only the highest earned step shows.
 - `{ reached: { section, group? } }`: at least one tick in a section, or in one `Entry.group` of it.
 - `{ complete: true }`: the whole game at 100%. Always platinum.
-- `{ all: true }`: every other non-platinum achievement in the game. Always platinum; only in games without a platinum trophy (Jan, 2026-12-07).
+- `{ all: true }`: every gold achievement in the game (hidden tiers don't count). Always platinum; only in games without a platinum trophy (Jan, 2026-12-07).
+
+**Only gold and platinum show** (`SHOWN_TIERS`, Jan 2026-12-17): bronze and silver stay in the data, hidden (`docs/decisions/2026-12-17-gold-and-platinum-only.md`).
 
 Platinum is only for `complete`, `all`, or a `done` on the game's own platinum trophy (a check with the `trophy` icon; `data:validate` checks it). Achievements are derived from progress and never saved. An achievement is a spoiler when what it points at is (its entry, a spoiler section it reaches, or a count inside a spoiler section); 100% and `all` never are.
 

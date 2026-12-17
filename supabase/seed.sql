@@ -4250,4 +4250,4 @@ values
   ('00000000-0000-4000-8000-000000000003', 'er-ach-platinum-trophy', 6, false),
   ('00000000-0000-4000-8000-000000000003', 'ycw-ach-every-red-coin-set', 7, false),
   ('00000000-0000-4000-8000-000000000003', 'ycw-ach-beat-kamek', 8, false),
-  ('00000000-0000-4000-8000-000000000003', 'er-ach-reached-haligtree', 9, false);
+  ('00000000-0000-4000-8000-000000000003', 'er-ach-legendary-30', 9, false);

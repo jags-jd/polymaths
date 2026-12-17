@@ -209,16 +209,16 @@ Whole-game goals, shown at the end. They're entries like any other. A goal can *
 
 ## Achievements (optional, recommended)
 
-8–20 badges a player can show on their profile. Pick the ones a completionist would be proud of, **hardest first within each tier**.
+5–10 **gold** badges a player can show on their profile, plus platinum for 100%. Pick the ones a completionist would be proud of, **hardest first**, with names and counts from the game ("All 102 gems", not "Gem collection complete"). Only gold and platinum are shown on the site; bronze and silver are accepted but hidden.
 
 ```jsonc
 { "id": "hex-ach-100", "name": "Hollow Example 100%", "tier": "platinum", "why": "Everything", "badge": "crown", "when": { "complete": true } }
-{ "id": "hex-ach-false-knight", "name": "False Knight felled", "tier": "bronze", "why": "First real boss", "badge": "skull", "when": { "done": "hex-false-knight" } }
-{ "id": "hex-ach-20-bosses", "name": "20 bosses", "tier": "silver", "badge": "skull", "when": { "count": { "match": { "entryKind": "boss" } }, "atLeast": 20, "ladder": "bosses" } }
-{ "id": "hex-ach-lost-shores", "name": "Reached the Lost Shores", "tier": "silver", "badge": "map", "when": { "reached": { "section": "hex-lost-shores" } } }
+{ "id": "hex-ach-false-knight", "name": "False Knight felled", "tier": "gold", "why": "The hardest boss", "badge": "skull", "when": { "done": "hex-false-knight" } }
+{ "id": "hex-ach-20-bosses", "name": "All 20 bosses", "tier": "gold", "badge": "skull", "when": { "count": { "match": { "entryKind": "boss" } }, "atLeast": 20, "ladder": "bosses" } }
+{ "id": "hex-ach-lost-shores", "name": "Reached the Lost Shores", "tier": "gold", "badge": "map", "when": { "reached": { "section": "hex-lost-shores" } } }
 ```
 
-- `tier`: `bronze`, `silver`, `gold`, `platinum`
+- `tier`: `gold` or `platinum` (`bronze` and `silver` are hidden)
 - `why`: optional short line under the name
 - `badge`: one of `crown, skull, swords, flag, shield, star, flower, suit, seed, exit, credits, coin, gem, book, music, key, heart, trophy, map, fish`
 - `when`, exactly one of:
@@ -226,7 +226,7 @@ Whole-game goals, shown at the end. They're entries like any other. A goal can *
   - `{ "count": { "match": {...}, "section": "<optional section id>", "count": "units" | "completed" }, "atLeast": N, "ladder": "<optional name>" }`: N of something. Steps of one ladder (10 / 20 / all bosses) share a `ladder` name, and only the highest one shows.
   - `{ "reached": { "section": "<section id>", "group": "<optional entry group>" } }`: at least one tick in that section
   - `{ "complete": true }`: 100%
-  - `{ "all": true }`: every other achievement (only in games without a platinum trophy)
+  - `{ "all": true }`: every gold achievement (only in games without a platinum trophy)
 - **Platinum** is only allowed for `complete`, `all`, or `done` on the game's platinum-trophy check.
 
 ---
