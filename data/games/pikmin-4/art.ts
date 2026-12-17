@@ -7,9 +7,9 @@ import type { ArtManifest } from "@/lib/games/schema";
 const art: ArtManifest = {
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
-    file: "cover-1502213daa.webp",
-    alt: "Pikmin 4 Switch box art: Pikmin and the rescue pup Oatchi in a garden",
-    source: "https://www.pikminwiki.com/File:Pikmin_4_Box_Art.jpg",
+    file: "cover-7127ac01bc.webp",
+    alt: "Pikmin 4 cover art: Pikmin and the rescue pup Oatchi in a garden",
+    source: "https://images.igdb.com/igdb/image/upload/t_1080p/coba9h.jpg",
     owner: "Nintendo",
     license: "official-unlicensed",
   },

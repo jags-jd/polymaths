@@ -31,9 +31,9 @@ const art: ArtManifest = {
   },
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
-    file: "cover-035f7e998f.webp",
-    alt: "Metroid Prime Remastered Switch box art: Samus Aran in her Varia Suit",
-    source: "https://www.metroidwiki.org/wiki/File:MPR_Cover_NA.png",
+    file: "cover-f1ecfd5877.webp",
+    alt: "Metroid Prime Remastered cover art: Samus Aran in her Varia Suit",
+    source: "https://images.igdb.com/igdb/image/upload/t_1080p/cobbn9.jpg",
     owner: "Nintendo",
     license: "official-unlicensed",
   },
