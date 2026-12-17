@@ -7,9 +7,9 @@ import type { ArtManifest } from "@/lib/games/schema";
 const art: ArtManifest = {
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
-    file: "cover-437d72e88d.webp",
-    alt: "Super Mario Maker 2 Switch box art: Mario and Luigi in builder’s helmets",
-    source: "https://www.mariowiki.com/File:SMM2_Box_Art.png",
+    file: "cover-9adfb0a9e9.webp",
+    alt: "Super Mario Maker 2 cover art: Mario and Luigi in builder’s helmets",
+    source: "https://images.igdb.com/igdb/image/upload/t_1080p/co21vy.jpg",
     owner: "Nintendo",
     license: "official-unlicensed",
   },

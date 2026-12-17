@@ -7,9 +7,9 @@ import type { ArtManifest } from "@/lib/games/schema";
 const art: ArtManifest = {
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
-    file: "cover-24829ca2f8.webp",
-    alt: "Pikmin 3 Deluxe Switch box art: blue, yellow and red Pikmin on a log",
-    source: "https://www.pikminwiki.com/File:Pikmin3DeluxeBoxartUS.png",
+    file: "cover-82c7273701.webp",
+    alt: "Pikmin 3 Deluxe cover art: blue, yellow and red Pikmin on a log",
+    source: "https://images.igdb.com/igdb/image/upload/t_1080p/co8grk.jpg",
     owner: "Nintendo",
     license: "official-unlicensed",
   },

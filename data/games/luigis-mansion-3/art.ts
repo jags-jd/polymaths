@@ -7,9 +7,9 @@ import type { ArtManifest } from "@/lib/games/schema";
 const art: ArtManifest = {
   // Home page box art (see docs/themes.md, "Cover art"); how it's cropped is in cover.json.
   cover: {
-    file: "cover-b27a01c407.webp",
-    alt: "Luigi’s Mansion 3 Switch box art: a frightened Luigi below an upside-down Gooigi",
-    source: "https://www.mariowiki.com/File:Luigi%27s_Mansion_3_Boxart.jpg",
+    file: "cover-89c3f0e4c7.webp",
+    alt: "Luigi’s Mansion 3 cover art: a frightened Luigi below an upside-down Gooigi",
+    source: "https://images.igdb.com/igdb/image/upload/t_1080p/co22a9.jpg",
     owner: "Nintendo",
     license: "official-unlicensed",
   },
