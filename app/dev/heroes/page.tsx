@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { HeroCropper, type HeroToolGame } from "@/components/dev/HeroCropper";
+import { DevToolHeader } from "@/components/dev/DevToolHeader";
 import { registry } from "@/data/games/registry";
 import { coverDetailsOf } from "@/lib/games/cover-image";
 import { getHero, hasPage, listGames } from "@/lib/games/load";
@@ -38,12 +39,9 @@ export default function HeroToolPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1140px] flex-1 flex-col gap-6 px-4 py-10">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-heading text-3xl font-bold tracking-tight">Hero tool</h1>
-        <p className="text-muted-foreground">
-          Add or replace each game&apos;s platinum hero image, the picture behind a featured platinum achievement on a profile. Save writes the image, the game&apos;s <code className="text-sm">art.ts</code> and <code className="text-sm">data/heroes.json</code>; commit them like any other change. Only works under <code className="text-sm">pnpm dev</code>.
-        </p>
-      </div>
+      <DevToolHeader title="Hero tool">
+        Add or replace each game&apos;s platinum hero image, the picture behind a featured platinum achievement on a profile. Save writes the image, the game&apos;s <code className="text-sm">art.ts</code> and <code className="text-sm">data/heroes.json</code>; commit them like any other change. Only works under <code className="text-sm">pnpm dev</code>.
+      </DevToolHeader>
       <HeroCropper games={games} />
     </main>
   );

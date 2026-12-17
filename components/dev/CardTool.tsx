@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { removeCard, saveCard } from "@/app/dev/cards/actions";
 import { Field, ImageDrop, LICENSES, Preview, without } from "@/components/dev/CoverCropper";
+import { GamePicker } from "@/components/dev/GamePicker";
 import { AchievementCard } from "@/components/profile/Showcase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,37 +116,24 @@ export function CardTool({ games }: { games: CardToolGame[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label="Game" className="flex flex-wrap gap-2">
-        {games.map((g) => {
+      <GamePicker
+        games={games.map((g) => {
           const count = g.achievements.filter((a) => saved[keyOf(g.slug, a.id)]!.card).length;
-          return (
-            <button
-              key={g.slug}
-              role="tab"
-              type="button"
-              aria-selected={g.slug === slug}
-              onClick={() => {
-                setSlug(g.slug);
-                setStatus(null);
-              }}
-              className={cn(
-                "rounded-full border px-3.5 py-1.5 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                g.slug === slug ? "border-foreground bg-foreground text-background" : "hover:bg-muted",
-              )}
-            >
-              {g.title}
-              <span className="ml-1.5 font-normal opacity-70">
-                {count} / {g.achievements.length}
-              </span>
-              {g.achievements.some((a) => dirty(keyOf(g.slug, a.id))) && (
-                <span className="ml-1.5" aria-label="(unsaved)">
-                  •
-                </span>
-              )}
-            </button>
-          );
+          return {
+            slug: g.slug,
+            title: g.title,
+            missing: count < g.achievements.length,
+            note: `${count} / ${g.achievements.length} cards`,
+            unsaved: g.achievements.some((a) => dirty(keyOf(g.slug, a.id))),
+          };
         })}
-      </div>
+        value={slug}
+        onChange={(next) => {
+          setSlug(next);
+          setStatus(null);
+        }}
+        missingLabel="Missing cards"
+      />
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold">Gold achievement</legend>
