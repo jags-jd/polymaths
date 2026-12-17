@@ -53,6 +53,8 @@ const PLAYERS: SeedPlayer[] = [
     bio: "Midgar tourist. Will do every side quest twice.",
     joined: "2026-11-10T18:40:00Z",
     games: { "final-fantasy-vii-remake-intergrade": 0.86 },
+    // A profile in the Player card look.
+    theme: { preset: "card" },
   },
   {
     n: 3,
@@ -74,8 +76,8 @@ const PLAYERS: SeedPlayer[] = [
     bio: "Here for the costumes.",
     joined: "2026-11-28T12:00:00Z",
     games: { "yoshis-crafted-world": 0.74, "super-mario-world": 0.3 },
-    // A profile in the Yoshi preset.
-    theme: { preset: "yoshi" },
+    // A profile in the Sticker sheet look (it was Yoshi until that look was hidden, 2026-12-17).
+    theme: { preset: "stickers" },
   },
   {
     n: 5,

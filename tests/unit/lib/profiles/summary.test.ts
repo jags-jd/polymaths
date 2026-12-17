@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { GameSummary } from "@/lib/games/my-games";
 import type { Game } from "@/lib/games/schema";
 import { initials } from "@/lib/profiles/initials";
-import { playingSince, profileGameOrder, profileTotals } from "@/lib/profiles/summary";
+import { completeNote, profileGameOrder, profileTotals } from "@/lib/profiles/summary";
 
 const summary = (slug: string, done: number, total: number, lastPlayed: string): GameSummary => ({
   game: { slug } as Game,
@@ -53,9 +53,10 @@ describe("initials", () => {
   });
 });
 
-describe("playingSince", () => {
-  it("names the month and year in UTC", () => {
-    expect(playingSince("2026-11-30T23:30:00+00:00")).toBe("Playing since November 2026");
-    expect(playingSince("2026-12-01T00:30:00+00:00")).toBe("Playing since December 2026");
+describe("completeNote", () => {
+  it("names the game at 100%, or the first and how many more; none, no note", () => {
+    expect(completeNote([])).toBeNull();
+    expect(completeNote(["Super Mario World"])).toBe("that one is Super Mario World!");
+    expect(completeNote(["Elden Ring", "Yoshi's Crafted World", "Pikmin 4"])).toBe("Elden Ring and 2 more!");
   });
 });

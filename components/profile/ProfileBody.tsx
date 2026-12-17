@@ -3,15 +3,17 @@ import { Fragment, type ReactNode } from "react";
 import { GameBoxes } from "@/components/profile/GameBoxes";
 import { Panel } from "@/components/profile/Panel";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
+import { GameRibbon } from "@/components/profile/GameRibbon";
 import { Showcase } from "@/components/profile/Showcase";
 import type { GameSummary } from "@/lib/games/my-games";
 import type { PublicProfile } from "@/lib/profiles/queries";
 import type { ShowcaseCard } from "@/lib/profiles/showcase";
-import { playingSince, type ProfileTotals } from "@/lib/profiles/summary";
+import { isComplete } from "@/lib/games/progress";
+import type { ProfileTotals } from "@/lib/profiles/summary";
 import type { ProfileSection } from "@/lib/profiles/theme";
 
 export type ProfileBodyProps = {
-  profile: Pick<PublicProfile, "ign" | "displayName" | "bio" | "avatarUrl" | "createdAt">;
+  profile: Pick<PublicProfile, "ign" | "displayName" | "bio" | "avatarUrl">;
   totals: ProfileTotals;
   /** Started games, in profile order. */
   games: readonly GameSummary[];
@@ -23,8 +25,9 @@ export type ProfileBodyProps = {
 export type ProfileParts = { header: ReactNode; sections: Record<ProfileSection, ReactNode> };
 
 /**
- * Everything on a public profile under the site header: the hero, then the
- * sections (showcase, games, about) in the player's order (#31;
+ * Everything on a public profile under the site header: the hero (with the
+ * bio, and Big type's ribbon of games), then the sections (showcase, games)
+ * in the player's order (#31; About was removed on 2026-12-17;
  * docs/design/profile.html). Shared by `/u/[ign]` and the live preview in
  * settings (#27), so the preview is the real thing in miniature. Styled only
  * by the profile tokens and `data-preset` of whatever wraps it.
@@ -47,7 +50,17 @@ export function OrderedProfile({ parts, order }: { parts: ProfileParts; order: r
 
 export function profileParts({ profile, totals, games, cards, isOwner }: ProfileBodyProps): ProfileParts {
   return {
-    header: <ProfileHeader profile={profile} totals={totals} isOwner={isOwner} />,
+    header: (
+      <>
+        <ProfileHeader
+          profile={profile}
+          totals={totals}
+          completed={games.filter((g) => isComplete(g.progress)).map((g) => g.game.title)}
+          isOwner={isOwner}
+        />
+        <GameRibbon titles={games.map((g) => g.game.title)} />
+      </>
+    ),
     sections: {
       showcase: (
         <Panel id="profile-showcase" title="Showcase" count={cards.length > 0 ? `${cards.length} ${cards.length === 1 ? "achievement" : "achievements"}` : undefined}>
@@ -67,13 +80,6 @@ export function profileParts({ profile, totals, games, cards, isOwner }: Profile
           ) : (
             <p className="m-0 text-(--muted)">{profile.displayName} hasn&apos;t started a game yet.</p>
           )}
-        </Panel>
-      ),
-      bio: (
-        <Panel id="profile-about" title="About">
-          {/* Plain text only (CLAUDE.md principle 6); line breaks kept. */}
-          {profile.bio && <p className="m-0 max-w-[64ch] whitespace-pre-line">{profile.bio}</p>}
-          <p className={profile.bio ? "mt-3 mb-0 text-sm text-(--muted)" : "m-0 text-sm text-(--muted)"}>{playingSince(profile.createdAt)}</p>
         </Panel>
       ),
     },

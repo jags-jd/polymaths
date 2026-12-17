@@ -50,7 +50,7 @@ beforeEach(() => {
 
 describe("saveProfileLook", () => {
   it("refuses a hidden look, the old accent, background and font, and anything that isn't a look; writes nothing", async () => {
-    for (const choice of [{ preset: "smw" }, { preset: "souls" }, { preset: "default", accentColor: "#1F5C2E" }, { preset: "yoshi", background: "dots" }, { preset: "yoshi", font: "serif" }, { preset: "vaporwave" }, "yoshi"]) {
+    for (const choice of [{ preset: "smw" }, { preset: "souls" }, { preset: "default", accentColor: "#1F5C2E" }, { preset: "yoshi" }, { preset: "card", background: "dots" }, { preset: "card", font: "serif" }, { preset: "default", sectionOrder: ["bio", "games"] }, { preset: "vaporwave" }, "card"]) {
       const result = await saveProfileLook(choice);
       expect(result.ok, JSON.stringify(choice)).toBe(false);
     }
@@ -59,12 +59,12 @@ describe("saveProfileLook", () => {
 
   it("saves the look and order for the player's own row, keeping other stored keys", async () => {
     stored = { preset: "souls", accentColor: "#C9A25A", topEight: ["kiko_plays"] };
-    expect(await saveProfileLook({ preset: "yoshi", sectionOrder: ["bio", "showcase", "games"] })).toEqual({ ok: true });
+    expect(await saveProfileLook({ preset: "stickers", sectionOrder: ["games", "showcase"] })).toEqual({ ok: true });
     expect(updates()).toEqual([
       {
         op: "update",
         table: "profiles",
-        payload: { theme: { preset: "yoshi", sectionOrder: ["bio", "showcase", "games"], accentColor: "#C9A25A", topEight: ["kiko_plays"] } },
+        payload: { theme: { preset: "stickers", sectionOrder: ["games", "showcase"], accentColor: "#C9A25A", topEight: ["kiko_plays"] } },
         filters: [["id", "user-1"]],
       },
     ]);

@@ -29,8 +29,9 @@ export function profileGameOrder(started: readonly GameSummary[]): GameSummary[]
   );
 }
 
-/** "Playing since November 2026", from the profile's creation time. UTC, so server and client agree. */
-export function playingSince(createdAt: string): string {
-  const month = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(createdAt));
-  return `Playing since ${month}`;
+/** The handwritten note under the "at 100%" total (the paper looks): which game is done. None at 100%: no note. */
+export function completeNote(completed: readonly string[]): string | null {
+  if (completed.length === 0) return null;
+  if (completed.length === 1) return `that one is ${completed[0]}!`;
+  return `${completed[0]} and ${completed.length - 1} more!`;
 }

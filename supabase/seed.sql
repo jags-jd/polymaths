@@ -16,9 +16,9 @@ insert into public.profiles (id, display_name, ign, bio, theme, created_at, upda
 values
   ('00000000-0000-4000-8000-000000000001', 'Kiko', 'kiko_plays', 'Completionist since the SNES. Every exit, every Dragon Coin, every Golden Seed.
 Currently: Elden Ring, one boss at a time.', '{}', '2026-11-03T09:12:00Z', '2026-11-03T09:12:00Z'),
-  ('00000000-0000-4000-8000-000000000002', 'Sam Ito', 'sam_ito', 'Midgar tourist. Will do every side quest twice.', '{}', '2026-11-10T18:40:00Z', '2026-11-10T18:40:00Z'),
+  ('00000000-0000-4000-8000-000000000002', 'Sam Ito', 'sam_ito', 'Midgar tourist. Will do every side quest twice.', '{"preset":"card"}', '2026-11-10T18:40:00Z', '2026-11-10T18:40:00Z'),
   ('00000000-0000-4000-8000-000000000003', 'Professor Quillsworth the Completionist', 'quill', '', '{}', '2026-11-21T07:05:00Z', '2026-11-21T07:05:00Z'),
-  ('00000000-0000-4000-8000-000000000004', 'Momo', 'momo_tanuki', 'Here for the costumes.', '{"preset":"yoshi"}', '2026-11-28T12:00:00Z', '2026-11-28T12:00:00Z'),
+  ('00000000-0000-4000-8000-000000000004', 'Momo', 'momo_tanuki', 'Here for the costumes.', '{"preset":"stickers"}', '2026-11-28T12:00:00Z', '2026-11-28T12:00:00Z'),
   ('00000000-0000-4000-8000-000000000005', 'Fresh', 'fresh_start', 'Just signed up!', '{}', '2026-12-02T20:30:00Z', '2026-12-02T20:30:00Z');
 
 -- Kiko: Super Mario World, 355 rows
