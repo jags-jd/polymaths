@@ -224,6 +224,14 @@ export const PROFILE_BOXES: Record<string, ProfileBox> = {
   "metroid-dread": { fill: "#1F5F8B", empty: "#0A1621" },
   "pokemon-legends-z-a": { fill: "#4A7A1E", empty: "#121D08" },
   "super-metroid": { fill: "#8C3A1C", empty: "#1C0D07" },
+  // Placeholder choices, not from a mockup (2026-12-17 import).
+  "donkey-kong-country-returns-hd": { fill: "#8A5A12", empty: "#1C1305" },
+  "kirby-and-the-forgotten-land": { fill: "#B83A70", empty: "#260C18" },
+  "luigis-mansion-3": { fill: "#2F7A3A", empty: "#0B1A0E" },
+  "metroid-prime-remastered": { fill: "#A3501A", empty: "#1F1008" },
+  "pikmin-3-deluxe": { fill: "#5A7A1A", empty: "#151D07" },
+  "pikmin-4": { fill: "#2A6FA8", empty: "#0A1825" },
+  "super-mario-maker-2": { fill: "#8F6A00", empty: "#1F1700" },
 };
 
 /**

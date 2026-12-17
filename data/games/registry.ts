@@ -40,6 +40,27 @@ import pokemonLegendsZA from "@/data/games/pokemon-legends-z-a/index";
 import superMetroidArt from "@/data/games/super-metroid/art";
 import superMetroidCover from "@/data/games/super-metroid/cover.json";
 import superMetroid from "@/data/games/super-metroid/index";
+import donkeyKongCountryReturnsHdArt from "@/data/games/donkey-kong-country-returns-hd/art";
+import donkeyKongCountryReturnsHdCover from "@/data/games/donkey-kong-country-returns-hd/cover.json";
+import donkeyKongCountryReturnsHd from "@/data/games/donkey-kong-country-returns-hd/index";
+import kirbyAndTheForgottenLandArt from "@/data/games/kirby-and-the-forgotten-land/art";
+import kirbyAndTheForgottenLandCover from "@/data/games/kirby-and-the-forgotten-land/cover.json";
+import kirbyAndTheForgottenLand from "@/data/games/kirby-and-the-forgotten-land/index";
+import luigisMansion3Art from "@/data/games/luigis-mansion-3/art";
+import luigisMansion3Cover from "@/data/games/luigis-mansion-3/cover.json";
+import luigisMansion3 from "@/data/games/luigis-mansion-3/index";
+import metroidPrimeRemasteredArt from "@/data/games/metroid-prime-remastered/art";
+import metroidPrimeRemasteredCover from "@/data/games/metroid-prime-remastered/cover.json";
+import metroidPrimeRemastered from "@/data/games/metroid-prime-remastered/index";
+import pikmin3DeluxeArt from "@/data/games/pikmin-3-deluxe/art";
+import pikmin3DeluxeCover from "@/data/games/pikmin-3-deluxe/cover.json";
+import pikmin3Deluxe from "@/data/games/pikmin-3-deluxe/index";
+import pikmin4Art from "@/data/games/pikmin-4/art";
+import pikmin4Cover from "@/data/games/pikmin-4/cover.json";
+import pikmin4 from "@/data/games/pikmin-4/index";
+import superMarioMaker2Art from "@/data/games/super-mario-maker-2/art";
+import superMarioMaker2Cover from "@/data/games/super-mario-maker-2/cover.json";
+import superMarioMaker2 from "@/data/games/super-mario-maker-2/index";
 import type { CoverCrop } from "@/lib/games/cover";
 import type { ArtManifest, Game } from "@/lib/games/schema";
 
@@ -65,6 +86,13 @@ export const registry: readonly RegisteredGame[] = [
   { game: metroidDread, art: metroidDreadArt, cover: metroidDreadCover as CoverCrop },
   { game: pokemonLegendsZA, art: pokemonLegendsZAArt, cover: pokemonLegendsZACover as CoverCrop },
   { game: superMetroid, art: superMetroidArt, cover: superMetroidCover as CoverCrop },
+  { game: donkeyKongCountryReturnsHd, art: donkeyKongCountryReturnsHdArt, cover: donkeyKongCountryReturnsHdCover as CoverCrop },
+  { game: kirbyAndTheForgottenLand, art: kirbyAndTheForgottenLandArt, cover: kirbyAndTheForgottenLandCover as CoverCrop },
+  { game: luigisMansion3, art: luigisMansion3Art, cover: luigisMansion3Cover as CoverCrop },
+  { game: metroidPrimeRemastered, art: metroidPrimeRemasteredArt, cover: metroidPrimeRemasteredCover as CoverCrop },
+  { game: pikmin3Deluxe, art: pikmin3DeluxeArt, cover: pikmin3DeluxeCover as CoverCrop },
+  { game: pikmin4, art: pikmin4Art, cover: pikmin4Cover as CoverCrop },
+  { game: superMarioMaker2, art: superMarioMaker2Art, cover: superMarioMaker2Cover as CoverCrop },
 ];
 
 export const games: readonly Game[] = registry.map((entry) => entry.game);
