@@ -3,7 +3,7 @@
 > This file is read by Claude Code at the start of every session.
 > Update it after every meaningful change. Don't trust memory — trust this file.
 
-**Last updated:** 2026-12-17 (gold card shelf: platinums featured, up to 32 chosen gold cards on the shelf, no card row or tier plates; paper profile looks: Big type default + Player card + Sticker sheet, Yoshi hidden, About removed; seven more games, 21 in all; gold achievement cards + `/dev/cards` tool; simpler profile look: Default + Yoshi only, no accent/background/font, Yoshi redesign options; hero images for all six games + smaller Poster caption (#50); showcase trophies + hero tool; phase 0.5 done; fix pass merged (#41, #42); game import tool merged (#43); cover upload in `/dev/covers` + Donkey Kong Bananza shipped)
+**Last updated:** 2026-12-18 (`pnpm dev:fresh` + dev server age warning on `/dev` and `/dev/server-age` for agents; gold card shelf: platinums featured, up to 32 chosen gold cards on the shelf, no card row or tier plates; paper profile looks: Big type default + Player card + Sticker sheet, Yoshi hidden, About removed; seven more games, 21 in all; gold achievement cards + `/dev/cards` tool; simpler profile look: Default + Yoshi only, no accent/background/font, Yoshi redesign options; hero images for all six games + smaller Poster caption (#50); showcase trophies + hero tool; phase 0.5 done; fix pass merged (#41, #42); game import tool merged (#43); cover upload in `/dev/covers` + Donkey Kong Bananza shipped)
 **Owner:** Jan
 **Status:** Phase 0.4 done (#20). Phase 0.5 (public profiles): step 1 mockup (#21), step 2 profile page (#22), step 3 settings (#23) and step 4 achievements + showcase (#24) and step 5 profile themes (#25–#31, PRs #34–#40) merged — **phase 0.5 is done**. Before 0.6, Jan wants a fix pass (see Next session goal). Discord sign-in deferred (see Current build state)
 
@@ -161,6 +161,7 @@ Keep this list in sync with `package.json`. The Supabase CLI is a dev dependency
 ```bash
 # Dev
 pnpm dev                       # Next.js dev server
+pnpm dev:fresh                 # clear the dev cache (.next/dev), then start the dev server: use this every time
 pnpm db:start                  # local Supabase (requires Docker Desktop or OrbStack)
 pnpm db:stop
 pnpm db:reset                  # reset LOCAL db and re-seed — local only, never remote
@@ -461,6 +462,7 @@ _Add to this list as we discover them._
 - **Server actions that change who's signed in must call `refresh()`** (from `next/cache`) before `redirect()`. Otherwise the client router keeps the old header after sign-out or onboarding.
 - **Local Google sign-in needs `skip_nonce_check = true`** in `[auth.external.google]` (already set). Hosted projects don't.
 - **ID suffixes can collide with names:** Chocolate Secret's normal exit is `smw-chocolate-secret-exit`. Never find secret exits by `-secret-exit`; use the trackable's icon or label.
+- **A long-running `next dev` gets very slow:** on 2026-12-18 a dev server left running for 4 days took 11–14 s for every page (5 s for a static PNG), used most of a CPU core while idle and had a 583 MB `.next/dev`. A fresh `pnpm dev:fresh` brought pages to ~0.15 s. Start the dev server with `pnpm dev:fresh` and restart it at least once a day; don't leave one running for days. **Agents: before using the dev tools, run `curl -s localhost:<port>/dev/server-age`.** If `stale` is true (6+ hours), follow its `restart.steps` (it gives the exact PID and command; ask Jan first if you didn't start that server). `/dev` shows the same warning to people (`#dev-server-age`, rule in `lib/dev/server-age.ts`).
 - **Stale code under `next dev` (Turbopack cache):** a dev server started before a merge can fail with `<function> is not a function` for a new export (2026-12-08: `/dev/heroes` 500'd on `getHero`). Same fix as below: stop, delete `.next\dev`, restart.
 - **Stale CSS under `next dev` (Turbopack cache):** after `app/globals.css` changed while the dev server was stopped, a restarted `pnpm dev` served new HTML with the old CSS (2026-12-07: the white header showed the old game-coloured header and stripe). Fix: stop the server, `Remove-Item -Recurse -Force .next\dev`, start it again. Production builds are unaffected.
 - **New routes and a long-running `next dev`:** after switching branches, an already-running dev server may not pick up a new route (it 404s). Restart it, or test with `pnpm build && pnpm start --port 3100`.

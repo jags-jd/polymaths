@@ -1,10 +1,13 @@
-import { ArrowRight, FilePlus2, GalleryVertical, Image as ImageIcon, PanelTop, Rocket, type LucideIcon } from "lucide-react";
+import { ArrowRight, FilePlus2, GalleryVertical, Image as ImageIcon, PanelTop, Rocket, TriangleAlert, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 
+import { serverAgeWarning } from "@/lib/dev/server-age";
 import { canHaveCard } from "@/lib/games/cards";
 import { getCard, getCover, getHero, hasPage, listGames } from "@/lib/games/load";
 
@@ -72,6 +75,9 @@ export default function DevToolsPage() {
           Push to live
         </Link>
       </div>
+      <Suspense fallback={null}>
+        <ServerAgeWarning />
+      </Suspense>
       <ul className="divide-y rounded-2xl border">
         {tools.map(({ href, title, description, status, icon: Icon }) => (
           <li key={href} className="first:*:rounded-t-2xl last:*:rounded-b-2xl">
@@ -90,6 +96,42 @@ export default function DevToolsPage() {
         ))}
       </ul>
     </main>
+  );
+}
+
+/**
+ * Asks for a restart once this dev server has run for 6 hours or more
+ * (lib/dev/server-age.ts): a long-running `next dev` slows every page down.
+ * For AI agents: the `data-*` attributes carry the facts, and GET
+ * /dev/server-age returns them as JSON with the restart steps.
+ * Reads the server's uptime, so it renders per request, inside Suspense.
+ */
+async function ServerAgeWarning() {
+  await connection();
+  const uptime = process.uptime();
+  const age = serverAgeWarning(uptime);
+  if (!age) return null;
+  return (
+    <div
+      id="dev-server-age"
+      role="note"
+      data-stale="true"
+      data-uptime-seconds={Math.floor(uptime)}
+      data-parent-pid={process.ppid}
+      data-restart-command="pnpm dev:fresh"
+      data-details="/dev/server-age"
+      className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-amber-950"
+    >
+      <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+      <p>
+        This dev server has been running for <strong className="font-semibold">{age}</strong>, which slows the tools down. Stop it and start it again with{" "}
+        <code className="text-sm">pnpm dev:fresh</code>. Details for scripts and agents:{" "}
+        <a href="/dev/server-age" className="underline underline-offset-2">
+          /dev/server-age
+        </a>
+        .
+      </p>
+    </div>
   );
 }
 
