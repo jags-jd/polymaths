@@ -6,6 +6,24 @@ import type { ArtManifest } from "@/lib/games/schema";
  * with its source logged here).
  */
 const art: ArtManifest = {
+  "card-er-ach-golden-seeds-30": {
+    file: "card-a34c576d1c.webp",
+    alt: "A Golden Seed beneath a glowing sapling — 30 Golden Seeds",
+    owner: "Polymaths",
+    license: "original",
+  },
+  "card-er-ach-scadutree-fragments-50": {
+    file: "card-da0fb5ecbf.webp",
+    alt: "A glowing fragment beneath the Scadutree — 50 Scadutree Fragments",
+    owner: "Polymaths",
+    license: "original",
+  },
+  "card-er-ach-spirit-ashes-84": {
+    file: "card-5198a91be7.webp",
+    alt: "Three spectral wolves under the moon — All 84 spirit ashes",
+    owner: "Polymaths",
+    license: "original",
+  },
   // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
   "card-er-ach-malenia": {
     file: "card-7511457f9c.webp",

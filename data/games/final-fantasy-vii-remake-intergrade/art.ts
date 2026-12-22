@@ -47,17 +47,17 @@ const art: ArtManifest = {
   },
   // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
   "card-ff7r-ach-weiss": {
-    file: "card-5eb5dab92e.webp",
-    alt: "Weiss the Immaculate — Weiss the Immaculate",
-    source: "https://samurai-gamers.com/wp-content/uploads/2021/06/FF7-Remake-Intergrade-Weiss-the-Immaculate-Boss-Guide-1.jpg",
+    file: "card-13999144ac.webp",
+    alt: "Weiss raising his blades — Weiss the Immaculate",
+    source: "https://fyre.cdn.sewest.net/ffvii-hub/65f7cdf50aeeba20796cf860/remake-integrade-logo-5730430632424429.png",
     owner: "Square Enix",
     license: "official-unlicensed",
   },
   // Achievement card on profiles (see docs/themes.md, "Showcase"), added with /dev/cards.
   "card-ff7r-ach-every-boss": {
-    file: "card-bcf41c817b.webp",
-    alt: "Final Fantasy VII Remake boss challenge — Every boss",
-    source: "https://gmedia.playstation.com/is/image/SIEPDC/final-fantasy-vii-remake-hero-desktop-01-ps4-en-13oct20?$100px$",
+    file: "card-cbac25626d.webp",
+    alt: "Bahamut in the Shinra combat simulator — Every boss",
+    source: "https://fyre.cdn.sewest.net/ffvii-hub/65f7cdf50aeeba20796cf860/remake-integrade-logo-5730430632424429.png",
     owner: "Square Enix",
     license: "official-unlicensed",
   },
